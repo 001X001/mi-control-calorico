@@ -3395,6 +3395,39 @@
           <div id="seccionEditarIngredientesReceta" style="margin-top: 10px;">
             <div class="form-label">Ingredientes (edita los gramos o quita uno)</div>
             <div id="listaIngredientesEditarReceta"></div>
+            <div style="background: var(--bg-soft); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: 8px;">
+              <div class="form-label">Añadir un ingrediente</div>
+              <div class="form-group">
+                <input type="text" id="buscarIngEditarReceta" class="input" placeholder="Buscar alimento para añadir..." />
+              </div>
+              <button type="button" id="btnEscanearEditarReceta" class="btn btn-soft" style="width: 100%; margin-bottom: 10px;">Escanear con cámara</button>
+              <div id="listaIngEditarReceta" style="max-height: 170px; overflow-y: auto; margin-bottom: 10px;"></div>
+              <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                  <div id="ingEditarNombreTexto" style="font-size: 13px; font-weight: 800; color: var(--text-muted); min-width: 0; word-break: break-word;">Ningún alimento seleccionado</div>
+                  <button type="button" id="btnLimpiarIngEditarSel" class="btn btn-danger-ghost" style="padding: 4px 8px; font-size: 11px; flex-shrink: 0;">Quitar</button>
+                </div>
+                <input type="hidden" id="ingEditarNombre" />
+                <input type="hidden" id="ingEditarKcal100" />
+                <input type="hidden" id="ingEditarProt100" />
+                <input type="hidden" id="ingEditarCarb100" />
+                <input type="hidden" id="ingEditarGras100" />
+                <input type="hidden" id="ingEditarFibra100" />
+                <input type="hidden" id="ingEditarAzucar100" />
+                <input type="hidden" id="ingEditarSodio100" />
+                <input type="hidden" id="ingEditarGrasSat100" />
+                <input type="hidden" id="ingEditarColest100" />
+                <div class="form-group" style="margin-bottom: 8px;">
+                  <label for="ingEditarGramos" class="form-label" style="margin-bottom: 4px;">Gramos</label>
+                  <input type="number" step="1" min="0" id="ingEditarGramos" class="input" placeholder="0" value="0" />
+                </div>
+                <div id="opcionesPiezaEditarReceta" style="display: none; margin-bottom: 8px;">
+                  <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">O por pieza (aprox.):</div>
+                  <div id="chipsPiezaEditarReceta" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+                </div>
+              </div>
+              <button type="button" id="btnAgregarIngEditarReceta" class="btn btn-soft" style="width: 100%;">+ Añadir a la receta</button>
+            </div>
           </div>
           <div id="seccionEditarPreparacionReceta" style="margin-top: 10px;">
             <div class="form-label">Receta · preparación (opcional)</div>
@@ -3563,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v133";
+    const VERSION_APP = "v134";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -6043,6 +6076,7 @@
     { nombre: "Azucar (Aurrera)", kcal100: 400, prot100: 0, carb100: 100, gras100: 0, fibra100: 0, azucar100: 100, grasSat100: 0, colest100: 0, codigoBarras: "7501791625623", ingredientesEtiqueta: ["Azúcar estándar"] },
     { nombre: "Aceite vegetal (Aurrera)", kcal100: 900, prot100: 0, carb100: 0, gras100: 100, fibra100: 0, azucar100: 0, sodio100: 0, grasSat100: 13.6, colest100: 0, codigoBarras: "7506495010843", ingredientesEtiqueta: ["Aceite vegetal (aceite de soya, aceite de canola, aceite de girasol)", "TBHQ (0.01%)"] },
     { nombre: "Azucar glass (Great Value)", kcal100: 400, prot100: 0, carb100: 100, gras100: 0, fibra100: 0, azucar100: 97, sodio100: 0, grasSat100: 0, colest100: 0, codigoBarras: "7506495009861", ingredientesEtiqueta: ["Azúcar refinada", "Almidón"] },
+    { nombre: "Esencia de vainilla (Great Value)", kcal100: 10.24, prot100: 0.18, carb100: 0.58, gras100: 0.8, fibra100: 0, azucar100: 0.5, sodio100: 12.59, grasSat100: 0, codigoBarras: "7501791612847", ingredientesEtiqueta: ["Agua", "Alcohol etílico", "Caramelo clase IV", "Propilenglicol", "Vainillina", "Vainilla", "Sorbato de potasio", "Maltol"] },
     { nombre: "Tostadas de maiz deshidratadas (Tortilleria Del Barrio)", kcal100: 481, prot100: 6.8, carb100: 58.3, gras100: 24.5, fibra100: 5.3 },
       { nombre: "Pollo rostizado sin piel (Generico)", kcal100: 205, prot100: 27.4, carb100: 0, gras100: 9.7, fibra100: 0, azucar100: 0, sodio100: 93, grasSat100: 2.7, colest100: 93, ingredientes: [{"gramos": 90, "nombre": "Pollo sin piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola para horno.", "Hornea a 180 °C durante 60 minutos hasta que esté bien cocido.", "Verifica que no quede rosado por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 230, "porciones": 6}} },
       { nombre: "Pollo rostizado con piel (Generico)", kcal100: 253, prot100: 26, carb100: 0, gras100: 15.8, fibra100: 0, sodio100: 87, grasSat100: 4.4, colest100: 91, ingredientes: [{"gramos": 90, "nombre": "Pollo con piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola con la piel hacia arriba.", "Hornea a 180 °C durante 60 minutos hasta que la piel esté dorada.", "Verifica que el pollo esté bien cocido por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 250, "porciones": 6}} },
@@ -8977,7 +9011,7 @@
         video.srcObject = streamCamaraCodigo;
         await video.play();
         document.getElementById("contenedorCamaraCodigo").style.display = "block";
-        if (destinoEscaneoCamara === "receta") mostrarCamaraSobreReceta();
+        if (destinoEscaneoCamara === "receta" || destinoEscaneoCamara === "editarReceta") mostrarCamaraSobreReceta();
         let detectando = false;
         intervaloCamaraCodigo = setInterval(async () => {
           if (detectando || !streamCamaraCodigo) return;
@@ -8988,6 +9022,7 @@
               const codigo = codigos[0].rawValue;
               detenerEscaneoCamara();
               if (destinoEscaneoCamara === "receta") { procesarCodigoEscaneadoReceta(codigo); return; }
+              if (destinoEscaneoCamara === "editarReceta") { procesarCodigoEscaneadoEditarReceta(codigo); return; }
               document.getElementById("inputCodigoBarras").value = codigo;
               document.getElementById("btnBuscarCodigoBarras").click();
             }
@@ -9105,6 +9140,7 @@
 
     document.getElementById("btnEscanearCamara").addEventListener("click", () => { destinoEscaneoCamara = "diario"; iniciarEscaneoCamara(); });
     document.getElementById("btnEscanearReceta").addEventListener("click", () => { destinoEscaneoCamara = "receta"; iniciarEscaneoCamara(); });
+    document.getElementById("btnEscanearEditarReceta").addEventListener("click", () => { destinoEscaneoCamara = "editarReceta"; iniciarEscaneoCamara(); });
     document.getElementById("btnCancelarCamara").addEventListener("click", () => { detenerEscaneoCamara(); });
 
     document.getElementById("inputFotoCodigo").addEventListener("change", async (e) => {
@@ -10272,6 +10308,124 @@
       });
     }
 
+    // (v134) Añadir un ingrediente a una receta ya guardada (editor del
+    // Almacén): mismo patrón que "Nueva receta" (v132) — buscar en el
+    // catálogo, porciones prefijadas y escaneo con cámara. El ingrediente
+    // nuevo entra a ingredientesEditarRecetaTemp con sus macros ya
+    // calculados para los gramos elegidos y gramosOriginal = gramos, así
+    // el recálculo al guardar (ratio gramos/gramosOriginal) lo deja intacto.
+    let limiteIngEditarReceta = 30, ultimoFiltroIngEditarReceta = null;
+
+    function limpiarSeleccionIngredienteEditarReceta() {
+      document.getElementById("ingEditarNombre").value = "";
+      document.getElementById("ingEditarKcal100").value = "";
+      document.getElementById("ingEditarProt100").value = "";
+      document.getElementById("ingEditarCarb100").value = "";
+      document.getElementById("ingEditarGras100").value = "";
+      document.getElementById("ingEditarFibra100").value = "";
+      document.getElementById("ingEditarAzucar100").value = "";
+      document.getElementById("ingEditarSodio100").value = "";
+      document.getElementById("ingEditarGrasSat100").value = "";
+      document.getElementById("ingEditarColest100").value = "";
+      document.getElementById("ingEditarNombreTexto").textContent = "Ningún alimento seleccionado";
+      document.getElementById("ingEditarNombreTexto").style.color = "var(--text-muted)";
+      document.getElementById("ingEditarGramos").value = "0";
+      const contPiezaEditar = document.getElementById("opcionesPiezaEditarReceta");
+      if (contPiezaEditar) contPiezaEditar.style.display = "none";
+      const chipsPiezaEditar = document.getElementById("chipsPiezaEditarReceta");
+      if (chipsPiezaEditar) chipsPiezaEditar.innerHTML = "";
+      piezasElegidas["ingEditarGramos"] = "";
+    }
+
+    function seleccionarIngredienteEditarReceta(it) {
+      if (!it) return;
+      document.getElementById("ingEditarNombre").value = it.nombre;
+      document.getElementById("ingEditarNombreTexto").textContent = it.nombre;
+      document.getElementById("ingEditarNombreTexto").style.color = "var(--text-main)";
+      document.getElementById("ingEditarKcal100").value = Number(it.kcal100) || 0;
+      document.getElementById("ingEditarProt100").value = Number(it.prot100) || 0;
+      document.getElementById("ingEditarCarb100").value = Number(it.carb100) || 0;
+      document.getElementById("ingEditarGras100").value = Number(it.gras100) || 0;
+      document.getElementById("ingEditarFibra100").value = Number(it.fibra100) || 0;
+      document.getElementById("ingEditarAzucar100").value = it.azucar100 == null ? "" : it.azucar100;
+      document.getElementById("ingEditarSodio100").value = it.sodio100 == null ? "" : it.sodio100;
+      document.getElementById("ingEditarGrasSat100").value = it.grasSat100 == null ? "" : it.grasSat100;
+      document.getElementById("ingEditarColest100").value = it.colest100 == null ? "" : it.colest100;
+      document.getElementById("ingEditarGramos").value = "0";
+      renderizarOpcionesPieza("opcionesPiezaEditarReceta", "chipsPiezaEditarReceta", "ingEditarGramos", it.nombre);
+      document.getElementById("ingEditarGramos").focus();
+      mostrarToast(`Seleccionado: ${it.nombre}`);
+    }
+
+    function renderizarBusquedaIngEditarReceta(filtro = "") {
+      const q = String(filtro || "").trim().toLowerCase();
+      const qn = normalizarTexto(q);
+      const lista = ordenarResultadosBusqueda(obtenerCatalogoCombinado().filter((it) => coincideBusqueda(it.nombreNorm || normalizarTexto(it.nombre || ""), qn)), q);
+      const cont = document.getElementById("listaIngEditarReceta");
+      if (!cont) return;
+      cont.innerHTML = "";
+      if (!lista.length) {
+        cont.innerHTML = `<p class="empty-text">Sin alimentos guardados que coincidan.</p>`;
+        return;
+      }
+      // (v129) Tope inicial 30 por rendimiento; "Ver más" suma 30 más sin
+      // perder la búsqueda.
+      if (filtro !== ultimoFiltroIngEditarReceta) { limiteIngEditarReceta = 30; ultimoFiltroIngEditarReceta = filtro; }
+      const visiblesEditar = lista.slice(0, limiteIngEditarReceta);
+      cont.innerHTML = visiblesEditar.map((it) => `
+          <div class="alimento-item">
+            <div style="min-width:0; flex:1;">
+              <div class="alimento-nombre">${escaparHTML(it.nombre)}</div>
+              <div class="alimento-meta">${it.origen} · 100g: ${fmtNum(it.kcal100, 0)} kcal · P ${fmtNum(it.prot100, 1)}g · C ${fmtNum(it.carb100, 1)}g · G ${fmtNum(it.gras100, 1)}g · Fib ${fmtNum(it.fibra100, 1)}g</div>
+            </div>
+            <button type="button" class="btn btn-primary" style="padding: 6px 10px; font-size: 12px; flex-shrink:0;">Elegir</button>
+          </div>`).join("");
+      cont.querySelectorAll(".alimento-item").forEach((row, i) => {
+        row.style.background = "#ffffff";
+        row.style.border = "1px solid var(--border)";
+        row.querySelector("button").onclick = () => { seleccionarIngredienteEditarReceta(visiblesEditar[i]); };
+      });
+      if (lista.length > limiteIngEditarReceta) {
+        const btnMas = document.createElement("button");
+        btnMas.type = "button";
+        btnMas.className = "btn btn-soft";
+        btnMas.style.width = "100%";
+        btnMas.textContent = `Ver más (${lista.length - limiteIngEditarReceta} restantes)`;
+        btnMas.onclick = () => { limiteIngEditarReceta += 30; renderizarBusquedaIngEditarReceta(filtro); };
+        cont.appendChild(btnMas);
+      }
+    }
+
+    // (v134) Escaneo con destino editor de receta: igual que
+    // procesarCodigoEscaneadoReceta (v132) pero deja el producto como
+    // ingrediente seleccionado del editor (y lo guarda en el Almacén, v121).
+    // Código no encontrado: solo un toast, sin abrir el flujo del Diario.
+    async function procesarCodigoEscaneadoEditarReceta(codigo) {
+      const cod = String(codigo || "").trim();
+      if (!cod) return;
+      const local = obtenerCatalogoCombinado().find((x) => x.codigoBarras && String(x.codigoBarras) === cod);
+      let prod = null;
+      if (local) {
+        prod = { nombre: local.nombre, kcal100: Number(local.kcal100) || 0, prot100: Number(local.prot100) || 0, carb100: Number(local.carb100) || 0, gras100: Number(local.gras100) || 0, fibra100: Number(local.fibra100) || 0, azucar100: local.azucar100, sodio100: local.sodio100, grasSat100: local.grasSat100, colest100: local.colest100 };
+      } else {
+        try {
+          const resp = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(cod)}.json`, { signal: AbortSignal.timeout(10000) });
+          const data = await resp.json();
+          const p = data && data.product;
+          const nut = p && p.nutriments ? p.nutriments : null;
+          const kcal100 = nut ? Number(nut["energy-kcal_100g"]) : NaN;
+          if (!p || !nut || !Number.isFinite(kcal100)) { mostrarToast("Producto no encontrado: búscalo por nombre en el catálogo"); return; }
+          const offNut = (k, mult = 1) => { const v = nut[k]; return v == null || v === "" || Number.isNaN(Number(v)) ? null : Number(v) * mult; };
+          prod = { nombre: p.product_name || p.product_name_es || `Producto ${cod}`, kcal100, prot100: Number(nut.proteins_100g) || 0, carb100: Number(nut.carbohydrates_100g) || 0, gras100: Number(nut.fat_100g) || 0, fibra100: Number(nut.fiber_100g) || 0, azucar100: offNut("sugars_100g"), sodio100: offNut("sodium_100g", 1000), grasSat100: offNut("saturated-fat_100g"), colest100: offNut("cholesterol_100g", 1000) };
+        } catch (err) {
+          mostrarToast("Sin conexión para buscarlo: búscalo por nombre en el catálogo");
+          return;
+        }
+      }
+      seleccionarIngredienteEditarReceta(prod);
+      guardarEscaneadoEnAlmacen(prod.nombre, prod, cod);
+    }
+
     document.getElementById("btnBorrarAlmacenSi").addEventListener("click", () => {
       const idx = appState.almacen.findIndex((x) => x.id === idAlmacenAEliminar);
       if (idx >= 0) appState.almacen.splice(idx, 1);
@@ -10321,6 +10475,11 @@
       document.getElementById("editAlmColest").value = item.colest100 == null ? "" : item.colest100;
       ingredientesEditarRecetaTemp = esRecetaEditar && Array.isArray(item.ingredientes) ? item.ingredientes.map((ing) => ({ ...ing, gramosOriginal: Number(ing.gramos) || 0 })) : [];
       renderizarIngredientesEditarReceta();
+      if (esRecetaEditar) {
+        document.getElementById("buscarIngEditarReceta").value = "";
+        limpiarSeleccionIngredienteEditarReceta();
+        renderizarBusquedaIngEditarReceta("");
+      }
       const prepEditar = (esRecetaEditar && item.preparacion) || {};
       document.getElementById("editPrepHornoGrados").value = prepEditar.horno && prepEditar.horno.grados != null ? prepEditar.horno.grados : "";
       document.getElementById("editPrepHornoMin").value = prepEditar.horno && prepEditar.horno.minutos != null ? prepEditar.horno.minutos : "";
@@ -10407,6 +10566,7 @@
         if (sM > 0) prepNueva.sarten = { fuego: sF || "medio", minutos: sM };
         const pasosNueva = document.getElementById("editPrepPasos").value.split("\n").map((x) => x.trim()).filter(Boolean);
         if (pasosNueva.length) prepNueva.pasos = pasosNueva;
+        if (item.preparacion && item.preparacion.rinde) prepNueva.rinde = item.preparacion.rinde;
         if (Object.keys(prepNueva).length) item.preparacion = prepNueva; else delete item.preparacion;
         item.nombre = nombre;
         item.pesoFinalG = pesoFinal;
@@ -10757,6 +10917,39 @@
       });
       limpiarSeleccionIngredienteReceta();
       renderizarIngredientesTemp();
+    });
+
+    // (v134) Listeners del bloque "Añadir un ingrediente" del editor.
+    document.getElementById("buscarIngEditarReceta").addEventListener("input", debounce((e) => {
+      renderizarBusquedaIngEditarReceta(e.target.value);
+    }, 150));
+    // Enter en el buscador no debe enviar el form del editor (guardaría).
+    document.getElementById("buscarIngEditarReceta").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+    document.getElementById("ingEditarGramos").addEventListener("input", () => { limpiarPiezaElegida("ingEditarGramos", "chipsPiezaEditarReceta"); });
+    document.getElementById("btnLimpiarIngEditarSel").addEventListener("click", limpiarSeleccionIngredienteEditarReceta);
+    document.getElementById("btnAgregarIngEditarReceta").addEventListener("click", () => {
+      const nombre = document.getElementById("ingEditarNombre").value.trim();
+      const gramos = Number(document.getElementById("ingEditarGramos").value) || 0;
+      if (!nombre) { mostrarToast("Elige un alimento guardado primero"); return; }
+      if (gramos <= 0) { mostrarToast("Ingresa los gramos del ingrediente"); return; }
+      const f = gramos / 100;
+      const extraIng = (id) => { const v = document.getElementById(id).value; return v === "" || v == null ? null : Number(v) * f; };
+      ingredientesEditarRecetaTemp.push({
+        nombre,
+        gramos,
+        gramosOriginal: gramos,
+        kcal: (Number(document.getElementById("ingEditarKcal100").value) || 0) * f,
+        prot: (Number(document.getElementById("ingEditarProt100").value) || 0) * f,
+        carb: (Number(document.getElementById("ingEditarCarb100").value) || 0) * f,
+        gras: (Number(document.getElementById("ingEditarGras100").value) || 0) * f,
+        fibra: (Number(document.getElementById("ingEditarFibra100").value) || 0) * f,
+        azucar: extraIng("ingEditarAzucar100"),
+        sodio: extraIng("ingEditarSodio100"),
+        grasSat: extraIng("ingEditarGrasSat100"),
+        colest: extraIng("ingEditarColest100")
+      });
+      limpiarSeleccionIngredienteEditarReceta();
+      renderizarIngredientesEditarReceta();
     });
 
     function renderizarIngredientesTemp() {
