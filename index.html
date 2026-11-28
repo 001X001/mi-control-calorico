@@ -3596,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v135";
+    const VERSION_APP = "v136";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -5351,6 +5351,7 @@
       { nombre: "Yemina Pasta para sopa (semola de trigo)", kcal100: 354, prot100: 12, carb100: 70, gras100: 2, fibra100: 4, colest100: 0, codigoBarras: "0010248765135", ingredientesEtiqueta: ["Sémola de trigo duro", "mezcla de vitaminas y minerales (sulfato ferroso, nicotinamida (niacina), mononitrato de tiamina (vitamina b1), riboflavina (vitamina b2) y ácido fólico)"] },
       { nombre: "La Moderna Lengua", kcal100: 354.0, prot100: 12.0, carb100: 70.0, gras100: 2.0, fibra100: 4.0 },
       { nombre: "Crema de Champinones (Herdez)", kcal100: 56.5, prot100: 1.3, carb100: 9.1, gras100: 1.7, fibra100: 0.7 },
+      { nombre: "Crema de brocoli", kcal100: 14.4, prot100: 1.3, carb100: 2.3, gras100: 0.2, fibra100: 0.7 },
       { nombre: "Del Valle Nutri Vegetales", kcal100: 21.6, prot100: 0.1, carb100: 1.2, gras100: 0.0, fibra100: 0.0, codigoBarras: "7501055359905", ingredientesEtiqueta: ["Agua", "jugo de naranja 15%", "jugo de mandarina 14%", "jugo de zanahoria 10%", "puré de durazno 7.5%", "proteína vegetal (de soya, chicharo y maíz) 0.6%", "concentrado nutrivegetales con sabor a jengibre", "gluconato de sodio", "estevia (10.6 mg/100 g) goma gellana", "pectina", "goma arábiga", "carmín"] },
       { nombre: "Kermato", kcal100: 28, prot100: 0, carb100: 6.5, gras100: 0, fibra100: 0.5 },
       { nombre: "Buenos Dias Avena Instant con Manzana y Canela (Quaker)", kcal100: 351.4, prot100: 8.0, carb100: 69.4, gras100: 4.3, fibra100: 7.7 },
@@ -6079,6 +6080,10 @@
     { nombre: "Saborizante esencia de vainilla (Great Value)", kcal100: 10.24, prot100: 0.18, carb100: 0.58, gras100: 0.8, fibra100: 0, azucar100: 0.5, sodio100: 12.59, grasSat100: 0, codigoBarras: "7501791612845", ingredientesEtiqueta: ["Agua", "Alcohol etílico", "Caramelo clase IV", "Propilenglicol", "Vainillina", "Vainilla", "Sorbato de potasio", "Maltol"] },
     { nombre: "Mantequilla sin sal (Great Value)", kcal100: 735, prot100: 0.85, carb100: 0.06, gras100: 81.6, fibra100: 0, azucar100: 0.06, sodio100: 200, grasSat100: 51.1, colest100: 215, codigoBarras: "7506495013226" },
     { nombre: "Leche en polvo Nutri Rindes (Nestlé)", kcal100: 472, prot100: 15.8, carb100: 55.8, gras100: 20.6, fibra100: 0, azucar100: 33.5, sodio100: 253.7, grasSat100: 4.4, codigoBarras: "7501058615138" },
+    { nombre: "Galletas cumpleaños miguel", kcal100: 366.9, prot100: 2.5, carb100: 19.0, gras100: 31.3, fibra100: 0.1, azucar100: 14.7, sodio100: 97 },
+    { nombre: "Pastel miguel", kcal100: 199.0, prot100: 4.5, carb100: 25.2, gras100: 8.7, fibra100: 0.1 },
+    { nombre: "Tres Soles Harina de trigo", kcal100: 363.2, prot100: 9.0, carb100: 78, gras100: 0.8, fibra100: 4.0, azucar100: 0, sodio100: 1.6, codigoBarras: "7502261257474" },
+    { nombre: "Gelatinas Sin Azucar", kcal100: 8, prot100: 1.8, carb100: 0.3, gras100: 0, fibra100: 0, sodio100: 17, grasSat100: 0, codigoBarras: "7501020565058" },
     { nombre: "Tostadas de maiz deshidratadas (Tortilleria Del Barrio)", kcal100: 481, prot100: 6.8, carb100: 58.3, gras100: 24.5, fibra100: 5.3 },
       { nombre: "Pollo rostizado sin piel (Generico)", kcal100: 205, prot100: 27.4, carb100: 0, gras100: 9.7, fibra100: 0, azucar100: 0, sodio100: 93, grasSat100: 2.7, colest100: 93, ingredientes: [{"gramos": 90, "nombre": "Pollo sin piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola para horno.", "Hornea a 180 °C durante 60 minutos hasta que esté bien cocido.", "Verifica que no quede rosado por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 230, "porciones": 6}} },
       { nombre: "Pollo rostizado con piel (Generico)", kcal100: 253, prot100: 26, carb100: 0, gras100: 15.8, fibra100: 0, sodio100: 87, grasSat100: 4.4, colest100: 91, ingredientes: [{"gramos": 90, "nombre": "Pollo con piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola con la piel hacia arriba.", "Hornea a 180 °C durante 60 minutos hasta que la piel esté dorada.", "Verifica que el pollo esté bien cocido por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 250, "porciones": 6}} },
@@ -6120,6 +6125,7 @@
     "cerveza": [["1 lata o botella (355 ml)", 355], ["1 media (325 ml)", 325], ["1 caguama (940 ml)", 940]],
     "pupusa": [["1 pupusa", 110]],
     "gelatina": [["1 porcion (130 g)", 130]],
+    "gelatinas sin azucar": [["1 porcion (130 g)", 130]],
     "padrinolis": [["1 rebanada personal (1/4)", 75], ["2 rebanadas personal (2/4)", 150], ["1 rebanada chica (1/6)", 80], ["2 rebanadas chica (2/6)", 160], ["1 rebanada mediana (1/8)", 85], ["2 rebanadas mediana (2/8)", 170], ["1 rebanada grande (1/12)", 95], ["2 rebanadas grande (2/12)", 190], ["1 rebanada familiar (1/14)", 100], ["2 rebanadas familiar (2/14)", 200]],
     "amarettos": [["1 rebanada chica (1/6)", 80], ["2 rebanadas chica (2/6)", 160], ["1 rebanada mediana (1/8)", 85], ["2 rebanadas mediana (2/8)", 170], ["1 rebanada grande (1/12)", 95], ["2 rebanadas grande (2/12)", 190], ["1 rebanada familiar (1/14)", 100], ["2 rebanadas familiar (2/14)", 200]],
     "con orilla de queso": [["1 rebanada chica (6 reb.)", 90], ["2 rebanadas chica", 180], ["1 rebanada mediana (8 reb.)", 100], ["2 rebanadas mediana", 200], ["1 rebanada grande (8 reb.)", 140], ["2 rebanadas grande", 280], ["1 rebanada extra grande (10 reb.)", 150], ["2 rebanadas extra grande", 300]],
@@ -6242,6 +6248,7 @@
       "queso panela": [["1 rebanada de queso panela", 30], ["2 rebanadas", 60]],
       "galleta maria": [["1 galleta maria", 5], ["5 galletas", 23], ["10 galletas", 45]],
       "brocoli": [["1 taza de brocoli", 150], ["2 tazas", 300]],
+      "crema de brocoli": [["1 taza (150 g)", 150], ["2 tazas (300 g)", 300]],
       "coliflor": [["1 taza de coliflor", 100], ["2 tazas", 200]],
       "chicharo": [["1 taza de chicharos", 145]],
       "ejote": [["1 taza de ejotes", 100]],
