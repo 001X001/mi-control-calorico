@@ -3596,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v134";
+    const VERSION_APP = "v135";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -6076,7 +6076,9 @@
     { nombre: "Azucar (Aurrera)", kcal100: 400, prot100: 0, carb100: 100, gras100: 0, fibra100: 0, azucar100: 100, grasSat100: 0, colest100: 0, codigoBarras: "7501791625623", ingredientesEtiqueta: ["Azúcar estándar"] },
     { nombre: "Aceite vegetal (Aurrera)", kcal100: 900, prot100: 0, carb100: 0, gras100: 100, fibra100: 0, azucar100: 0, sodio100: 0, grasSat100: 13.6, colest100: 0, codigoBarras: "7506495010843", ingredientesEtiqueta: ["Aceite vegetal (aceite de soya, aceite de canola, aceite de girasol)", "TBHQ (0.01%)"] },
     { nombre: "Azucar glass (Great Value)", kcal100: 400, prot100: 0, carb100: 100, gras100: 0, fibra100: 0, azucar100: 97, sodio100: 0, grasSat100: 0, colest100: 0, codigoBarras: "7506495009861", ingredientesEtiqueta: ["Azúcar refinada", "Almidón"] },
-    { nombre: "Esencia de vainilla (Great Value)", kcal100: 10.24, prot100: 0.18, carb100: 0.58, gras100: 0.8, fibra100: 0, azucar100: 0.5, sodio100: 12.59, grasSat100: 0, codigoBarras: "7501791612847", ingredientesEtiqueta: ["Agua", "Alcohol etílico", "Caramelo clase IV", "Propilenglicol", "Vainillina", "Vainilla", "Sorbato de potasio", "Maltol"] },
+    { nombre: "Saborizante esencia de vainilla (Great Value)", kcal100: 10.24, prot100: 0.18, carb100: 0.58, gras100: 0.8, fibra100: 0, azucar100: 0.5, sodio100: 12.59, grasSat100: 0, codigoBarras: "7501791612845", ingredientesEtiqueta: ["Agua", "Alcohol etílico", "Caramelo clase IV", "Propilenglicol", "Vainillina", "Vainilla", "Sorbato de potasio", "Maltol"] },
+    { nombre: "Mantequilla sin sal (Great Value)", kcal100: 735, prot100: 0.85, carb100: 0.06, gras100: 81.6, fibra100: 0, azucar100: 0.06, sodio100: 200, grasSat100: 51.1, colest100: 215, codigoBarras: "7506495013226" },
+    { nombre: "Leche en polvo Nutri Rindes (Nestlé)", kcal100: 472, prot100: 15.8, carb100: 55.8, gras100: 20.6, fibra100: 0, azucar100: 33.5, sodio100: 253.7, grasSat100: 4.4, codigoBarras: "7501058615138" },
     { nombre: "Tostadas de maiz deshidratadas (Tortilleria Del Barrio)", kcal100: 481, prot100: 6.8, carb100: 58.3, gras100: 24.5, fibra100: 5.3 },
       { nombre: "Pollo rostizado sin piel (Generico)", kcal100: 205, prot100: 27.4, carb100: 0, gras100: 9.7, fibra100: 0, azucar100: 0, sodio100: 93, grasSat100: 2.7, colest100: 93, ingredientes: [{"gramos": 90, "nombre": "Pollo sin piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola para horno.", "Hornea a 180 °C durante 60 minutos hasta que esté bien cocido.", "Verifica que no quede rosado por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 230, "porciones": 6}} },
       { nombre: "Pollo rostizado con piel (Generico)", kcal100: 253, prot100: 26, carb100: 0, gras100: 15.8, fibra100: 0, sodio100: 87, grasSat100: 4.4, colest100: 91, ingredientes: [{"gramos": 90, "nombre": "Pollo con piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola con la piel hacia arriba.", "Hornea a 180 °C durante 60 minutos hasta que la piel esté dorada.", "Verifica que el pollo esté bien cocido por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 250, "porciones": 6}} },
@@ -6684,6 +6686,7 @@
       "leche": [["1 taza (240 ml)", 240], ["1 vaso (200 ml)", 200]],
       "leche condensada": [["1 cucharada (20 g)", 20], ["2 cucharadas (40 g)", 40]],
       "leche en polvo": [["1 cucharada (8 g)", 8], ["1/4 de taza (30 g)", 30]],
+      "leche en polvo nutri rindes": [["1 vaso (28.8 g)", 28.8]],
       "leche evaporada": [["2 cucharadas (30 ml)", 30], ["1/4 de taza (60 ml)", 60], ["1 porcion (40 g)", 40]],
       "lechera": [["1 cucharada (20 g)", 20], ["2 cucharadas (40 g)", 40]],
       "lentejas": [["1 taza cocidas (200 g)", 200]],
