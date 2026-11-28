@@ -3057,6 +3057,7 @@
         <div class="form-group">
           <input type="text" id="buscarIngredienteGuardado" class="input" placeholder="Buscar alimento guardado..." />
         </div>
+        <button type="button" id="btnEscanearReceta" class="btn btn-soft" style="width: 100%; margin-bottom: 10px;">Escanear con cámara</button>
         <div id="listaIngredientesGuardados" style="max-height: 170px; overflow-y: auto; margin-bottom: 10px;"></div>
 
         <div id="ingredienteSeleccionadoBox" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px;">
@@ -3077,6 +3078,10 @@
           <div class="form-group" style="margin-bottom: 8px;">
             <label for="ingGramos" class="form-label" style="margin-bottom: 4px;">Gramos</label>
             <input type="number" step="1" min="0" id="ingGramos" class="input" placeholder="0" value="0" />
+          </div>
+          <div id="opcionesPiezaReceta" style="display: none; margin-bottom: 8px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">O por pieza (aprox.):</div>
+            <div id="chipsPiezaReceta" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
           </div>
           <div id="ingPreviewMacros" style="background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px;"></div>
         </div>
@@ -3558,7 +3563,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v131";
+    const VERSION_APP = "v132";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -4925,7 +4930,6 @@
       { nombre: "Huevo", kcal100: 143, prot100: 12.6, carb100: 0.7, gras100: 9.5, fibra100: 0, azucar100: 0.4, sodio100: 142, grasSat100: 3.1, colest100: 372 },
       { nombre: "Sustituto de huevo (sin grasa)", kcal100: 48, prot100: 10, carb100: 2, gras100: 0, fibra100: 0, azucar100: 2, sodio100: 199, grasSat100: 0, colest100: 0 },
       { nombre: "Sustituto de huevo", kcal100: 444, prot100: 55.5, carb100: 21.8, gras100: 13, fibra100: 0, azucar100: 21.8, sodio100: 800, grasSat100: 3.8, colest100: 572 },
-      { nombre: "Huevo (blanco, crudo, fresco)", kcal100: 52, prot100: 10.9, carb100: 0.7, gras100: 0.2, fibra100: 0, azucar100: 0.7, sodio100: 166, grasSat100: 0, colest100: 0 },
       { nombre: "Huevo (cocido, entero, frito)", kcal100: 172.9, prot100: 11.3, carb100: 0.6, gras100: 13.6, fibra100: 0, azucar100: 0.4, sodio100: 515.8, grasSat100: 2.8, colest100: 334.8, ingredientes: [{"gramos": 90, "nombre": "huevo"}, {"gramos": 5, "nombre": "aceite"}, {"gramos": 1, "nombre": "sal"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 4}, "pasos": ["Calienta el aceite en la sartén a fuego medio.", "Casca el huevo y viértelo con cuidado en la sartén sin romper la yema.", "Agrega la sal sobre el huevo.", "Cocina el huevo hasta que la clara cuaje por completo y la yema quede como te guste.", "Retira el huevo de la sartén y sírvelo."], "rinde": {"gramosPorcion": 130, "porciones": 2}} },
       { nombre: "Huevo (cocido, entero)", kcal100: 155, prot100: 12.6, carb100: 1.1, gras100: 10.6, fibra100: 0, azucar100: 1.1, sodio100: 124, grasSat100: 3.3, colest100: 373 },
       { nombre: "Berenjena (cocido, con sal, escurrido, hervido)", kcal100: 33, prot100: 0.8, carb100: 8.1, gras100: 0.2, fibra100: 2.5, azucar100: 3.2, sodio100: 239, grasSat100: 0, colest100: 0 },
@@ -8899,14 +8903,59 @@
     // Escaneo en vivo con cámara (solo funciona en la versión publicada https).
     let streamCamaraCodigo = null;
     let intervaloCamaraCodigo = null;
+    // (v132) Destino del escaneo de cámara: "diario" (defecto) o "receta"
+    // (desde el modal "Nueva receta": el producto llena el ingrediente).
+    let destinoEscaneoCamara = "diario";
 
     function detenerEscaneoCamara() {
+      devolverCamaraASuSitio();
       if (intervaloCamaraCodigo) { clearInterval(intervaloCamaraCodigo); intervaloCamaraCodigo = null; }
       if (streamCamaraCodigo) { streamCamaraCodigo.getTracks().forEach((t) => t.stop()); streamCamaraCodigo = null; }
       const contCam = document.getElementById("contenedorCamaraCodigo");
       if (contCam) contCam.style.display = "none";
       const vidCam = document.getElementById("videoCodigo");
       if (vidCam) vidCam.srcObject = null;
+    }
+
+    // (v132) Escanear desde la receta: el contenedor de cámara vive dentro
+    // de #modalCodigoBarras, que comparte z-index con los demás modales y
+    // quedaría DEBAJO del modal de receta (posterior en el DOM). Se mueve
+    // el nodo a body como overlay fijo y se devuelve a su sitio al parar.
+    let camaraPadreOriginal = null;
+    let camaraHermanoOriginal = null;
+
+    function mostrarCamaraSobreReceta() {
+      const contCam = document.getElementById("contenedorCamaraCodigo");
+      if (!contCam || camaraPadreOriginal) return;
+      camaraPadreOriginal = contCam.parentNode;
+      camaraHermanoOriginal = contCam.nextSibling;
+      document.body.appendChild(contCam);
+      contCam.style.position = "fixed";
+      contCam.style.inset = "0";
+      contCam.style.zIndex = "10002";
+      contCam.style.background = "rgba(0, 0, 0, 0.92)";
+      contCam.style.padding = "16px";
+      contCam.style.marginBottom = "0";
+      contCam.style.display = "flex";
+      contCam.style.flexDirection = "column";
+      contCam.style.justifyContent = "center";
+    }
+
+    function devolverCamaraASuSitio() {
+      const contCam = document.getElementById("contenedorCamaraCodigo");
+      if (!contCam || !camaraPadreOriginal) return;
+      camaraPadreOriginal.insertBefore(contCam, camaraHermanoOriginal);
+      camaraPadreOriginal = null;
+      camaraHermanoOriginal = null;
+      contCam.style.position = "";
+      contCam.style.inset = "";
+      contCam.style.zIndex = "";
+      contCam.style.background = "";
+      contCam.style.padding = "";
+      contCam.style.marginBottom = "10px";
+      contCam.style.display = "none";
+      contCam.style.flexDirection = "";
+      contCam.style.justifyContent = "";
     }
 
     async function iniciarEscaneoCamara() {
@@ -8925,6 +8974,7 @@
         video.srcObject = streamCamaraCodigo;
         await video.play();
         document.getElementById("contenedorCamaraCodigo").style.display = "block";
+        if (destinoEscaneoCamara === "receta") mostrarCamaraSobreReceta();
         let detectando = false;
         intervaloCamaraCodigo = setInterval(async () => {
           if (detectando || !streamCamaraCodigo) return;
@@ -8934,6 +8984,7 @@
             if (codigos && codigos.length) {
               const codigo = codigos[0].rawValue;
               detenerEscaneoCamara();
+              if (destinoEscaneoCamara === "receta") { procesarCodigoEscaneadoReceta(codigo); return; }
               document.getElementById("inputCodigoBarras").value = codigo;
               document.getElementById("btnBuscarCodigoBarras").click();
             }
@@ -9049,7 +9100,8 @@
       );
     }
 
-    document.getElementById("btnEscanearCamara").addEventListener("click", () => { iniciarEscaneoCamara(); });
+    document.getElementById("btnEscanearCamara").addEventListener("click", () => { destinoEscaneoCamara = "diario"; iniciarEscaneoCamara(); });
+    document.getElementById("btnEscanearReceta").addEventListener("click", () => { destinoEscaneoCamara = "receta"; iniciarEscaneoCamara(); });
     document.getElementById("btnCancelarCamara").addEventListener("click", () => { detenerEscaneoCamara(); });
 
     document.getElementById("inputFotoCodigo").addEventListener("change", async (e) => {
@@ -10548,7 +10600,67 @@
       document.getElementById("ingGras100").value = "";
       document.getElementById("ingFibra100").value = "";
       document.getElementById("ingGramos").value = "0";
+      const contPiezaReceta = document.getElementById("opcionesPiezaReceta");
+      if (contPiezaReceta) contPiezaReceta.style.display = "none";
+      const chipsPiezaReceta = document.getElementById("chipsPiezaReceta");
+      if (chipsPiezaReceta) chipsPiezaReceta.innerHTML = "";
+      piezasElegidas["ingGramos"] = "";
       actualizarPreviewIngredienteReceta();
+    }
+
+    // (v132) Deja un alimento como ingrediente seleccionado de la receta:
+    // es lo que hacía el botón "Elegir" (extraído tal cual para rehusarlo
+    // desde el escaneo). Además muestra sus porciones prefijadas (frente 1).
+    function seleccionarIngredienteReceta(it) {
+      if (!it) return;
+      document.getElementById("ingNombre").value = it.nombre;
+      document.getElementById("ingNombreTexto").textContent = it.nombre;
+      document.getElementById("ingNombreTexto").style.color = "var(--text-main)";
+      document.getElementById("ingKcal100").value = Number(it.kcal100) || 0;
+      document.getElementById("ingProt100").value = Number(it.prot100) || 0;
+      document.getElementById("ingCarb100").value = Number(it.carb100) || 0;
+      document.getElementById("ingGras100").value = Number(it.gras100) || 0;
+      document.getElementById("ingFibra100").value = Number(it.fibra100) || 0;
+      document.getElementById("ingAzucar100").value = it.azucar100 == null ? "" : it.azucar100;
+      document.getElementById("ingSodio100").value = it.sodio100 == null ? "" : it.sodio100;
+      document.getElementById("ingGrasSat100").value = it.grasSat100 == null ? "" : it.grasSat100;
+      document.getElementById("ingColest100").value = it.colest100 == null ? "" : it.colest100;
+      document.getElementById("ingGramos").value = "0";
+      actualizarPreviewIngredienteReceta();
+      renderizarOpcionesPieza("opcionesPiezaReceta", "chipsPiezaReceta", "ingGramos", it.nombre);
+      document.getElementById("ingGramos").focus();
+      mostrarToast(`Seleccionado: ${it.nombre}`);
+    }
+
+    // (v132) Escaneo con destino receta: busca el código (catálogo local y
+    // luego Open Food Facts, igual que el flujo del Diario) y, si lo
+    // encuentra, lo deja como ingrediente seleccionado y lo guarda en el
+    // Almacén (v121). Si no lo encuentra: solo un toast, sin abrir el
+    // flujo del Diario.
+    async function procesarCodigoEscaneadoReceta(codigo) {
+      const cod = String(codigo || "").trim();
+      if (!cod) return;
+      const local = obtenerCatalogoCombinado().find((x) => x.codigoBarras && String(x.codigoBarras) === cod);
+      let prod = null;
+      if (local) {
+        prod = { nombre: local.nombre, kcal100: Number(local.kcal100) || 0, prot100: Number(local.prot100) || 0, carb100: Number(local.carb100) || 0, gras100: Number(local.gras100) || 0, fibra100: Number(local.fibra100) || 0, azucar100: local.azucar100, sodio100: local.sodio100, grasSat100: local.grasSat100, colest100: local.colest100 };
+      } else {
+        try {
+          const resp = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(cod)}.json`, { signal: AbortSignal.timeout(10000) });
+          const data = await resp.json();
+          const p = data && data.product;
+          const nut = p && p.nutriments ? p.nutriments : null;
+          const kcal100 = nut ? Number(nut["energy-kcal_100g"]) : NaN;
+          if (!p || !nut || !Number.isFinite(kcal100)) { mostrarToast("Producto no encontrado: búscalo por nombre en el catálogo"); return; }
+          const offNut = (k, mult = 1) => { const v = nut[k]; return v == null || v === "" || Number.isNaN(Number(v)) ? null : Number(v) * mult; };
+          prod = { nombre: p.product_name || p.product_name_es || `Producto ${cod}`, kcal100, prot100: Number(nut.proteins_100g) || 0, carb100: Number(nut.carbohydrates_100g) || 0, gras100: Number(nut.fat_100g) || 0, fibra100: Number(nut.fiber_100g) || 0, azucar100: offNut("sugars_100g"), sodio100: offNut("sodium_100g", 1000), grasSat100: offNut("saturated-fat_100g"), colest100: offNut("cholesterol_100g", 1000) };
+        } catch (err) {
+          mostrarToast("Sin conexión para buscarlo: búscalo por nombre en el catálogo");
+          return;
+        }
+      }
+      seleccionarIngredienteReceta(prod);
+      guardarEscaneadoEnAlmacen(prod.nombre, prod, cod);
     }
 
     function renderizarIngredientesGuardadosReceta(filtro = "") {
@@ -10579,25 +10691,7 @@
       cont.querySelectorAll(".alimento-item").forEach((row, i) => {
         row.style.background = "#ffffff";
         row.style.border = "1px solid var(--border)";
-        row.querySelector("button").onclick = () => {
-          const it = visiblesIng[i];
-          document.getElementById("ingNombre").value = it.nombre;
-          document.getElementById("ingNombreTexto").textContent = it.nombre;
-          document.getElementById("ingNombreTexto").style.color = "var(--text-main)";
-          document.getElementById("ingKcal100").value = Number(it.kcal100) || 0;
-          document.getElementById("ingProt100").value = Number(it.prot100) || 0;
-          document.getElementById("ingCarb100").value = Number(it.carb100) || 0;
-          document.getElementById("ingGras100").value = Number(it.gras100) || 0;
-          document.getElementById("ingFibra100").value = Number(it.fibra100) || 0;
-          document.getElementById("ingAzucar100").value = it.azucar100 == null ? "" : it.azucar100;
-          document.getElementById("ingSodio100").value = it.sodio100 == null ? "" : it.sodio100;
-          document.getElementById("ingGrasSat100").value = it.grasSat100 == null ? "" : it.grasSat100;
-          document.getElementById("ingColest100").value = it.colest100 == null ? "" : it.colest100;
-          document.getElementById("ingGramos").value = "0";
-          actualizarPreviewIngredienteReceta();
-          document.getElementById("ingGramos").focus();
-          mostrarToast(`Seleccionado: ${it.nombre}`);
-        };
+        row.querySelector("button").onclick = () => { seleccionarIngredienteReceta(visiblesIng[i]); };
       });
       if (lista.length > limiteIngredientesReceta) {
         const btnMas = document.createElement("button");
@@ -10614,7 +10708,7 @@
       renderizarIngredientesGuardadosReceta(e.target.value);
     }, 150));
 
-    document.getElementById("ingGramos").addEventListener("input", actualizarPreviewIngredienteReceta);
+    document.getElementById("ingGramos").addEventListener("input", () => { actualizarPreviewIngredienteReceta(); limpiarPiezaElegida("ingGramos", "chipsPiezaReceta"); });
     document.getElementById("btnLimpiarIngredienteSel").addEventListener("click", limpiarSeleccionIngredienteReceta);
 
     document.getElementById("btnAbrirModalReceta").addEventListener("click", () => {
