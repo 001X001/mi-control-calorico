@@ -2555,7 +2555,7 @@
             </div>
             <div id="panelIMCGrasa" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; display: none;">
               <div>IMC: <strong id="valIMC">—</strong> <span id="valIMCCategoria" style="color: var(--text-muted);"></span></div>
-              <div style="margin-top: 4px;">Grasa corporal (estimada): <strong id="valGrasaEst">—</strong></div>
+              <div style="margin-top: 4px;">Grasa corporal (estimada): <strong id="valGrasaEst">—</strong> <span id="valGrasaMetodo" style="color: var(--text-muted);"></span></div>
             </div>
           </div>
 
@@ -3326,26 +3326,6 @@
     </div>
   </div>
 
-  <!-- MODAL: DETECTOR DE ERRORES DE CAPTURA (v130) -->
-  <div id="modalDetectorCaptura" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 class="modal-title">¿Revisamos esto?</h3>
-        <button type="button" class="btn btn-soft" id="btnDetectorCerrar">
-          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <p id="textoDetectorCaptura" style="font-size: 13px; margin: 0 0 10px;"></p>
-      <div style="display: flex; gap: 8px; margin-top: 12px;">
-        <button type="button" id="btnDetectorCorregir" class="btn btn-soft" style="flex: 1;">Corregir</button>
-        <button type="button" id="btnDetectorConfirmar" class="btn btn-primary" style="flex: 1;">Sí, está bien</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL: ALIMENTOS MÁS CONSUMIDOS -->
   <div id="modalMasConsumidos" class="modal-backdrop">
     <div class="modal-box">
@@ -3578,7 +3558,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v130";
+    const VERSION_APP = "v131";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -9773,7 +9753,6 @@
       document.getElementById("selAlmPiezas").focus();
     });
 
-    let agregandoConfirmadoDetector = false;
     document.getElementById("btnConfirmarSelAlm").addEventListener("click", () => {
       if (!alimentoSeleccionadoModal) return;
       const gramos = Number(document.getElementById("selAlmGramos").value) || 0;
@@ -9784,22 +9763,6 @@
       const factor = gramos / 100;
       const apartadoDestino = document.getElementById("selAlmApartado").value || comidaActivaModal;
       if (!apartadoDestino) { mostrarToast("Elige el apartado donde va"); return; }
-      // (v130) Detector de errores de captura: si algo se ve raro, avisa
-      // y solo sigue si X confirma con "Sí, está bien". Nunca bloquea:
-      // "Corregir" deja la vista del alimento abierta con los gramos
-      // intactos para arreglarlos.
-      if (!agregandoConfirmadoDetector) {
-        const kcalItem = (Number(alimentoSeleccionadoModal.kcal100) || 0) * factor;
-        const aviso = revisarCaptura(alimentoSeleccionadoModal.nombre, gramos, kcalItem, apartadoDestino, null);
-        if (aviso) {
-          mostrarDetectorCaptura(aviso, () => {
-            agregandoConfirmadoDetector = true;
-            document.getElementById("btnConfirmarSelAlm").click();
-          });
-          return;
-        }
-      }
-      agregandoConfirmadoDetector = false;
       comidaActivaModal = apartadoDestino;
       agregarItemAComida(apartadoDestino, {
         nombre: alimentoSeleccionadoModal.nombre,
@@ -10279,125 +10242,6 @@
       cerrarModales();
       if (cb) cb();
     });
-
-    // (v130) Detector de errores de captura: aviso, NUNCA bloqueo. Al
-    // agregar un alimento (y al editar sus gramos), si algo se ve raro
-    // sale un aviso con "Sí, está bien" / "Corregir" y guardar sigue
-    // funcionando siempre. Detecta: (1) gramos muy por encima de la
-    // porción prefijada del alimento o de lo que X suele ponerle (reutiliza
-    // obtenerUltimosGramosHistorial), (2) el mismo alimento ya está en ese
-    // apartado ese día, (3) un solo registro que por sí solo se pasa por
-    // mucho de la meta del día. Si X confirma una cantidad, no se le vuelve
-    // a avisar por ese alimento en ese rango (excepciones en localStorage).
-    const DETECTOR_EXCEPCIONES_KEY = "detectorExcepciones-v1";
-    const detectorDuplicadosSesion = new Set();
-    let detectorCallbackPendiente = null;
-    let detectorAvisoPendiente = null;
-
-    function cargarExcepcionesDetector() {
-      try {
-        const obj = JSON.parse(localStorage.getItem(DETECTOR_EXCEPCIONES_KEY) || "{}");
-        return obj && typeof obj === "object" ? obj : {};
-      } catch (e) { return {}; }
-    }
-    function guardarExcepcionDetector(nombre, gramos) {
-      try {
-        const exc = cargarExcepcionesDetector();
-        const clave = normalizarTexto(nombre);
-        exc[clave] = Math.max(Number(exc[clave]) || 0, Number(gramos) || 0);
-        localStorage.setItem(DETECTOR_EXCEPCIONES_KEY, JSON.stringify(exc));
-      } catch (e) {}
-    }
-    function excepcionDetectorGramos(nombre) {
-      return Number(cargarExcepcionesDetector()[normalizarTexto(nombre)]) || 0;
-    }
-    function referenciaGramosDetector(nombre) {
-      let porcion = 0;
-      try {
-        const opc = buscarPorciones(nombre);
-        if (Array.isArray(opc) && opc.length) porcion = Number(opc[0][1]) || 0;
-      } catch (e) {}
-      const hist = obtenerUltimosGramosHistorial(nombre, 3);
-      const histMax = hist.length ? Math.max.apply(null, hist) : 0;
-      return { porcion, histMax, ref: Math.max(porcion, histMax) };
-    }
-    // Devuelve null si nada raro, o { texto, esTypo, nombre, gramos,
-    // apartado } si hay que avisar. kcalItem null = no se evalúa la meta
-    // del día (al editar gramos la kcal se recalcula después).
-    function revisarCaptura(nombre, gramos, kcalItem, apartado, excluirIdx) {
-      if (!(gramos > 0)) return null;
-      const razones = [];
-      let esTypo = false;
-      const exc = excepcionDetectorGramos(nombre);
-      const { porcion, histMax, ref } = referenciaGramosDetector(nombre);
-      const superaExcepcion = gramos > exc * 1.5;
-      if (ref > 0 && gramos >= 250 && gramos >= 5 * ref && superaExcepcion) {
-        esTypo = true;
-        razones.push(`Son ${fmtNum(gramos, 0)} g de ${nombre} — mucho más de lo habitual (porción: ${fmtNum(ref, 0)} g${histMax > 0 ? `, última vez: ${fmtNum(histMax, 0)} g` : ""}).`);
-      } else if (histMax > 0 && gramos >= 300 && gramos >= 4 * histMax && superaExcepcion) {
-        esTypo = true;
-        razones.push(`Son ${fmtNum(gramos, 0)} g de ${nombre} — mucho más de lo que sueles ponerle (última vez: ${fmtNum(histMax, 0)} g).`);
-      }
-      try {
-        const dia = asegurarDia(fechaSeleccionada);
-        const items = (dia.comidas && dia.comidas[apartado]) || [];
-        const norm = normalizarTexto(nombre);
-        const claveSesion = `${fechaSeleccionada}|${apartado}|${norm}`;
-        if (!detectorDuplicadosSesion.has(claveSesion)) {
-          for (let i = 0; i < items.length; i++) {
-            if (excluirIdx != null && i === excluirIdx) continue;
-            const it = items[i];
-            if (it && normalizarTexto(it.nombre || "") === norm) {
-              const gEx = (typeof it.gramos === "number" && it.gramos > 0) ? it.gramos : extraerGramosEdit(it.cantidadLabel);
-              razones.push(`Ya agregaste ${nombre} hoy en ${apartado}${gEx ? ` (${fmtNum(gEx, 0)} g)` : ""}. ¿Lo agregas de nuevo o querías editarlo?`);
-              break;
-            }
-          }
-        }
-      } catch (e) {}
-      if (kcalItem != null && kcalItem > 0) {
-        const meta = Number(appState.perfil.metaKcal) > 0 ? Number(appState.perfil.metaKcal) : 2000;
-        if (kcalItem >= 1.5 * meta) {
-          razones.push(`Solo esto son ${fmtNum(kcalItem, 0)} kcal, mucho más que tu meta del día (${fmtNum(meta, 0)} kcal).`);
-        }
-      }
-      if (!razones.length) return null;
-      return { texto: razones.join(" "), esTypo, nombre, gramos, apartado };
-    }
-    function cerrarSoloDetector() {
-      const m = document.getElementById("modalDetectorCaptura");
-      if (m) m.classList.remove("open");
-      detectorCallbackPendiente = null;
-      detectorAvisoPendiente = null;
-    }
-    function mostrarDetectorCaptura(aviso, alConfirmar) {
-      detectorAvisoPendiente = aviso;
-      detectorCallbackPendiente = alConfirmar || null;
-      document.getElementById("textoDetectorCaptura").innerHTML = escaparHTML(aviso.texto) + "<br>¿Está bien así?";
-      document.getElementById("modalDetectorCaptura").classList.add("open");
-    }
-    document.getElementById("btnDetectorConfirmar").addEventListener("click", () => {
-      const cb = detectorCallbackPendiente;
-      const av = detectorAvisoPendiente;
-      detectorCallbackPendiente = null;
-      detectorAvisoPendiente = null;
-      document.getElementById("modalDetectorCaptura").classList.remove("open");
-      if (av) {
-        if (av.esTypo) guardarExcepcionDetector(av.nombre, av.gramos);
-        detectorDuplicadosSesion.add(`${fechaSeleccionada}|${av.apartado}|${normalizarTexto(av.nombre)}`);
-      }
-      if (cb) cb();
-    });
-    document.getElementById("btnDetectorCorregir").addEventListener("click", () => { cerrarSoloDetector(); });
-    document.getElementById("btnDetectorCerrar").addEventListener("click", () => { cerrarSoloDetector(); });
-    // Tocar fuera del modal del detector equivale a "Corregir": cierra
-    // SOLO el detector. Se escucha en document (fase de captura) porque
-    // el manejador global de modales cerraría TODOS y se perderían los
-    // gramos ya escritos en la vista de edición.
-    document.addEventListener("click", (e) => {
-      const m = document.getElementById("modalDetectorCaptura");
-      if (m && e.target === m) { e.stopPropagation(); cerrarSoloDetector(); }
-    }, true);
 
 
     function abrirEditarAlmacen(item) {
@@ -11363,14 +11207,33 @@
       return "Obesidad";
     }
 
+    // (v131) Método usado por el último cálculo de grasa: "medidas"
+    // (Navy) o "imc" (Deurenberg). Lo lee actualizarIMCGrasa para la
+    // notita junto al valor.
+    let metodoGrasaEstimada = null;
+
+    // (v131) Últimas medidas conocidas: si el último registro de peso no
+    // trae medidas, busca hacia atrás la primera entrada que sí las traiga
+    // (cintura y cuello; para mujeres también cadera). Así el método Navy
+    // no se pierde cuando X registra un peso sin medidas.
+    function obtenerUltimasMedidas(esMujer) {
+      const pesos = [...obtenerPesos()].sort((a, b) => b.fecha.localeCompare(a.fecha));
+      for (const p of pesos) {
+        const m = (p && p.medidas) || {};
+        if (Number(m.cintura) > 0 && Number(m.cuello) > 0 && (!esMujer || Number(m.cadera) > 0)) return m;
+      }
+      return {};
+    }
+
     function calcularGrasaEstimada() {
       const imc = calcularIMC();
       if (imc == null) return null;
       const estCm = Number(appState.perfil.estatura);
-      const ultimo = obtenerUltimoPesoYMedidas();
-      const med = ultimo ? (ultimo.medidas || {}) : {};
       const sexo = String(appState.perfil.sexo || "").toLowerCase();
       const esMujer = sexo === "femenino" || sexo === "mujer" || sexo === "f";
+      // (v131) Últimas medidas conocidas, no solo las del último registro.
+      const med = obtenerUltimasMedidas(esMujer);
+      metodoGrasaEstimada = null;
       const cintura = Number(med.cintura);
       const cuello = Number(med.cuello);
       const cadera = Number(med.cadera);
@@ -11378,16 +11241,16 @@
       if (estCm > 0 && cintura > 0 && cuello > 0 && cintura > cuello) {
         if (!esMujer) {
           const v = 86.010 * Math.log10(aPulg(cintura) - aPulg(cuello)) - 70.041 * Math.log10(aPulg(estCm)) + 36.76;
-          if (Number.isFinite(v)) return Math.min(60, Math.max(3, v));
+          if (Number.isFinite(v)) { metodoGrasaEstimada = "medidas"; return Math.min(60, Math.max(3, v)); }
         } else if (cadera > 0 && (cintura + cadera) > cuello) {
           const v = 163.205 * Math.log10(aPulg(cintura) + aPulg(cadera) - aPulg(cuello)) - 97.684 * Math.log10(aPulg(estCm)) - 78.387;
-          if (Number.isFinite(v)) return Math.min(60, Math.max(3, v));
+          if (Number.isFinite(v)) { metodoGrasaEstimada = "medidas"; return Math.min(60, Math.max(3, v)); }
         }
       }
       const edad = Number(appState.perfil.edad);
       if (edad > 0) {
         const v = 1.20 * imc + 0.23 * edad - 10.8 * (esMujer ? 0 : 1) - 5.4;
-        if (Number.isFinite(v)) return Math.min(60, Math.max(3, v));
+        if (Number.isFinite(v)) { metodoGrasaEstimada = "imc"; return Math.min(60, Math.max(3, v)); }
       }
       return null;
     }
@@ -11402,6 +11265,7 @@
       document.getElementById("valIMCCategoria").textContent = "· " + categoriaIMC(imc);
       const grasa = calcularGrasaEstimada();
       document.getElementById("valGrasaEst").textContent = grasa != null ? fmtNum(grasa, 1) + " %" : "—";
+      document.getElementById("valGrasaMetodo").textContent = grasa != null ? (metodoGrasaEstimada === "medidas" ? "· con medidas" : "· por IMC") : "";
     }
 
     function actualizarPesoPerfil() {
@@ -12263,29 +12127,9 @@
     // Algunos teclados y autocompletados de Android cambian la cantidad sin emitir "input": el "change" cubre esos casos (se dispara al salir del campo).
     document.getElementById("editCantidad").addEventListener("change", recalcularValoresEdicion);
 
-    let edicionConfirmadaDetector = false;
     document.getElementById("btnGuardarEdicionRegistro").addEventListener("click", () => {
       if (!registroEditando) return;
       if (diaBloqueado(fechaSeleccionada)) { avisarDiaBloqueado(); return; }
-      // (v130) Detector de errores de captura (solo gramos): si la
-      // cantidad nueva se ve rara, avisa y solo sigue si X confirma.
-      // "Corregir" deja el modal de edición abierto con los valores
-      // intactos. La meta del día no se evalúa aquí (la kcal se recalcula
-      // más abajo al guardar).
-      if (!edicionConfirmadaDetector) {
-        const cantTxtEdit = document.getElementById("editCantidad").value.trim();
-        const gNuevosEdit = resolverGramosEdit(cantTxtEdit, registroEditando.nombreOriginal);
-        const nombreNuevoEdit = document.getElementById("editNombre").value.trim() || registroEditando.nombreOriginal;
-        const avisoEdit = (gNuevosEdit != null && gNuevosEdit > 0) ? revisarCaptura(nombreNuevoEdit, gNuevosEdit, null, registroEditando.nombreComida, registroEditando.idx) : null;
-        if (avisoEdit) {
-          mostrarDetectorCaptura(avisoEdit, () => {
-            edicionConfirmadaDetector = true;
-            document.getElementById("btnGuardarEdicionRegistro").click();
-          });
-          return;
-        }
-      }
-      edicionConfirmadaDetector = false;
       const dia = asegurarDia(fechaSeleccionada);
       const it = (dia.comidas[registroEditando.nombreComida] || [])[registroEditando.idx];
       if (!it) return;
