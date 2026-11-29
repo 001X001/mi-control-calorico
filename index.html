@@ -3596,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v137";
+    const VERSION_APP = "v138";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -6080,8 +6080,8 @@
     { nombre: "Saborizante esencia de vainilla (Great Value)", kcal100: 10.24, prot100: 0.18, carb100: 0.58, gras100: 0.8, fibra100: 0, azucar100: 0.5, sodio100: 12.59, grasSat100: 0, codigoBarras: "7501791612845", ingredientesEtiqueta: ["Agua", "Alcohol etílico", "Caramelo clase IV", "Propilenglicol", "Vainillina", "Vainilla", "Sorbato de potasio", "Maltol"] },
     { nombre: "Mantequilla sin sal (Great Value)", kcal100: 735, prot100: 0.85, carb100: 0.06, gras100: 81.6, fibra100: 0, azucar100: 0.06, sodio100: 200, grasSat100: 51.1, colest100: 215, codigoBarras: "7506495013226" },
     { nombre: "Leche en polvo Nutri Rindes (Nestlé)", kcal100: 472, prot100: 15.8, carb100: 55.8, gras100: 20.6, fibra100: 0, azucar100: 33.5, sodio100: 253.7, grasSat100: 4.4, codigoBarras: "7501058615138" },
-    { nombre: "Galletas cumpleaños miguel", kcal100: 366.9, prot100: 2.5, carb100: 19.0, gras100: 31.3, fibra100: 0.1, azucar100: 14.7, sodio100: 97 },
-    { nombre: "Pastel miguel", kcal100: 199.0, prot100: 4.5, carb100: 25.2, gras100: 8.7, fibra100: 0.1 },
+    { nombre: "Galletas cumpleaños miguel", kcal100: 484.9, prot100: 5.4, carb100: 44.3, gras100: 31.5, fibra100: 1.4, azucar100: 14.7, sodio100: 97 },
+    { nombre: "Pastel miguel", kcal100: 307.5, prot100: 7.2, carb100: 48.5, gras100: 9.0, fibra100: 1.3 },
     { nombre: "Tres Soles Harina de trigo", kcal100: 363.2, prot100: 9.0, carb100: 78, gras100: 0.8, fibra100: 4.0, azucar100: 0, sodio100: 1.6, codigoBarras: "7502261257474" },
     { nombre: "Gelatinas Sin Azucar", kcal100: 8, prot100: 1.8, carb100: 0.3, gras100: 0, fibra100: 0, sodio100: 17, grasSat100: 0, codigoBarras: "7501020565058" },
     { nombre: "Tostadas de maiz deshidratadas (Tortilleria Del Barrio)", kcal100: 481, prot100: 6.8, carb100: 58.3, gras100: 24.5, fibra100: 5.3 },
@@ -7391,6 +7391,53 @@
       } catch (e) {
         // La siembra nunca debe romper el arranque de la app.
         console.error("Almacén compartido: no se pudo sembrar", e);
+      }
+    }
+
+    // (v138) Reparación del Almacén compartido: la harina mala y las
+    // recetas con totales viejos. La harina mala (36 kcal) vive
+    // SOLO en el Almacén del teléfono de X (su copia guardada sigue
+    // con 36 kcal y el Almacén gana el desempate por nombre, así que su
+    // búsqueda muestra los valores malos); el teléfono de su esposa
+    // tiene la harina buena (siembra v137) pero sus recetas sembradas
+    // llevan los totales viejos (366.9 / 199.0) porque el catálogo
+    // cambió en esta versión. Esta función sincroniza UNA vez los
+    // valores de los ítems del Almacén que están en la lista
+    // compartida con los del catálogo (todos los campos por 100 g +
+    // código de barras + pesoFinalG de la lista para las recetas),
+    // conservando el id de cada ítem. Bandera NUEVA para esta versión
+    // (una por versión; la de v137 ya está marcada en los dos
+    // teléfonos y no se puede reusar): tras la reparación, una
+    // edición posterior del usuario a uno de estos ítems NO se
+    // sobrescribe. NO re-agrega ítems borrados (solo toca ítems que
+    // EXISTEN: la regla v137 de no resucitar sigue). No toca diario,
+    // pesos, Perfil ni ningún otro ítem del Almacén.
+    const CLAVE_ALMACEN_REPARADO_V138 = "almacenCompartidoReparado-v138";
+
+    function repararAlmacenCompartido() {
+      try {
+        if (localStorage.getItem(CLAVE_ALMACEN_REPARADO_V138)) return;
+        if (!Array.isArray(appState.almacen)) appState.almacen = [];
+        const CAMPOS_100G = ["kcal100", "prot100", "carb100", "gras100", "fibra100", "azucar100", "sodio100", "grasSat100", "colest100", "codigoBarras"];
+        let cambiados = 0;
+        ALMACEN_COMPARTIDO_V137.forEach((semilla) => {
+          const norm = normalizarTexto(semilla.nombre);
+          const base = BASE_ALIMENTOS.find((x) => normalizarTexto(x.nombre) === norm);
+          if (!base) { console.warn("Almacén compartido: no está en el catálogo:", semilla.nombre); return; }
+          appState.almacen.forEach((item) => {
+            if (normalizarTexto(item.nombre) !== norm) return;
+            CAMPOS_100G.forEach((c) => {
+              const v = base[c] != null ? base[c] : null;
+              if (item[c] !== v) { item[c] = v; cambiados++; }
+            });
+            if (semilla.pesoFinalG && item.pesoFinalG !== semilla.pesoFinalG) { item.pesoFinalG = semilla.pesoFinalG; cambiados++; }
+          });
+        });
+        localStorage.setItem(CLAVE_ALMACEN_REPARADO_V138, "1");
+        if (cambiados > 0) guardarEstado();
+      } catch (e) {
+        // La reparación nunca debe romper el arranque de la app.
+        console.error("Almacén compartido: no se pudo reparar", e);
       }
     }
 
@@ -13911,6 +13958,10 @@
         // (v137) Almacén compartido: siembra una vez los 5 ítems del
         // Almacén de X en el Almacén de este teléfono (para su esposa).
         sembrarAlmacenCompartido();
+        // (v138) Reparación: sincroniza UNA vez los valores de los
+        // ítems compartidos que ya están en el Almacén con el catálogo
+        // (harina mala 36 -> 363.2; recetas con totales viejos).
+        repararAlmacenCompartido();
         aplicarTema(obtenerTemaGuardado());
         cargarFormularioPerfil();
         // (v130) Volver donde ibas: si hay un lugar guardado, va ahí
