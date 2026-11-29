@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Vida de Aventurero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe3c8; --bg2:#e6d5ae; --surface:#fbf4df; --surface2:#f3e7c9;
+  --ink:#2c2114; --ink-soft:#5d4c33; --line:#c9b183;
+  --accent:#8c2f1b; --accent-ink:#fff7ea; --gold:#a5761f; --gold-soft:#e9d193;
+  --good:#3e6b2f; --bad:#a02c1a; --mana:#2f5d7c;
+  --shadow:0 10px 28px rgba(60,40,10,.22);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14100c; --bg2:#1b1510; --surface:#251c14; --surface2:#2e2318;
+    --ink:#eee0c2; --ink-soft:#c3ab83; --line:#57452c;
+    --accent:#c8552f; --accent-ink:#fff3e2; --gold:#d99a3d; --gold-soft:#6b5222;
+    --good:#8fbf6f; --bad:#e07a5f; --mana:#7fb2d9;
+    --shadow:0 10px 28px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Alegreya Sans",system-ui,sans-serif; font-size:17px; line-height:1.5;
+  background:
+    radial-gradient(1100px 500px at 50% -120px, var(--bg2), transparent 70%),
+    var(--bg);
+  min-height:100dvh;
+}
+button,[role="button"],select,input{font:inherit}
+button{min-height:44px}
+.wrap{max-width:660px;margin:0 auto;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:30;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hud-in{max-width:660px;margin:0 auto;padding:10px 14px 8px}
+.hud-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hud-name{font-family:Cinzel,serif;font-weight:900;font-size:19px;letter-spacing:.02em}
+.hud-meta{color:var(--ink-soft);font-size:13.5px;font-weight:600}
+.hud-gold{margin-left:auto;font-weight:800;color:var(--gold);white-space:nowrap}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.bar{height:20px;border:1px solid var(--line);border-radius:99px;background:var(--surface2);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0;width:50%;transition:width .45s ease}
+.bar.hp i{background:linear-gradient(90deg,#7d2413,var(--accent))}
+.bar.mp i{background:linear-gradient(90deg,#274b63,var(--mana))}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.03em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.xpbar{height:7px;margin-top:7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .45s ease}
+
+/* ---------- Scene ---------- */
+.scene{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.scene-art{height:118px;display:flex;align-items:center;justify-content:center;position:relative;background:linear-gradient(160deg,var(--surface2),var(--bg2));border-bottom:1px solid var(--line)}
+.scene-art svg{width:74px;height:74px;color:var(--accent);opacity:.92}
+.scene-art .cap{position:absolute;left:14px;bottom:8px;font-family:Cinzel,serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.scene-body{padding:18px 18px 20px}
+.scene h2{font-family:Cinzel,serif;font-weight:900;font-size:24px;line-height:1.15;margin:0 0 10px}
+.scene p{margin:0 0 12px}
+.scene p:last-child{margin-bottom:0}
+.scene .flavor{color:var(--ink-soft);font-style:italic}
+.roll-chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--gold);color:var(--gold);border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;margin:2px 0 12px;background:color-mix(in srgb, var(--gold-soft) 30%, transparent)}
+.roll-chip.ok{border-color:var(--good);color:var(--good)}
+.roll-chip.fail{border-color:var(--bad);color:var(--bad)}
+.fx{font-weight:700}
+.fx.good{color:var(--good)} .fx.bad{color:var(--bad)} .fx.gold{color:var(--gold)}
+
+.choices{display:grid;gap:10px;margin-top:16px}
+.choice{
+  display:block;width:100%;text-align:left;cursor:pointer;
+  background:var(--surface2);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;
+  transition:border-color .15s, transform .1s;
+}
+.choice:hover,.choice:focus-visible{border-color:var(--gold);outline:none}
+.choice:active{transform:scale(.99)}
+.choice b{display:block;font-size:16.5px}
+.choice small{display:block;color:var(--ink-soft);font-weight:600;margin-top:1px}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.choice.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.choice.primary small{color:color-mix(in srgb, var(--accent-ink) 75%, transparent)}
+.choice .req{float:right;font-size:12.5px;font-weight:800;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:1px 9px;margin-left:8px}
+.choice.primary .req{color:var(--accent-ink);border-color:var(--accent-ink)}
+
+/* combat */
+.enemy-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.enemy-head b{font-family:Cinzel,serif;font-size:19px}
+.clog{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:15px;max-height:190px;overflow:auto;margin-top:10px}
+.clog p{margin:0 0 6px}
+.clog p:last-child{margin:0}
+.combat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+/* ---------- Start / creation ---------- */
+.hero{padding:44px 6px 8px;text-align:center}
+.hero .orn{color:var(--gold);letter-spacing:.5em;font-size:15px}
+.hero h1{font-family:Cinzel,serif;font-weight:900;font-size:clamp(38px,10vw,54px);line-height:1.02;margin:10px 0 8px}
+.hero p{color:var(--ink-soft);max-width:46ch;margin:0 auto 6px;font-size:17.5px}
+.big-btn{display:block;width:100%;margin-top:12px;padding:15px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:18px;cursor:pointer}
+.big-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.field{margin:14px 0}
+.field label{display:block;font-weight:800;margin-bottom:6px}
+.field input[type="text"]{width:100%;min-height:48px;padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px}
+.pick-grid{display:grid;gap:10px}
+@media(min-width:520px){.pick-grid{grid-template-columns:1fr 1fr}}
+.pick{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 15px;text-align:left;cursor:pointer;width:100%}
+.pick.sel{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb, var(--gold) 40%, transparent)}
+.pick b{font-family:Cinzel,serif;font-size:16.5px;display:block}
+.pick small{color:var(--ink-soft);font-weight:600;display:block;margin-top:2px}
+.pick .bonus{color:var(--gold);font-weight:800;font-size:13.5px;margin-top:5px;display:block}
+.step-title{font-family:Cinzel,serif;font-weight:900;font-size:22px;margin:22px 0 4px}
+.step-sub{color:var(--ink-soft);margin:0 0 12px}
+
+/* ---------- Quick bar ---------- */
+.quickbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb, var(--surface) 94%, transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.quickbar-in{max-width:660px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qbtn{min-height:48px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:800;font-size:14.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+.qbtn svg{width:19px;height:19px;color:var(--gold)}
+.qbtn:active{transform:scale(.97)}
+
+/* ---------- Sheets ---------- */
+.sheet{position:fixed;inset:0;z-index:60;display:none}
+.sheet.open{display:block}
+.sheet .veil{position:absolute;inset:0;background:rgba(10,6,2,.55)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;overflow:auto;background:var(--surface);border-radius:18px 18px 0 0;border-top:2px solid var(--gold);padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-width:660px;margin:0 auto}
+.sheet h3{font-family:Cinzel,serif;font-weight:900;font-size:21px;margin:0 0 4px}
+.sheet .close-x{float:right;min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:900;cursor:pointer}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
+.stat-cell{background:var(--surface2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px 2px}
+.stat-cell b{display:block;font-size:19px}
+.stat-cell small{font-weight:800;color:var(--ink-soft);font-size:11.5px;letter-spacing:.06em}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+.kv b{text-align:right}
+.item-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.item-row .grow{flex:1}
+.item-row b{display:block}
+.item-row small{color:var(--ink-soft);font-weight:600}
+.mini-btn{min-height:40px;padding:6px 14px;border-radius:9px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);font-weight:800;cursor:pointer;white-space:nowrap}
+.mini-btn.solid{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mini-btn:disabled{opacity:.4}
+.ach{display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.ach .medal{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);background:var(--surface2)}
+.ach.done .medal{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb, var(--gold-soft) 35%, transparent)}
+.ach small{color:var(--ink-soft);font-weight:600;display:block}
+.ach.locked{opacity:.55}
+
+/* toast */
+.toast{position:fixed;left:50%;transform:translate(-50%,-16px);top:calc(10px + env(safe-area-inset-top));z-index:80;background:var(--surface);border:2px solid var(--gold);color:var(--ink);border-radius:12px;padding:11px 16px;font-weight:800;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .3s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast small{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.hidden{display:none!important}
+.dice-anim{display:inline-block;animation:shake .5s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.15)}60%{transform:rotate(12deg) scale(1.1)}}
+/* ===== v2: menú de sistema, escenas vivas y animaciones ===== */
+.sysbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sysbtn{flex:1;min-width:70px;min-height:38px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;cursor:pointer;padding:6px 4px}
+.sysbtn:active{transform:scale(.97)}
+.sysbtn.warn{border-color:var(--bad);color:var(--bad)}
+.scene{animation:sceneIn .45s ease both}
+@keyframes sceneIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.choices .choice{animation:choiceIn .4s ease both}
+.choices .choice:nth-child(2){animation-delay:.06s}.choices .choice:nth-child(3){animation-delay:.12s}.choices .choice:nth-child(4){animation-delay:.18s}.choices .choice:nth-child(5){animation-delay:.24s}.choices .choice:nth-child(6){animation-delay:.3s}
+@keyframes choiceIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.scene-art{height:190px;overflow:hidden}
+.scene-art svg{width:92px;height:92px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:floaty 4.5s ease-in-out infinite;z-index:2}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.scene-art::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 140px at 20% 0%,rgba(255,255,255,.35),transparent 60%),radial-gradient(500px 200px at 90% 110%,rgba(0,0,0,.18),transparent 60%)}
+.scene-art[data-mood="bosque"]{background:linear-gradient(180deg,#7fb069,#2d4a22)}
+.scene-art[data-mood="ciudad"],.scene-art[data-mood="mercado"],.scene-art[data-mood="gremio"]{background:linear-gradient(180deg,#e8b04b,#8c5a1b)}
+.scene-art[data-mood="fuego"],.scene-art[data-mood="corazon"]{background:linear-gradient(180deg,#5b1f16,#c8552f)}
+.scene-art[data-mood="luna"]{background:linear-gradient(180deg,#1d2a4a,#4a6fa5)}
+.scene-art[data-mood="templo"],.scene-art[data-mood="escudo"]{background:linear-gradient(180deg,#d9c98a,#7a6a2f)}
+.scene-art[data-mood="taberna"]{background:linear-gradient(180deg,#6b3f1d,#a5761f)}
+.scene-art[data-mood="huevo"]{background:linear-gradient(180deg,#3e6b2f,#9bc53d)}
+.scene-art[data-mood="corona"],.scene-art[data-mood="mapa"],.scene-art[data-mood="dragon"]{background:linear-gradient(180deg,#3a2a5e,#8c2f1b)}
+.scene-art[data-mood] svg{color:#fff7ea;opacity:.97}
+.scene-art .cap{color:rgba(255,255,255,.92);z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.scene-art .stars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.scene-art .stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.7;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.95}}
+body.no-anim .scene,body.no-anim .choices .choice,body.no-anim .scene-art svg{animation:none!important}
+body.hitshake .scene{animation:hitShake .35s ease}
+@keyframes hitShake{0%,100%{transform:none}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+.dice-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,6,2,.45)}
+.dice-overlay.show{display:flex}
+.dice-cube{width:96px;height:96px;border-radius:18px;background:var(--surface);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-weight:900;font-size:44px;color:var(--accent);box-shadow:var(--shadow);animation:diceRoll .7s cubic-bezier(.2,.8,.3,1)}
+@keyframes diceRoll{0%{transform:rotate(0) scale(.6)}40%{transform:rotate(340deg) scale(1.15)}70%{transform:rotate(700deg) scale(.95)}100%{transform:rotate(720deg) scale(1)}}
+.burst{position:fixed;z-index:95;pointer-events:none;font-weight:900;font-family:Cinzel,serif}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.set-row label{font-weight:800}
+.set-row small{display:block;color:var(--ink-soft);font-weight:600}
+.set-row input[type="range"]{width:130px;accent-color:var(--gold)}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch i{position:absolute;inset:0;border-radius:99px;background:var(--surface2);border:1.5px solid var(--line);pointer-events:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink-soft);transition:all .2s}
+.switch input:checked + i{background:var(--gold-soft);border-color:var(--gold)}
+.switch input:checked + i::after{left:23px;background:var(--gold)}
+.slot-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.slot-row .grow{flex:1}.slot-row small{color:var(--ink-soft);font-weight:600;display:block}
+.quickbar-in{grid-template-columns:repeat(5,1fr)!important}
+.particle{position:fixed;z-index:94;pointer-events:none;border-radius:50%}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hud hidden" id="hud">
+  <div class="hud-in">
+    <div class="hud-top">
+      <span class="hud-name" id="hudName">—</span>
+      <span class="hud-meta" id="hudMeta">—</span>
+      <span class="hud-gold" id="hudGold">0 oro</span>
+    </div>
+    <div class="bars">
+      <div class="bar hp"><i id="hpFill"></i><span id="hpTxt">PV</span></div>
+      <div class="bar mp"><i id="mpFill"></i><span id="mpTxt">PM</span></div>
+    </div>
+    <div class="xpbar"><i id="xpFill"></i></div>
+    <div class="sysbar">
+      <button class="sysbtn" id="btnSettings">Ajustes</button>
+      <button class="sysbtn" id="btnSave">Guardar</button>
+      <button class="sysbtn" id="btnLoad">Cargar</button>
+      <button class="sysbtn" id="btnSound">Sonido: Sí</button>
+      <button class="sysbtn warn" id="btnExit">Salir</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <main id="sceneHost"></main>
+</div>
+
+<nav class="quickbar hidden" id="quickbar">
+  <div class="quickbar-in">
+    <button class="qbtn" id="qChar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Personaje</button>
+    <button class="qbtn" id="qBag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Mochila</button>
+    <button class="qbtn" id="qAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>Logros</button>
+    <button class="qbtn" id="qHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Aventura</button>
+    <button class="qbtn" id="qMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Menú</button>
+  </div>
+</nav>
+<div class="dice-overlay" id="diceOverlay"><div class="dice-cube" id="diceCube">20</div></div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="Importar partida">
+
+<div class="sheet" id="sheet"><div class="veil" id="sheetVeil"></div><div class="panel" id="sheetPanel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= UTILIDADES ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pickOne=arr=>arr[Math.floor(Math.random()*arr.length)];
+const d20=()=>rnd(1,20);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ART={
+ espada:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19L17.5 6.5M14 3l7 7-3.5 1L14 7.5 14 3zM5 19l-2 2M3 21l3.5-.5L5 19zM8 13l3 3"/></svg>',
+ escudo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 2.5V11c0 5-3 8-7 10-4-2-7-5-7-10V5.5L12 3z"/><path d="M12 8v6M9 11h6"/></svg>',
+ ciudad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 21V10l3-2v13M17 21V6l3 2v13M4 21h16M9 21v-4h2v4M9 11h2M13 9h2M13 13h2"/></svg>',
+ bosque:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l5 7h-3l4 6H6l4-6H7l5-7zM12 16v5"/></svg>',
+ huevo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c3 0 6 5 6 10a6 6 0 0 1-12 0c0-5 3-10 6-10z"/><path d="M8.5 12l2 2 2-2 2 2 1.5-1.5"/></svg>',
+ taberna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2M7 4c0 1 1 1 1 2M11 4c0 1 1 1 1 2"/></svg>',
+ templo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v4M9 5h6M4 21h16M6 21v-8M10 21v-8M14 21v-8M18 21v-8M3 13l9-5 9 5H3z"/></svg>',
+ mercado:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9l1.5-5h13L20 9M4 9h16M4 9v11h16V9M9 20v-6h6v6"/></svg>',
+ gremio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>',
+ corazon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>',
+ fuego:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 8 13 5 12 3z"/><path d="M9.5 21h5"/></svg>',
+ luna:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>',
+ corona:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18h16M4 18l-1-9 5 4 4-7 4 7 5-4-1 9"/></svg>',
+ dado:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg>',
+ mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>',
+ dragon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16c4 1 6-1 8-4 1.5-2.3 4-3 6-2-1 1-1.5 2-1.5 3.5C16.5 17 13 20 8 20l4-3c-3 0-6 0-8-1z"/><circle cx="16.5" cy="8.5" r=".8" fill="currentColor"/></svg>'
+};
+</script>
+<script>
+"use strict";
+/* ================= DATOS ================= */
+const STATS=["FUE","AGI","INT","CAR","SUE"];
+const STATNAME={FUE:"Fuerza",AGI:"Agilidad",INT:"Inteligencia",CAR:"Carisma",SUE:"Suerte"};
+const CLASSES={
+ guerrero:{name:"Guerrero",desc:"Criado entre acero y escudos. Aguanta lo que otros no aguantan ni en sueños.",bonus:{FUE:3,AGI:0,INT:-1,CAR:0,SUE:0},hp:16,mp:0,skill:"Golpe brutal",skillDesc:"Daño enorme con tu arma (cuesta 4 PM).",gold:25},
+ picaro:{name:"Pícaro",desc:"Sombras, bolsillos ajenos y salidas rápidas. Nadie te ha atrapado todavía.",bonus:{FUE:0,AGI:3,INT:0,CAR:1,SUE:1},hp:8,mp:4,skill:"Puñalada sombría",skillDesc:"Golpe certero que casi nunca falla (cuesta 4 PM).",gold:40},
+ mago:{name:"Mago",desc:"Los libros te hablaron antes que las personas. La magia corre por tus manos.",bonus:{FUE:-1,AGI:0,INT:3,CAR:0,SUE:0},hp:4,mp:14,skill:"Bola de fuego",skillDesc:"Fuego arcano que ignora la armadura (cuesta 5 PM).",gold:20},
+ clerigo:{name:"Clérigo",desc:"La luz te eligió a ti. Curas a los tuyos y fulminas a lo impuro.",bonus:{FUE:0,AGI:0,INT:1,CAR:2,SUE:0},hp:10,mp:10,skill:"Luz sagrada",skillDesc:"Daña al enemigo y te cura a la vez (cuesta 5 PM).",gold:30}
+};
+const ORIGINS={
+ huerfano:{name:"Huérfano de las calles",desc:"Creciste robando pan y esquivando guardias. La calle fue tu escuela.",bonus:{AGI:1,SUE:2},gold:15,item:null},
+ granjero:{name:"Hijo de granjeros",desc:"Manos fuertes, espalda recta y un sueño demasiado grande para la granja.",bonus:{FUE:2},gold:30,item:null},
+ noble:{name:"Noble caído",desc:"Tu casa lo perdió todo menos el apellido… y unas monedas bien guardadas.",bonus:{CAR:2,INT:1},gold:70,item:null},
+ herrero:{name:"Aprendiz de herrero",desc:"Diez años junto a la fragua. Empiezas con una espada de verdad, forjada por ti.",bonus:{FUE:1,AGI:0},gold:20,item:"espada_hierro"}
+};
+const WEAPONS=[
+ {id:"puños",name:"Puños y valor",dmg:2,price:0},
+ {id:"daga",name:"Daga oxidada",dmg:4,price:15},
+ {id:"espada_hierro",name:"Espada de hierro",dmg:6,price:45},
+ {id:"hacha",name:"Hacha de guerra",dmg:8,price:90},
+ {id:"espada_acero",name:"Espada de acero fino",dmg:11,price:170},
+ {id:"mandoble",name:"Mandoble del amanecer",dmg:14,price:300},
+ {id:"hoja_runica",name:"Hoja rúnica ancestral",dmg:18,price:550}
+];
+const ARMORS=[
+ {id:"ropa",name:"Ropa de viaje",def:0,price:0},
+ {id:"cuero",name:"Armadura de cuero",def:2,price:40},
+ {id:"cota",name:"Cota de malla",def:4,price:110},
+ {id:"placas",name:"Armadura de placas",def:6,price:240},
+ {id:"dragon",name:"Armadura de escamas de dragón",def:9,price:520}
+];
+const SHOP_ITEMS=[
+ {id:"pocion",name:"Poción de vida",price:20,desc:"Restaura 18 PV."},
+ {id:"pocion_m",name:"Poción mayor",price:45,desc:"Restaura 40 PV."},
+ {id:"elixir",name:"Elixir de maná",price:25,desc:"Restaura 12 PM."},
+ {id:"flor",name:"Ramo de flores silvestres",price:12,desc:"Un regalo que ablanda corazones."},
+ {id:"anillo",name:"Anillo de plata",price:150,desc:"Imprescindible para pedir una mano."},
+ {id:"amuleto",name:"Amuleto de la suerte",price:120,desc:"+2 a Suerte mientras lo lleves."}
+];
+const ENEMIES={
+ rata:{name:"Rata gigante de bodega",hp:14,atk:3,def:9,xp:14,gold:6,art:"espada"},
+ lobo:{name:"Lobo hambriento",hp:18,atk:4,def:10,xp:20,gold:0,art:"bosque"},
+ bandido:{name:"Bandido del camino",hp:22,atk:5,def:11,xp:26,gold:22,art:"espada"},
+ esqueleto:{name:"Esqueleto errante",hp:24,atk:5,def:10,xp:30,gold:12,art:"luna"},
+ arana:{name:"Araña tejedora colosal",hp:30,atk:6,def:12,xp:40,gold:8,art:"bosque"},
+ cultista:{name:"Cultista del Corazón",hp:28,atk:7,def:11,xp:44,gold:30,art:"fuego"},
+ orco:{name:"Orco desterrado",hp:38,atk:7,def:12,xp:52,gold:35,art:"espada"},
+ golem:{name:"Gólem de piedra antigua",hp:48,atk:8,def:14,xp:70,gold:20,art:"escudo"},
+ espectro:{name:"Espectro del pantano",hp:34,atk:9,def:13,xp:62,gold:26,art:"luna"},
+ traidor:{name:"Serapio, el maestro caído",hp:55,atk:9,def:13,xp:90,gold:80,art:"fuego"},
+ dragon_joven:{name:"Dragón joven carmesí",hp:70,atk:11,def:14,xp:130,gold:200,art:"dragon"},
+ vharok:{name:"Vharok, Rey del Abismo",hp:95,atk:12,def:15,xp:300,gold:500,art:"corona"}
+};
+const MISSIONS=[
+ {id:"m1",rank:"D",title:"Ratas en la bodega",desc:"El bodeguero del puerto paga por limpiar su sótano de ratas gigantes.",enemy:"rata",gold:30,fame:1},
+ {id:"m2",rank:"D",title:"Lobos en el redil",desc:"Una manada baja cada noche a por las ovejas de la viuda Carmen.",enemy:"lobo",gold:40,fame:1},
+ {id:"m3",rank:"C",title:"Escolta interrumpida",desc:"Un bandido asalta a los viajeros del camino norte. Ponle fin.",enemy:"bandido",gold:65,fame:2},
+ {id:"m4",rank:"C",title:"El camposanto no descansa",desc:"Los muertos de Piedralta caminan de noche. Alguien debe devolverlos a su tumba.",enemy:"esqueleto",gold:75,fame:2},
+ {id:"m5",rank:"B",title:"Nido en el bosque",desc:"Una araña colosal ha tejido su nido sobre el sendero de los leñadores.",enemy:"arana",gold:110,fame:3},
+ {id:"m6",rank:"B",title:"Caza al orco",desc:"Un orco desterrado exige tributo a las aldeas del valle. Nadie se lo discute ya.",enemy:"orco",gold:140,fame:3},
+ {id:"m7",rank:"A",title:"El gólem de la ruina",desc:"La ruina del este despertó a su guardián de piedra. El gremio paga en serio.",enemy:"golem",gold:210,fame:5},
+ {id:"m8",rank:"S",title:"El dragón carmesí",desc:"Un dragón joven ha hecho su guarida en la cantera. Solo para leyendas.",enemy:"dragon_joven",gold:400,fame:10}
+];
+const ACHS=[
+ {id:"a1",name:"Primera sangre",desc:"Gana tu primer combate."},
+ {id:"a2",name:"Nivel 5",desc:"Alcanza el nivel 5."},
+ {id:"a3",name:"Nivel 10",desc:"Alcanza el nivel 10."},
+ {id:"a4",name:"Bolsillos llenos",desc:"Ten 500 monedas de oro a la vez."},
+ {id:"a5",name:"¡Sí, acepto!",desc:"Cásate por primera vez."},
+ {id:"a6",name:"Incubador",desc:"Eclosiona un huevo misterioso."},
+ {id:"a7",name:"Maestro del gremio",desc:"Completa las 8 misiones del tablón."},
+ {id:"a8",name:"Cazadragones",desc:"Derrota al dragón joven carmesí."},
+ {id:"a9",name:"Final heroico",desc:"Termina la historia como héroe."},
+ {id:"a10",name:"Final sombrío",desc:"Termina la historia abrazando el poder."},
+ {id:"a11",name:"Final del sello",desc:"Termina la historia sellando el Abismo."},
+ {id:"a12",name:"Explorador nato",desc:"Vive 10 eventos del camino."},
+ {id:"a13",name:"Fama de leyenda",desc:"Alcanza 30 de Fama."},
+ {id:"a14",name:"Corazón bondadoso",desc:"Llega a 5 de Bondad."},
+ {id:"a15",name:"Superviviente",desc:"Sobrevive con 3 PV o menos en un combate ganado."}
+];
+const COMPANIONS=[
+ {name:"Brisa, zorro de ceniza",perk:"Su olfato encuentra oro extra tras cada victoria.",kind:"gold"},
+ {name:"Umbra, búho nocturno",perk:"Te avisa de los golpes: los enemigos fallan más contra ti.",kind:"dodge"},
+ {name:"Chispa, dragoncito",perk:"Escupe fuego en cada ronda de combate.",kind:"fire"},
+ {name:"Rocío, lobo blanco",perk:"Lame tus heridas: recuperas PV tras cada combate.",kind:"heal"}
+];
+</script>
+<script>
+"use strict";
+/* ================= HISTORIA ================= */
+/* Nodo: {cap, art, title, text(S)->html, choices:[{t, sub, req, if(S), act(S,go,fx)}]} */
+const STORY={
+ inicio:{cap:"Capítulo I · La llamada",art:"fuego",title:"La noche en que ardió Valdeloma",
+  text:S=>`<p>Valdeloma huele a humo y a miedo. Una banda de saqueadores prendió fuego al granero comunal y huyó hacia el bosque, pero lo peor no fueron las llamas: en el suelo, entre las cenizas, apareció grabado un <b>corazón negro que late</b>.</p><p>El anciano Tobías, que fue aventurero hace cincuenta años, te pone una mano en el hombro: <span class="flavor">«Ese símbolo es del Culto del Corazón. Si ha vuelto, el mundo va a necesitar héroes. Y tú, ${esc(S.name)}, llevas años mirando el camino como quien espera una señal.»</span></p><p>Esta es la señal.</p>`,
+  choices:[
+   {t:"Apagar el granero con los vecinos",sub:"Bondad +1 · puede que encuentres algo entre las cenizas",act:(S,go,fx)=>{fx.karma(1);fx.gold(8);fx.note(`<span class="fx good">Ayudas a salvar la mitad de la cosecha. Una vecina te regala 8 monedas y su gratitud.</span>`);go("incendio");}},
+   {t:"Perseguir ya a los saqueadores",sub:"Tirada de Agilidad · DC 11",check:{stat:"AGI",dc:11},ok:"persecucion",fail:"persecucion_mal"}
+  ]},
+ persecucion:{cap:"Capítulo I · La llamada",art:"bosque",title:"Tras los saqueadores",
+  text:()=>`<p>Corres entre los pinos siguiendo antorchas lejanas. Saltas un arroyo, esquivas ramas, y casi los tienes… cuando el suelo cede bajo tus pies: una trampa vieja de cazadores.</p><p>Sales del hoyo cubierto de barro, a tiempo de ver cómo un lobo hambriento, atraído por el olor a humo, te corta el regreso a la aldea.</p>`,
+  choices:[{t:"Enfrentar al lobo",sub:"Combate",combat:"lobo",win:"huevo",lose:"derrota_suave"}]},
+ persecucion_mal:{cap:"Capítulo I · La llamada",art:"bosque",title:"Un tropiezo en la oscuridad",
+  text:()=>`<p>La tirada no te acompaña: resbalas en el barro y los saqueadores se pierden en la noche. Pero el destino es caprichoso: al levantarte, tu mano toca algo cálido y suave entre las raíces de un roble.</p><p>Y del bosque sale un lobo hambriento que no piensa dejarte mirar dos veces.</p>`,
+  choices:[{t:"Enfrentar al lobo",sub:"Combate",combat:"lobo",win:"huevo",lose:"derrota_suave"}]},
+ incendio:{cap:"Capítulo I · La llamada",art:"bosque",title:"Lo que dejó el fuego",
+  text:()=>`<p>Con el granero a salvo, vuelves a casa por el sendero del roble viejo. Allí, entre las raíces, algo brilla con luz propia. Y antes de que puedas acercarte, un lobo hambriento sale de la espesura enseñando los colmillos.</p>`,
+  choices:[{t:"Enfrentar al lobo",sub:"Combate",combat:"lobo",win:"huevo",lose:"derrota_suave"}]},
+ derrota_suave:{cap:"Capítulo I · La llamada",art:"luna",title:"Despertar entre vendas",
+  text:()=>`<p>Despiertas en casa de la curandera Marta, con la cabeza vendada y el orgullo magullado. El lobo se fue con un mordisco de tu capa y nada más grave.</p><p><span class="flavor">«El bosque te dejó un regalo antes de casi comerte»</span>, dice Marta, y te entrega lo que encontró junto a ti, entre las raíces del roble.</p>`,
+  choices:[{t:"Mirar el regalo",act:(S,go)=>go("huevo_directo")}]},
+ huevo:{cap:"Capítulo I · La llamada",art:"huevo",title:"El huevo que late",
+  text:()=>`<p>Con el lobo derrotado, por fin miras lo que brillaba entre las raíces: <b>un huevo grande como un melón</b>, tibio, con vetas de luz que pulsan como un corazón dormido.</p><p>Nadie en Valdeloma sabe de qué criatura es. Marta sí sabe una cosa: <span class="flavor">«Eso no se vende, muchacho. Eso se cuida. Incúbalo con calor y con días, y lo que salga te elegirá a ti.»</span></p>`,
+  choices:[{t:"Guardar el huevo y partir a Piedralta",sub:"Desbloqueas la ciudad · El huevo se incuba al descansar",act:(S,go,fx)=>{S.flags.egg=true;S.city=true;fx.note(`<span class="fx gold">Has conseguido: Huevo misterioso. Descansa en la taberna para incubarlo.</span>`);go("llegada");}}]},
+ huevo_directo:{cap:"Capítulo I · La llamada",art:"huevo",title:"El huevo que late",
+  text:()=>`<p>Es <b>un huevo grande como un melón</b>, tibio, con vetas de luz que pulsan como un corazón dormido. <span class="flavor">«Incúbalo con calor y con días»</span>, dice Marta. <span class="flavor">«Lo que salga te elegirá a ti.»</span></p>`,
+  choices:[{t:"Guardar el huevo y partir a Piedralta",sub:"Desbloqueas la ciudad · El huevo se incuba al descansar",act:(S,go,fx)=>{S.flags.egg=true;S.city=true;fx.note(`<span class="fx gold">Has conseguido: Huevo misterioso. Descansa en la taberna para incubarlo.</span>`);go("llegada");}}]},
+ llegada:{cap:"Capítulo II · Piedralta",art:"ciudad",title:"Las puertas de Piedralta",
+  text:S=>`<p>Dos días de camino y ahí está: <b>Piedralta</b>, la ciudad de los tejados azules. Mercado, gremio de aventureros, taberna, templo… todo lo que un héroe en ciernes puede necesitar, y todo cuesta oro.</p><p>En la puerta, un guardia te mira de arriba abajo: <span class="flavor">«¿Otro soñador? El gremio está al final de la calle mayor. Si quieres trabajar de héroe, primero tendrás que demostrar que no eres un bocazas.»</span></p><p class="flavor">La ciudad queda abierta para ti: mercado, gremio, taberna, templo y entrenamiento desde el menú «Ciudad».</p>`,
+  choices:[{t:"Ir directo al gremio",act:(S,go)=>go("gremio1")}]},
+ gremio1:{cap:"Capítulo II · Piedralta",art:"gremio",title:"La prueba del gremio",
+  text:()=>`<p>La maestra del gremio, <b>Serapio</b> —una guerrera retirada de voz grave— ni se levanta de su mesa: <span class="flavor">«¿Licencia de aventurero? Se gana, no se pide. El bodeguero del puerto tiene un problema de ratas con muy mala leche. Resuélvelo y hablamos.»</span></p>`,
+  choices:[{t:"Aceptar la prueba: las ratas del puerto",sub:"Combate",combat:"rata",win:"licencia",lose:"derrota_suave2"}]},
+ derrota_suave2:{cap:"Capítulo II · Piedralta",art:"luna",title:"Ratas: 1 · Tú: 0",
+  text:()=>`<p>Sabes mal y a bodega. Las ratas te echan a mordiscos y Serapio se ríe desde la puerta: <span class="flavor">«Todo héroe tiene un primer ridículo. Levántate, cúrate y vuelve a intentarlo.»</span></p><p class="flavor">Recuperas fuerzas descansando un rato entre cajas. Vuelve a intentarlo.</p>`,
+  choices:[{t:"Volver a la bodega",sub:"Combate",combat:"rata",win:"licencia",lose:"derrota_suave2"}]},
+ licencia:{cap:"Capítulo II · Piedralta",art:"gremio",title:"Licencia de aventurero",
+  text:S=>`<p>Serapio estampa tu licencia con un sello de cera roja: <span class="flavor">«${esc(S.name)}, aventurero de rango Bronce. Que no se te suba a la cabeza: el último Bronce que se confió ahora decora un pantano.»</span></p><p>El tablón de misiones del gremio queda abierto para ti. Y en la taberna, dicen, una bardo llamada <b>Elena</b> canta canciones sobre el Culto del Corazón que nadie le ha enseñado…</p>`,
+  choices:[{t:"Seguir la pista del Culto",sub:"Capítulo III",act:(S,go)=>go("bosque1")},{t:"Quedarme en la ciudad una temporada",sub:"Modo libre: misiones, taberna, entrenamiento… la historia te espera",act:(S,go,fx)=>{fx.note(`<span class="fx">Te instalas en Piedralta. Cuando quieras, pulsa «Continuar la historia».</span>`);go(null);}}]},
+ bosque1:{cap:"Capítulo III · El bosque susurrante",art:"bosque",title:"Donde los árboles hablan",
+  text:()=>`<p>Elena, la bardo, te lo confirmó entre canción y canción: el Culto se reúne en el <b>Bosque Susurrante</b>, donde los árboles repiten lo último que oyeron antes de que los cortaran. Allí dentro, algo antiguo guarda el primer fragmento del Corazón Negro.</p><p>El bosque te recibe con un silencio que pesa. Y entonces los árboles empiezan a susurrar tu nombre.</p>`,
+  choices:[
+   {t:"Responder a los susurros",sub:"Tirada de Carisma · DC 12",check:{stat:"CAR",dc:12},ok:"susurros_ok",fail:"susurros_mal"},
+   {t:"Avanzar en silencio, arma en mano",act:(S,go)=>go("arana")}
+  ]},
+ susurros_ok:{cap:"Capítulo III · El bosque susurrante",art:"bosque",title:"El bosque te abre paso",
+  text:()=>`<p>Respondes con calma, contándoles a los árboles quién eres y a qué vienes. Las ramas se apartan como una cortina. El bosque aprueba tu corazón… y aun así, su guardiana quiere comprobar tu brazo.</p>`,
+  choices:[{t:"Saludar a la guardiana",sub:"Combate",combat:"arana",win:"ruina",lose:"derrota_bosque"}]},
+ susurros_mal:{cap:"Capítulo III · El bosque susurrante",art:"bosque",title:"El bosque se cierra",
+  text:()=>`<p>Los susurros se convierten en risas de madera vieja. Las ramas te empujan, te arañan, te pierden… y te dejan justo en el centro de una telaraña del tamaño de una plaza.</p><p>La dueña baja despacio, con ocho ojos fijos en ti.</p>`,
+  choices:[{t:"¡A luchar!",sub:"Combate",combat:"arana",win:"ruina",lose:"derrota_bosque"}]},
+ arana:{cap:"Capítulo III · El bosque susurrante",art:"bosque",title:"La guardiana del sendero",
+  text:()=>`<p>Avanzas una hora sin oír ni un pájaro. Demasiado silencio. Cuando miras arriba, ya es tarde: la telaraña cubre el sendero entero y su dueña desciende hacia ti.</p>`,
+  choices:[{t:"¡A luchar!",sub:"Combate",combat:"arana",win:"ruina",lose:"derrota_bosque"}]},
+ derrota_bosque:{cap:"Capítulo III · El bosque susurrante",art:"luna",title:"Envuelto para cenar",
+  text:()=>`<p>Despiertas colgando cabeza abajo, envuelto en seda, mientras la araña decide si eres cena o antojo. Por suerte, los leñadores pasan al amanecer y te desatan entre risas.</p><p class="flavor">El bosque te da una segunda oportunidad. No habrá una tercera tan amable.</p>`,
+  choices:[{t:"Volver al nido",sub:"Combate",combat:"arana",win:"ruina",lose:"derrota_bosque"}]},
+ ruina:{cap:"Capítulo III · El bosque susurrante",art:"templo",title:"La ruina del primer fragmento",
+  text:()=>`<p>Tras el nido, una ruina cubierta de musgo guarda un altar. Sobre él flota el <b>primer fragmento del Corazón Negro</b>: late, oscuro y tentador, y susurra promesas de poder a quien lo toque.</p><p>Un cultista herido, atrapado bajo una viga caída, te suplica ayuda. Puede que sepa cosas… o puede que sea una trampa con piernas.</p>`,
+  choices:[
+   {t:"Ayudar al cultista y preguntarle",sub:"Bondad +1 · información valiosa",act:(S,go,fx)=>{fx.karma(1);S.flags.cultistSaved=true;go("cultista_vivo");}},
+   {t:"Ignorarlo y tomar el fragmento",sub:"Sombra +1",act:(S,go,fx)=>{fx.shadow(1);go("fragmento");}},
+   {t:"Estudiar el altar antes de tocar nada",sub:"Tirada de Inteligencia · DC 12",check:{stat:"INT",dc:12},ok:"altar_ok",fail:"fragmento"}
+  ]},
+ cultista_vivo:{cap:"Capítulo III · El bosque susurrante",art:"templo",title:"Lo que sabe un cultista",
+  text:()=>`<p>El cultista, entre toses, te lo cuenta todo: el Corazón se rompió en tres fragmentos, y el Culto no sirve a un dios… <b>sirve a alguien del propio gremio</b>. Alguien que firma misiones. Alguien que sabe tu nombre.</p><p><span class="flavor">«Nos vemos en Piedralta, héroe. Ten cuidado con quien te da la bienvenida.»</span> Y desaparece entre los árboles.</p>`,
+  choices:[{t:"Tomar el fragmento y volver a la ciudad",act:(S,go)=>go("fragmento")}]},
+ altar_ok:{cap:"Capítulo III · El bosque susurrante",art:"templo",title:"La trampa del altar",
+  text:()=>`<p>Tu ojo entrenado lo ve: el altar está cebado con una maldición que fulmina a quien toque el fragmento con codicia. La desactivas con cuidado y tomas el fragmento sin un rasguño. El cultista, impresionado, se arrastra fuera por su cuenta.</p>`,
+  choices:[{t:"Volver a Piedralta con el fragmento",sub:"Experiencia extra por listo",act:(S,go,fx)=>{fx.xp(20);go("fragmento");}}]},
+ fragmento:{cap:"Capítulo IV · La traición",art:"fuego",title:"Regreso con premio",
+  text:S=>`<p>Tienes el primer fragmento. Al cruzar las puertas de Piedralta al anochecer, notas algo raro: las calles están vacías. Las persianas, cerradas. Y en la plaza, esperándote con una sonrisa que no llega a los ojos, está <b>Serapio</b>, tu maestra del gremio.</p><p><span class="flavor">«Dame el fragmento, ${esc(S.name)}. Has hecho un trabajo excelente… para mí.»</span></p>`,
+  choices:[
+   {t:"«El gremio te va a juzgar por esto»",sub:"Tirada de Carisma · DC 13",check:{stat:"CAR",dc:13},ok:"traicion_charla",fail:"traicion_pelea"},
+   {t:"Desenvainar sin decir palabra",act:(S,go)=>go("traicion_pelea")}
+  ]},
+ traicion_charla:{cap:"Capítulo IV · La traición",art:"fuego",title:"La plaza escucha",
+  text:()=>`<p>Gritas la verdad a la plaza entera: el Culto, los fragmentos, la firma de Serapio en cada misión trampa. Las persianas se abren. Los vecinos salen. La sonrisa de Serapio se convierte en otra cosa, mucho más vieja y mucho más fea.</p><p><span class="flavor">«Entonces lo haré a la antigua: quitándotelo de las manos frías.»</span></p>`,
+  choices:[{t:"Defenderte",sub:"Combate · Serapio debilitada por la vergüenza pública",combat:"traidor",win:"verdad",lose:"derrota_traicion",enemyMod:{hp:-12}}]},
+ traicion_pelea:{cap:"Capítulo IV · La traición",art:"fuego",title:"Acero contra tu maestra",
+  text:()=>`<p>Serapio desenvaina la espada con la que te enseñó a sujetar la tuya. Cada golpe suyo es una lección que ya conoces… y aun así, duele como el primer día.</p>`,
+  choices:[{t:"Defenderte",sub:"Combate",combat:"traidor",win:"verdad",lose:"derrota_traicion"}]},
+ derrota_traicion:{cap:"Capítulo IV · La traición",art:"luna",title:"El gremio no perdona",
+  text:()=>`<p>Caes de rodillas… y la plaza entera se interpone entre Serapio y tú. Los vecinos de Piedralta, armados con horcas y sartenes, han oído suficiente. Serapio retrocede, pero no se rinde: huye hacia las catacumbas, llamando a su señor.</p>`,
+  choices:[{t:"Seguirla a las catacumbas",act:(S,go)=>go("verdad")}]},
+ verdad:{cap:"Capítulo IV · La traición",art:"gremio",title:"La verdad sobre el Corazón",
+  text:()=>`<p>Serapio escapa, pero su despacho queda abierto: mapas, cartas y el <b>segundo fragmento</b>, guardado en una caja de plomo. El plan está claro ahora: reunir los tres fragmentos para despertar a <b>Vharok, Rey del Abismo</b>, y gobernar lo que quede del mundo.</p><p>El tercer fragmento es el propio corazón de Vharok, que duerme bajo las catacumbas de Piedralta. Serapio ya va de camino. Solo quedas tú para llegar primero.</p>`,
+  choices:[{t:"Descender a las catacumbas",sub:"Capítulo V · El corazón del Abismo",act:(S,go)=>go("descenso")}]},
+ descenso:{cap:"Capítulo V · El corazón del Abismo",art:"luna",title:"El descenso",
+  text:()=>`<p>Las catacumbas respiran. Literalmente: un latido enorme hace temblar el polvo de las tumbas. A mitad del descenso, una puerta de piedra exige su tributo a quien pase: sangre, memoria o verdad.</p>`,
+  choices:[
+   {t:"Ofrecer tu sangre",sub:"Pierdes 6 PV · la puerta respeta el valor",act:(S,go,fx)=>{fx.hp(-6);go("puerta");}},
+   {t:"Decir tu verdad más profunda",sub:"Tirada de Carisma · DC 12",check:{stat:"CAR",dc:12},ok:"puerta",fail:"puerta_mal"},
+   {t:"Forzar la puerta",sub:"Tirada de Fuerza · DC 13",check:{stat:"FUE",dc:13},ok:"puerta",fail:"puerta_mal"}
+  ]},
+ puerta_mal:{cap:"Capítulo V · El corazón del Abismo",art:"luna",title:"La puerta cobra igual",
+  text:()=>`<p>La puerta no negocia: un zarpazo de piedra y sombra te arranca el tributo a la fuerza. Avanzas aturdido, pero avanzas.</p>`,
+  choices:[{t:"Seguir descendiendo",act:(S,go,fx)=>{fx.hp(-8);go("puerta");}}]},
+ puerta:{cap:"Capítulo V · El corazón del Abismo",art:"corazon",title:"La cámara del latido",
+  text:()=>`<p>La cámara final es una catedral de hueso y obsidiana. En el centro, suspendido sobre un pozo de luz negra, late el <b>tercer fragmento</b>: el corazón de Vharok. Serapio, de rodillas ante él, se gira con lágrimas de fanática:</p><p><span class="flavor">«Llegas justo para la coronación.»</span></p><p>El latido se acelera. Vharok está despertando.</p>`,
+  choices:[{t:"Interrumpir el ritual",sub:"Combate final",combat:"vharok",win:"final_choice",lose:"derrota_final"}]},
+ derrota_final:{cap:"Capítulo V · El corazón del Abismo",art:"luna",title:"El Abismo parpadea",
+  text:()=>`<p>Todo se vuelve negro… y una voz que es todas las voces te habla dentro del cráneo: <span class="flavor">«INTERESANTE. LEVANTA. QUIERO VER CÓMO TERMINA ESTO.»</span></p><p>Vharok te devuelve al combate por puro capricho divino. No desperdicies un milagro.</p>`,
+  choices:[{t:"Levantarse y terminar esto",sub:"Combate final",combat:"vharok",win:"final_choice",lose:"derrota_final",healFirst:0.5}]},
+ final_choice:{cap:"Epílogo",art:"corazon",title:"El corazón, en tus manos",
+  text:()=>`<p>Vharok yace derrotado y el ritual, roto. El Corazón Negro completo late en tus manos, débil, ofreciéndote todo lo que siempre quisiste: poder, miedo, obediencia… o silencio, si decides acabar con esto para siempre.</p><p>Todo Piedralta contiene la respiración. Todo el mundo, en realidad. <b>¿Qué haces con el Corazón?</b></p>`,
+  choices:[
+   {t:"Destruirlo contra el altar",sub:"Final heroico",act:(S,go)=>go("final_heroe")},
+   {t:"Sellarlo en tu propio pecho y marcharte",sub:"Final del sello · requiere Bondad 2 o un corazón firme",act:(S,go,fx)=>{if(S.karma>=2||S.stats.CAR>=13){go("final_sello");}else{fx.note(`<span class="fx bad">El Corazón te rechaza: un sello así exige un corazón más firme (Bondad 2+ o Carisma 13+). Elige otra opción.</span>`);go("final_choice");}}},
+   {t:"Reclamar su poder para ti",sub:"Final sombrío",act:(S,go)=>go("final_sombra")}
+  ]},
+ final_heroe:{cap:"Epílogo",art:"corona",title:"Final · El héroe de Piedralta",ending:"heroe",
+  text:S=>`<p>El Corazón se rompe como un cristal lleno de noche. La luz que sale de él es cálida, y huele a pan recién hecho y a lluvia sobre tierra seca. Las catacumbas se quedan en silencio por primera vez en mil años.</p><p>Piedralta te recibe con campanas. Elena compone una canción con tu nombre que los niños cantarán sin saber que fue real. El gremio te ofrece el sillón de maestra… y esta vez, <b>${esc(S.name)}</b>, la leyenda eres tú.</p><p class="flavor">Has completado la historia principal. El mundo sigue abierto: misiones, eventos, tu familia y tu compañero te esperan en el modo libre.</p>`,
+  choices:[{t:"Seguir viviendo la aventura (modo libre)",act:(S,go,fx)=>{S.freeMode=true;fx.ach("a9");go(null);}}]},
+ final_sello:{cap:"Epílogo",art:"escudo",title:"Final · El guardián del sello",ending:"sello",
+  text:S=>`<p>El Corazón entra en tu pecho como una segunda alma dormida. Desde hoy latirás dos veces: una por ti, y una por todo lo que juraste contener. Hay quien lo llamaría condena. Tú lo llamas guardia.</p><p>Piedralta nunca sabrá lo cerca que estuvo. Pero cada año, en la fiesta de la cosecha, alguien deja una vela encendida en tu puerta, por si la noche se pone difícil. <b>${esc(S.name)}</b>, el guardián silencioso.</p><p class="flavor">Has completado la historia principal. El mundo sigue abierto en el modo libre.</p>`,
+  choices:[{t:"Seguir viviendo la aventura (modo libre)",act:(S,go,fx)=>{S.freeMode=true;fx.ach("a11");go(null);}}]},
+ final_sombra:{cap:"Epílogo",art:"fuego",title:"Final · La corona de sombra",ending:"sombra",
+  text:S=>`<p>El Corazón acepta tu mano como un trono acepta a su rey. El poder es exactamente como te lo prometieron los susurros: total, dulce y helado. Los cultistas se arrodillan. Serapio sonríe desde las sombras. Piedralta baja la mirada cuando pasas.</p><p>¿Era esto lo que querías cuando saliste de Valdeloma con una espada y un sueño, <b>${esc(S.name)}</b>? La respuesta, últimamente, te da igual. Y eso es lo más triste de todo.</p><p class="flavor">Has completado la historia principal. El mundo sigue abierto en el modo libre… bajo tu sombra.</p>`,
+  choices:[{t:"Seguir viviendo la aventura (modo libre)",act:(S,go,fx)=>{S.freeMode=true;fx.ach("a10");go(null);}}]}
+};
+
+/* ================= EVENTOS DEL CAMINO ================= */
+const EVENTS=[
+ {title:"El mercader perdido",art:"mercado",text:()=>`<p>Un mercader con la carreta atascada en el barro te ofrece una poción a mitad de precio si le ayudas a salir del atolladero.</p>`,choices:[
+   {t:"Ayudarle a empujar",sub:"Tirada de Fuerza · DC 10",check:{stat:"FUE",dc:10},okFx:(S,fx)=>{fx.karma(1);fx.addItem("pocion");fx.note(`<span class="fx good">¡Sales del barro entre aplausos! El mercader cumple: una poción para ti.</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx bad">La carreta no se mueve ni un dedo. El mercader se encoge de hombros y sigue esperando a alguien más fuerte.</span>`);}},
+   {t:"Seguir tu camino",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">El camino es largo y el barro, paciente. Sigues andando.</span>`);}}]},
+ {title:"Un altar en la cuneta",art:"templo",text:()=>`<p>Un altarito de piedra junto al camino, con velas aún tibias. Alguien dejó una ofrenda de monedas «para quien las necesite».</p>`,choices:[
+   {t:"Tomar las monedas",sub:"Sombra +1 · 25 de oro",okFx:(S,fx)=>{fx.shadow(1);fx.gold(25);}},
+   {t:"Dejar una ofrenda tuya",sub:"−10 de oro · Bondad +1 · bendición",okFx:(S,fx)=>{if(S.gold>=10){fx.gold(-10);fx.karma(1);S.flags.bless=true;fx.note(`<span class="fx good">El viento apaga y enciende las velas como un guiño. Te sientes protegido: tu próxima defensa será más fácil.</span>`);}else{fx.note(`<span class="fx bad">No llevas ni 10 monedas. El altar, comprensivo, no te juzga.</span>`);}}},
+   {t:"Pasar de largo rezando en silencio",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">Haces una pequeña reverencia y sigues. El camino parece menos hostil.</span>`);}}]},
+ {title:"El viajero herido",art:"bosque",text:()=>`<p>Un viajero con el tobillo torcido te pide ayuda para llegar a la siguiente aldea. Está a una hora… en la dirección contraria a la tuya.</p>`,choices:[
+   {t:"Cargarlo hasta la aldea",sub:"Bondad +1 · pasa 1 día",okFx:(S,fx)=>{fx.karma(1);fx.day(1);fx.gold(18);fx.note(`<span class="fx good">Su familia te paga la cena y 18 monedas. Dormir sabiendo que hiciste lo correcto no tiene precio.</span>`);}},
+   {t:"Vendarle el tobillo y seguir",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">Le dejas una venda y tu cantimplora. Te despide con la mano hasta que te pierde de vista.</span>`);}}]},
+ {title:"El cofre entre las raíces",art:"bosque",text:()=>`<p>Bajo un roble partido por un rayo asoma la esquina de un cofre viejo. La cerradura parece sencilla… o eso quiere que creas.</p>`,choices:[
+   {t:"Forzar la cerradura",sub:"Tirada de Agilidad · DC 12",check:{stat:"AGI",dc:12},okFx:(S,fx)=>{const g=rnd(30,70);fx.gold(g);fx.note(`<span class="fx gold">¡Clic! Dentro hay ${g} monedas y polvo de hace un siglo.</span>`);},failFx:(S,fx)=>{fx.hp(-4);fx.note(`<span class="fx bad">¡Era una trampa de agujas! El cofre se cobra 4 PV de peaje.</span>`);}},
+   {t:"Mejor no tentar a la suerte",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">Te alejas silbando. Algunos tesoros son solo deudas con tapa.</span>`);}}]},
+ {title:"¡Emboscada!",art:"espada",text:()=>`<p>Un silbido, una cuerda que se tensa entre dos árboles y un tipo con muy malas pintas saliendo de los arbustos: <span class="flavor">«La bolsa o la vida, héroe.»</span></p>`,choices:[
+   {t:"Pelear",sub:"Combate",combat:"bandido"},
+   {t:"Pagar el peaje",sub:"−20 de oro",okFx:(S,fx)=>{if(S.gold>=20){fx.gold(-20);fx.note(`<span class="fx bad">Pagas y pasas. El bandido te desea «buen viaje» con una sorna insoportable.</span>`);}else{fx.note(`<span class="fx bad">No tienes ni para el peaje. El bandido, ofendido, decide cobrárselo a golpes…</span>`);return "fight_bandido";}}},
+   {t:"Echar a correr",sub:"Tirada de Agilidad · DC 12",check:{stat:"AGI",dc:12},okFx:(S,fx)=>{fx.note(`<span class="fx good">Tus piernas ganan el debate. El bandido se queda gritándole a tu espalda.</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx bad">Te alcanza de un salto. Toca pelear.</span>`);return "fight_bandido";}}]},
+ {title:"El bardo de la encrucijada",art:"taberna",text:()=>`<p>Un bardo con un laúd desafinado canta en la encrucijada. Te ofrece una canción «que da suerte de verdad» por 10 monedas.</p>`,choices:[
+   {t:"Pagar la canción",sub:"−10 de oro",okFx:(S,fx)=>{if(S.gold>=10){fx.gold(-10);S.flags.bardSong=true;fx.note(`<span class="fx good">La canción es horrible. Pero la suerte, misteriosamente, te sonríe: tu próxima tirada tendrá +3.</span>`);}else{fx.note(`<span class="fx bad">No te llega ni para la canción desafinada. El bardo te canta gratis el estribillo de la pobreza.</span>`);}}},
+   {t:"Cantar tú para él",sub:"Tirada de Carisma · DC 11",check:{stat:"CAR",dc:11},okFx:(S,fx)=>{fx.gold(15);fx.note(`<span class="fx gold">¡Le encanta! Te paga 15 monedas por la copla y te pide que vuelvas por ese camino.</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx bad">El bardo tapa su laúd con las manos. «Por favor. Tengo oídos.»</span>`);}}]},
+ {title:"Aguas termales escondidas",art:"luna",text:()=>`<p>Entre rocas cubiertas de musgo, una poza de agua caliente humea bajo las estrellas. El paraíso tiene olor a azufre, pero paraíso al fin.</p>`,choices:[
+   {t:"Bañarte y descansar",sub:"Recuperas PV y PM · pasa medio día",okFx:(S,fx)=>{fx.heal(999);fx.mp(999);fx.note(`<span class="fx good">Sales del agua como nuevo. Hasta las cicatrices parecen pedir perdón.</span>`);}},
+   {t:"No hay tiempo que perder",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">Te lavas la cara y sigues. El deber llama más fuerte que el vapor.</span>`);}}]},
+ {title:"La niña y el lobo",art:"bosque",text:()=>`<p>Una niña de unos ocho años, muy seria, te informa de que su «perro» se ha perdido en el bosque. Por la descripción —grande, gris, colmillos— no es un perro.</p>`,choices:[
+   {t:"Ayudarla a buscarlo",sub:"Tirada de Suerte · DC 11",check:{stat:"SUE",dc:11},okFx:(S,fx)=>{fx.karma(1);fx.gold(12);fx.note(`<span class="fx good">El «perro» resulta ser un lobo viejo y manso que la sigue como una sombra. La abuela te da 12 monedas y galletas.</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx bad">Buscáis hasta el anochecer sin suerte. La niña se encoge de hombros: «Ya volverá. Siempre vuelve.»</span>`);}},
+   {t:"Avisarla de que eso es un lobo",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">La niña te mira como se mira a quien no entiende nada de la vida: «Ya lo sé. Se llama Pelusa.»</span>`);}}]},
+ {title:"Tormenta sobre el valle",art:"luna",text:()=>`<p>El cielo se rompe en dos y cae el diluvio. Una cabaña de pastor, a lo lejos, echa humo por la chimenea.</p>`,choices:[
+   {t:"Refugiarte en la cabaña",sub:"Pasa 1 día",okFx:(S,fx)=>{fx.day(1);fx.heal(8);fx.note(`<span class="fx good">El pastor comparte sopa y cuentos de lobos. Descansas 8 PV mientras fuera el mundo se lava.</span>`);}},
+   {t:"Seguir bajo la lluvia",sub:"Tirada de Fuerza · DC 11",check:{stat:"FUE",dc:11},okFx:(S,fx)=>{fx.xp(12);fx.note(`<span class="fx good">Llegas empapado pero entero. La tormenta te ha hecho más duro: +12 XP.</span>`);},failFx:(S,fx)=>{fx.hp(-5);fx.note(`<span class="fx bad">El barro te vence dos veces y un resfriado hace el resto: −5 PV.</span>`);}}]},
+ {title:"El ídolo que mira",art:"templo",text:()=>`<p>En una cueva poco profunda, un ídolo de jade con ojos de obsidiana te mira. Te mira de verdad. Jurarías que te sigue con la vista.</p>`,choices:[
+   {t:"Llevarte el ídolo",sub:"Tirada de Suerte · DC 13",check:{stat:"SUE",dc:13},okFx:(S,fx)=>{fx.gold(90);fx.shadow(1);fx.note(`<span class="fx gold">Lo vendes en el siguiente pueblo por 90 monedas. Esa noche sueñas con ojos de obsidiana, pero el oro es el oro.</span>`);},failFx:(S,fx)=>{fx.hp(-6);S.flags.curse=true;fx.note(`<span class="fx bad">Al tocarlo, un frío imposible te recorre el brazo: −6 PV y una maldición leve sobre tu próxima tirada.</span>`);}},
+   {t:"Dejar una reverencia y salir andando hacia atrás",sub:"Bondad +1",okFx:(S,fx)=>{fx.karma(1);fx.note(`<span class="fx good">Sales sin darle la espalda. Prudencia: la virtud menos cantada y la más útil.</span>`);}}]},
+ {title:"El espectro del pantano",art:"luna",text:()=>`<p>Una luz verdosa flota sobre el pantano. Al acercarte, toma forma: una figura translúcida que señala el agua oscura y luego a ti.</p>`,choices:[
+   {t:"Acercarte a la luz",sub:"Combate",combat:"espectro"},
+   {t:"Rodear el pantano",sub:"Pasa 1 día extra",okFx:(S,fx)=>{fx.day(1);fx.note(`<span class="fx">El rodeo es largo y lleno de mosquitos, pero los fantasmas se quedan en su pantano.</span>`);}}]},
+ {title:"La posada del fin del mundo",art:"taberna",text:()=>`<p>Una posada diminuta en mitad de la nada, con el mejor guiso que has probado en tu vida. La posadera se niega a cobrarte: <span class="flavor">«A los que van hacia el peligro no se les cobra. Se les despide bien.»</span></p>`,choices:[
+   {t:"Comer y brindar por ella",sub:"Recuperas 10 PV",okFx:(S,fx)=>{fx.heal(10);fx.karma(1);fx.note(`<span class="fx good">Brindas con agua y gratitud. +10 PV y el corazón un poco más grande.</span>`);}},
+   {t:"Dejar propina generosa en secreto",sub:"−8 de oro · Bondad +1",okFx:(S,fx)=>{if(S.gold>=8){fx.gold(-8);fx.karma(1);fx.note(`<span class="fx good">Dejas las monedas bajo el plato. La bondad anónima es la de mejor sabor.</span>`);}else{fx.note(`<span class="fx">Querrías dejar propina, pero tu bolsa opina lo contrario.</span>`);}}}]}
+];
+</script>
+<script>
+"use strict";
+/* ================= ESTADO ================= */
+let S=null, C=null;
+let pendingNotes=[], deltas={}, levelUps=0;
+function newState(name,cls,origin){
+  const st={FUE:10,AGI:10,INT:10,CAR:10,SUE:10};
+  for(const k in CLASSES[cls].bonus)st[k]+=CLASSES[cls].bonus[k];
+  for(const k in ORIGINS[origin].bonus)st[k]=(st[k]||10)+ORIGINS[origin].bonus[k];
+  const s={name,cls,origin,stats:st,lvl:1,xp:0,gold:CLASSES[cls].gold+ORIGINS[origin].gold,
+    day:1,karma:0,shadow:0,fame:0,node:"inicio",city:false,freeMode:false,ended:false,
+    weapon:ORIGINS[origin].item||"puños",armor:"ropa",
+    items:{pocion:1},flags:{},missions:{},achs:{},eventsSeen:0,kills:0,
+    eggDays:0,companion:null,spouse:null,aff:{elena:0,bruno:0},lastTalk:{},trainCost:60};
+  s.hp=maxHP(s); s.mp=maxMP(s);
+  return s;
+}
+function maxHP(s){s=s||S;return 22+CLASSES[s.cls].hp+(s.stats.FUE-10)*2+(s.lvl-1)*6;}
+function maxMP(s){s=s||S;return 8+CLASSES[s.cls].mp+Math.max(0,(s.stats.INT-10))*2+(s.lvl-1)*2;}
+function mod(st){return Math.floor((S.stats[st]-10)/2);}
+function xpNeed(){return 50*S.lvl;}
+function age(){return 16+Math.floor((S.day-1)/30);}
+function fameTitle(){const f=S.fame;return f>=30?"Leyenda viva":f>=20?"Famoso":f>=12?"Respetado":f>=5?"Conocido":"Desconocido";}
+function weaponObj(){return WEAPONS.find(w=>w.id===S.weapon);}
+function armorObj(){return ARMORS.find(a=>a.id===S.armor);}
+function atkStat(){return S.cls==="guerrero"?"FUE":S.cls==="picaro"?"AGI":"INT";}
+
+/* ================= FX ================= */
+function dAdd(k,v){if(v)deltas[k]=(deltas[k]||0)+v;}
+const fx={
+  note:h=>pendingNotes.push(h),
+  gold:n=>{S.gold=Math.max(0,S.gold+n);dAdd("Oro",n);if(S.gold>=500)unlock("a4");},
+  xp:n=>{dAdd("XP",n);S.xp+=n;while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lvl++;levelUps++;pendingNotes.push(`<span class="fx gold">¡Subes al nivel ${S.lvl}! Elige una mejora en tu ficha.</span>`);}if(S.lvl>=5)unlock("a2");if(S.lvl>=10)unlock("a3");},
+  hp:n=>{S.hp=Math.max(1,Math.min(maxHP(),S.hp+n));dAdd("PV",n);},
+  heal:n=>{const real=Math.min(maxHP()-S.hp,n);S.hp+=real;dAdd("PV",real);},
+  mp:n=>{S.mp=Math.max(0,Math.min(maxMP(),S.mp+n));},
+  day:n=>{S.day+=n;dAdd("Días",n);},
+  karma:n=>{S.karma+=n;dAdd("Bondad",n);if(S.karma>=5)unlock("a14");},
+  shadow:n=>{S.shadow+=n;dAdd("Sombra",n);},
+  fame:n=>{S.fame+=n;dAdd("Fama",n);if(S.fame>=30)unlock("a13");},
+  addItem:id=>{S.items[id]=(S.items[id]||0)+1;},
+  ach:id=>unlock(id)
+};
+function unlock(id){
+  if(!S||S.achs[id])return; S.achs[id]=true;
+  const a=ACHS.find(x=>x.id===id); if(!a)return;
+  const t=$("toast"); t.innerHTML=`<small>Logro desbloqueado</small>${esc(a.name)}`;
+  t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ================= TIRADAS ================= */
+function doCheck(stat,dc){
+  const roll=d20(); let bonus=mod(stat), extra=[];
+  if(S.flags.bardSong){bonus+=3;extra.push("canción +3");delete S.flags.bardSong;}
+  if(S.flags.bless){bonus+=2;extra.push("bendición +2");S.flags.blessN=(S.flags.blessN||3)-1;if(S.flags.blessN<=0)delete S.flags.bless;}
+  if(S.flags.curse){bonus-=2;extra.push("maldición −2");delete S.flags.curse;}
+  const total=roll+bonus, ok=total>=dc;
+  const html=`<span class="roll-chip ${ok?"ok":"fail"}"><span class="dice-anim">d20</span> ${STATNAME[stat]}: ${roll} ${bonus>=0?"+":""}${bonus}${extra.length?" ("+extra.join(", ")+")":""} = ${total} contra DC ${dc} · ${ok?"¡ÉXITO!":"FALLO"}</span>`;
+  return {roll,total,ok,html};
+}
+
+/* ================= RENDER BASE ================= */
+function updateHUD(){
+  if(!S){$("hud").classList.add("hidden");$("quickbar").classList.add("hidden");return;}
+  $("hud").classList.remove("hidden");$("quickbar").classList.remove("hidden");
+  $("hudName").textContent=S.name;
+  $("hudMeta").textContent=`${CLASSES[S.cls].name} · Nv. ${S.lvl} · ${age()} años · Día ${S.day} · ${fameTitle()}`;
+  $("hudGold").textContent=S.gold+" oro";
+  $("hpFill").style.width=Math.max(0,S.hp/maxHP()*100)+"%";
+  $("hpTxt").textContent=`PV ${S.hp}/${maxHP()}`;
+  $("mpFill").style.width=Math.max(0,S.mp/maxMP()*100)+"%";
+  $("mpTxt").textContent=`PM ${S.mp}/${maxMP()}`;
+  $("xpFill").style.width=(S.xp/xpNeed()*100)+"%";
+}
+function deltaLine(){
+  const parts=[];
+  for(const k in deltas){const v=deltas[k];parts.push(`${k} ${v>0?"+":""}${v}`);}
+  return parts.length?`<p class="flavor">${parts.join(" · ")}</p>`:"";
+}
+function renderScene(o){
+  updateHUD();
+  const notes=pendingNotes.length?pendingNotes.map(n=>`<p>${n}</p>`).join(""):"";
+  pendingNotes=[]; const dl=deltaLine(); deltas={};
+  const choices=(o.choices||[]).map((c,i)=>`<button class="choice ${c.primary?"primary":""}" data-ci="${i}" ${c.disabled?"disabled":""}>${c.req?`<span class="req">${esc(c.req)}</span>`:""}<b>${esc(c.t)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("");
+  $("sceneHost").innerHTML=`<section class="scene">
+    <div class="scene-art">${ART[o.art||"espada"]||ART.espada}<span class="cap">${esc(o.cap||"")}</span></div>
+    <div class="scene-body"><h2>${esc(o.title)}</h2>${o.html||""}${notes}${dl}
+    ${choices?`<div class="choices">${choices}</div>`:""}</div></section>`;
+  (o.choices||[]).forEach((c,i)=>{
+    const b=document.querySelector(`[data-ci="${i}"]`);
+    if(b&&!c.disabled)b.addEventListener("click",()=>c.fn());
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(levelUps>0)setTimeout(openLevelUp,450);
+}
+
+/* ================= NAVEGACIÓN DE HISTORIA ================= */
+function go(nodeId){
+  if(!nodeId){homeScene();return;}
+  S.node=nodeId;
+  const n=STORY[nodeId]; if(!n){homeScene();return;}
+  if(n.ending)S.ended=true;
+  const choices=n.choices.map(c=>({t:c.t,sub:c.sub,primary:!!c.combat,fn:()=>{
+    if(c.check){
+      const r=doCheck(c.check.stat,c.check.dc);
+      pendingNotes.push(r.html);
+      go(r.ok?c.ok:c.fail); return;
+    }
+    if(c.combat){startCombat(c.combat,{winNode:c.win,loseNode:c.lose,enemyMod:c.enemyMod,healFirst:c.healFirst});return;}
+    if(c.act){c.act(S,go,fx);return;}
+  }}));
+  renderScene({cap:n.cap,art:n.art,title:typeof n.title==="function"?n.title(S):n.title,html:n.text(S),choices});
+}
+function homeScene(){
+  const inStory=!S.freeMode&&S.node&&STORY[S.node]&&!STORY[S.node].ending;
+  const obj=S.freeMode?"La historia principal ha terminado. El mundo es tuyo: misiones, caminos, familia y leyenda."
+    :inStory?`Historia: ${STORY[S.node].cap} — «${typeof STORY[S.node].title==="function"?STORY[S.node].title(S):STORY[S.node].title}»`
+    :"Tu aventura está por comenzar.";
+  const status=[];
+  if(S.companion)status.push(`<p><b>Compañero:</b> ${esc(S.companion.name)}. <span class="flavor">${esc(S.companion.perk)}</span></p>`);
+  if(S.spouse)status.push(`<p><b>Pareja:</b> ${esc(S.spouse)} te espera en Piedralta y cree en ti más que nadie.</p>`);
+  if(S.flags.egg&&!S.companion)status.push(`<p><b>Huevo misterioso:</b> late despacio en tu mochila. Incubación: ${Math.min(3,S.eggDays)}/3 descansos en la taberna.</p>`);
+  const choices=[];
+  if(inStory)choices.push({t:"Continuar la historia",sub:STORY[S.node].cap,primary:true,fn:()=>go(S.node)});
+  if(S.city)choices.push({t:"Ir a Piedralta",sub:"Mercado · Gremio · Taberna · Templo · Entrenamiento",fn:townScene});
+  if(S.city)choices.push({t:"Salir de aventura",sub:"Eventos del camino, tesoros y peligros (pasa 1 día)",fn:travel});
+  if(!S.city&&!inStory)choices.push({t:"Comenzar el viaje",sub:"Capítulo I",primary:true,fn:()=>go(S.node||"inicio")});
+  renderScene({cap:S.freeMode?"Modo libre":"Tu aventura",art:S.freeMode?"corona":"mapa",title:`La vida de ${S.name}`,
+    html:`<p>${esc(obj)}</p>${status.join("")}<p class="flavor">Bondad ${S.karma} · Sombra ${S.shadow} · Fama ${S.fame} · Enemigos derrotados: ${S.kills}</p>`,choices});
+}
+
+/* ================= COMBATE ================= */
+function startCombat(enemyId,opts){
+  opts=opts||{};
+  const base=ENEMIES[enemyId];
+  const e={id:enemyId,name:base.name,hp:base.hp,atk:base.atk,def:base.def,xp:base.xp,gold:base.gold,art:base.art};
+  if(opts.enemyMod&&opts.enemyMod.hp)e.hp=Math.max(5,e.hp+opts.enemyMod.hp);
+  e.maxhp=e.hp;
+  if(opts.healFirst)S.hp=Math.min(maxHP(),S.hp+Math.floor(maxHP()*opts.healFirst));
+  C={e,opts,log:[`<b>${esc(e.name)}</b> se interpone en tu camino. ¡A luchar!`],over:false};
+  renderCombat();
+}
+function clog(t){C.log.push(t);if(C.log.length>14)C.log.shift();}
+function renderCombat(){
+  const e=C.e;
+  const pct=Math.max(0,e.hp/e.maxhp*100);
+  const canSkill=S.mp>=(S.cls==="mago"||S.cls==="clerigo"?5:4);
+  const potions=(S.items.pocion||0)+(S.items.pocion_m||0);
+  renderScene({cap:"Combate",art:e.art,title:e.name,html:`
+    <div class="bar hp" style="margin-bottom:6px"><i style="width:${pct}%"></i><span>PV enemigo ${Math.max(0,e.hp)}/${e.maxhp}</span></div>
+    <div class="clog">${C.log.map(l=>`<p>${l}</p>`).join("")}</div>`,
+   choices:[]});
+  const host=document.querySelector(".scene-body");
+  const grid=document.createElement("div");grid.className="combat-grid";
+  const mk=(t,sub,fn,dis)=>{const b=document.createElement("button");b.className="choice";b.innerHTML=`<b>${t}</b><small>${sub}</small>`;b.disabled=!!dis;b.addEventListener("click",fn);grid.appendChild(b);};
+  mk("Atacar","Con tu "+weaponObj().name,playerAttack);
+  mk(CLASSES[S.cls].skill,CLASSES[S.cls].skillDesc,useSkill,!canSkill);
+  mk("Poción",potions?`Tienes ${potions} · cura en combate`:"No te quedan",usePotion,!potions);
+  mk("Huir",C.opts.noFlee||C.e.id==="vharok"||C.e.id==="traidor"?"No hay escapatoria":"Tirada de Agilidad",tryFlee,C.opts.noFlee||C.e.id==="vharok"||C.e.id==="traidor");
+  host.appendChild(grid);
+  const clogEl=document.querySelector(".clog"); if(clogEl)clogEl.scrollTop=clogEl.scrollHeight;
+}
+function playerHit(dmg,txt){
+  C.e.hp-=dmg; clog(txt);
+  if(S.companion&&S.companion.kind==="fire"){const fd=rnd(2,5);C.e.hp-=fd;clog(`<b>${esc(S.companion.name)}</b> escupe fuego: ${fd} de daño extra.`);}
+  if(C.e.hp<=0){winCombat();return;}
+  enemyTurn(); if(!C.over)renderCombat();
+}
+function playerAttack(){
+  const roll=d20(), total=roll+mod(atkStat())+Math.floor(weaponObj().dmg/3);
+  if(roll===1){clog(`Tiras un <b>1 natural</b>. Tropiezas de forma espectacular y no das ni al aire.`);enemyTurn();if(!C.over)renderCombat();return;}
+  let dmg=weaponObj().dmg+Math.max(0,mod(atkStat()))+rnd(0,3);
+  let crit=roll===20; if(crit)dmg*=2;
+  if(total>=C.e.def||crit){playerHit(dmg,`Atacas (${roll}) e impactas${crit?" ¡CRÍTICO!":""}: <b>${dmg} de daño</b>.`);}
+  else{clog(`Atacas (${roll} contra defensa ${C.e.def}) y fallas por un palmo.`);enemyTurn();if(!C.over)renderCombat();}
+}
+function useSkill(){
+  const cost=(S.cls==="mago"||S.cls==="clerigo")?5:4; S.mp-=cost;
+  if(S.cls==="guerrero"){const dmg=Math.floor(weaponObj().dmg*1.8)+Math.max(0,mod("FUE"))+rnd(1,4);playerHit(dmg,`<b>Golpe brutal:</b> descargas todo tu peso… ¡<b>${dmg} de daño</b>!`);}
+  else if(S.cls==="picaro"){const dmg=weaponObj().dmg+Math.max(0,mod("AGI"))+rnd(3,7);playerHit(dmg,`<b>Puñalada sombría:</b> apareces donde no miraba. <b>${dmg} de daño</b> seguro.`);}
+  else if(S.cls==="mago"){const dmg=rnd(10,16)+Math.max(0,mod("INT"));playerHit(dmg,`<b>Bola de fuego:</b> el aire arde. <b>${dmg} de daño</b> que ignora defensas.`);}
+  else{const dmg=rnd(6,10)+Math.max(0,mod("CAR"));const heal=rnd(5,9);S.hp=Math.min(maxHP(),S.hp+heal);playerHit(dmg,`<b>Luz sagrada:</b> <b>${dmg} de daño</b> al enemigo y te curas ${heal} PV.`);}
+  updateHUD();
+}
+function usePotion(){
+  if((S.items.pocion||0)>0){S.items.pocion--;S.hp=Math.min(maxHP(),S.hp+18);clog(`Bebes una poción: <b>+18 PV</b>.`);}
+  else if((S.items.pocion_m||0)>0){S.items.pocion_m--;S.hp=Math.min(maxHP(),S.hp+40);clog(`Bebes una poción mayor: <b>+40 PV</b>.`);}
+  enemyTurn(); if(!C.over)renderCombat(); updateHUD();
+}
+function tryFlee(){
+  const r=doCheck("AGI",11);
+  if(r.ok){pendingNotes.push(r.html+`<p><span class="fx good">Escapas por los pelos. El camino te da otra oportunidad.</span></p>`);C=null;fx.day(1);homeScene();}
+  else{pendingNotes.push("");pendingNotes.pop();clog(`Intentas huir (${r.total} contra DC 11) y te corta el paso.`);enemyTurn();if(!C.over)renderCombat();}
+}
+function enemyTurn(){
+  const e=C.e;
+  let need=11+armorObj().def+mod("AGI");
+  if(S.companion&&S.companion.kind==="dodge")need+=2;
+  const roll=d20()+Math.floor(e.atk*0.6);
+  if(roll>=need){const dmg=Math.max(1,e.atk+rnd(0,3)-armorObj().def);S.hp-=dmg;clog(`<b>${esc(e.name)}</b> te golpea: <span class="fx bad">−${dmg} PV</span>.`);}
+  else clog(`<b>${esc(e.name)}</b> ataca y falla al alcanzarte por poco.`);
+  updateHUD();
+  if(S.hp<=0)loseCombat();
+}
+function winCombat(){
+  C.over=true; const e=C.e; S.kills++;
+  unlock("a1"); if(S.hp<=3)unlock("a15");
+  let gold=e.gold; if(S.companion&&S.companion.kind==="gold"&&gold>0)gold=Math.floor(gold*1.25);
+  fx.xp(e.xp); if(gold)fx.gold(gold);
+  if(S.companion&&S.companion.kind==="heal")fx.heal(5);
+  pendingNotes.push(`<span class="fx good"><b>¡Victoria!</b> ${esc(e.name)} ha caído.</span>`);
+  const opts=C.opts; C=null;
+  if(e.id==="dragon_joven")unlock("a8");
+  if(opts.mission){completeMission(opts.mission);return;}
+  if(opts.winNode){go(opts.winNode);return;}
+  homeScene();
+}
+function loseCombat(){
+  C.over=true; const opts=C.opts; C=null;
+  if(opts&&opts.loseNode){S.hp=Math.max(1,Math.floor(maxHP()*0.35));go(opts.loseNode);return;}
+  const lost=Math.floor(S.gold*0.1); if(lost)fx.gold(-lost);
+  S.hp=Math.max(1,Math.floor(maxHP()*0.4));
+  renderScene({cap:"Derrota",art:"luna",title:"El mundo se apaga un momento",
+   html:`<p>Despiertas en el templo de Piedralta, entre vendas e incienso. Alguien te arrastró fuera del peligro — los héroes muertos no pagan diezmos, y el templo lo sabe.</p><p class="flavor">Pierdes el 10% de tu oro en «donativos de rescate».</p>`,
+   choices:[{t:"Levantarse y seguir",primary:true,fn:homeScene}]});
+}
+function completeMission(mid){
+  const m=MISSIONS.find(x=>x.id===mid); S.missions[mid]=true;
+  fx.gold(m.gold); fx.fame(m.fame);
+  if(MISSIONS.every(x=>S.missions[x.id]))unlock("a7");
+  renderScene({cap:"Gremio de aventureros",art:"gremio",title:"Misión cumplida",
+   html:`<p>Serapio —o quien ocupe hoy la mesa del gremio— revisa tu informe y desliza la paga sobre la mesa sin una palabra de más.</p><p class="flavor">«${esc(m.title)}»: cerrada y sellada.</p>`,
+   choices:[{t:"Volver al tablón",fn:guildScene},{t:"Salir a la ciudad",fn:townScene}]});
+}
+</script>
+<script>
+"use strict";
+/* ================= CIUDAD ================= */
+function townScene(){
+  renderScene({cap:"Piedralta",art:"ciudad",title:"Las calles de Piedralta",
+   html:`<p>Tejados azules, olor a pan y a cuero, y un tablón de anuncios que huele a aventura. ¿Dónde vas, ${esc(S.name)}?</p>`,
+   choices:[
+    {t:"Mercado",sub:"Armas, armaduras y suministros",fn:marketScene},
+    {t:"Gremio de aventureros",sub:"El tablón de misiones",fn:guildScene},
+    {t:"Taberna «El Jabalí Dorado»",sub:"Descansar, rumores y buena compañía",fn:tavernScene},
+    {t:"Templo de la Luz",sub:"Curación, bendiciones y donativos",fn:templeScene},
+    {t:"Campo de entrenamiento",sub:"Forja tu cuerpo y tu técnica",fn:trainingScene},
+    {t:"Volver a la aventura",sub:"Historia, caminos y modo libre",primary:true,fn:homeScene}
+   ]});
+}
+function marketScene(){
+  const ch=[];
+  WEAPONS.slice(1).forEach(w=>{const own=S.weapon===w.id;const weaker=weaponObj().dmg>=w.dmg;
+    ch.push({t:`${w.name} · ${w.price} oro`,sub:own?"Ya la llevas equipada":`Daño ${w.dmg} (la tuya: ${weaponObj().dmg})`,disabled:own||S.gold<w.price,fn:()=>{fx.gold(-w.price);S.weapon=w.id;pendingNotes.push(`<span class="fx gold">Equipas: ${esc(w.name)}.</span>`);marketScene();}});});
+  ARMORS.slice(1).forEach(a=>{const own=S.armor===a.id;
+    ch.push({t:`${a.name} · ${a.price} oro`,sub:own?"Ya la llevas puesta":`Defensa +${a.def} (la tuya: +${armorObj().def})`,disabled:own||S.gold<w.price,fn:()=>{fx.gold(-a.price);S.armor=a.id;pendingNotes.push(`<span class="fx gold">Te pones: ${esc(a.name)}.</span>`);marketScene();}});});
+  SHOP_ITEMS.forEach(it=>{const amuletDone=it.id==="amuleto"&&S.flags.amuletBought;ch.push({t:`${it.name} · ${it.price} oro`,sub:amuletDone?"Ya llevas su suerte contigo (Suerte +2 aplicada)":`${it.desc} Tienes: ${S.items[it.id]||0}`,disabled:S.gold<it.price||amuletDone,fn:()=>{fx.gold(-it.price);fx.addItem(it.id);if(it.id==="amuleto"){S.flags.amuletBought=true;S.stats.SUE+=2;pendingNotes.push(`<span class="fx gold">El amuleto vibra: Suerte +2 permanente.</span>`);}marketScene();}});});
+  ch.push({t:"Salir del mercado",fn:townScene});
+  renderScene({cap:"Mercado",art:"mercado",title:"Mercado de Piedralta",html:`<p>La tendera, una enana llamada Bruna, golpea el mostrador: <span class="flavor">«Mira, toca, pero paga. El héroe muerto no me sirve de cliente.»</span> Llevas <b>${S.gold} de oro</b>.</p>`,choices:ch});
+}
+function guildScene(){
+  const ch=MISSIONS.map(m=>{
+    if(S.missions[m.id])return{t:`[${m.rank}] ${m.title}`,sub:"Completada ✓",disabled:true,fn:()=>{}};
+    return{t:`[${m.rank}] ${m.title}`,sub:`${m.desc} Recompensa: ${m.gold} oro · Fama +${m.fame}`,fn:()=>{
+      renderScene({cap:"Gremio",art:"gremio",title:m.title,html:`<p>${esc(m.desc)}</p><p class="flavor">El encargo te llevará fuera de la ciudad. El camino pasa volando: un día de viaje.</p>`,
+       choices:[{t:"Aceptar y partir",primary:true,fn:()=>{fx.day(1);startCombat(m.enemy,{mission:m.id});}},{t:"Todavía no",fn:guildScene}]});
+    }};
+  });
+  ch.push({t:"Salir del gremio",fn:townScene});
+  const done=MISSIONS.filter(m=>S.missions[m.id]).length;
+  renderScene({cap:"Gremio de aventureros",art:"gremio",title:"Tablón de misiones",html:`<p>Misiones completadas: <b>${done}/8</b>. El tablón cruje bajo el peso de los problemas ajenos.</p>`,choices:ch});
+}
+const NPCS={
+ elena:{name:"Elena, la bardo",desc:"Canta canciones que nadie le enseñó sobre cosas que aún no han pasado. Su risa desarma más que muchas espadas."},
+ bruno:{name:"Bruno, el herrero",desc:"Brazos como troncos y una timidez legendaria. Forja en silencio y escucha como nadie."}
+};
+function tavernScene(){
+  const ch=[
+   {t:"Descansar en una habitación · 10 oro",sub:"Restaura PV y PM · pasa 1 día · incuba el huevo",disabled:S.gold<10,fn:rest},
+   {t:"Hablar con Elena, la bardo",sub:`Afinidad: ${S.aff.elena}/8`,fn:()=>talkNPC("elena")},
+   {t:"Hablar con Bruno, el herrero",sub:`Afinidad: ${S.aff.bruno}/8`,fn:()=>talkNPC("bruno")},
+   {t:"Escuchar rumores",sub:"Lo que se dice en Piedralta…",fn:rumor},
+   {t:"Salir de la taberna",fn:townScene}
+  ];
+  if(S.spouse)ch.splice(1,0,{t:`Pasar la tarde con ${S.spouse}`,sub:"Tu hogar también es una aventura (+6 PV, buen humor)",fn:()=>{fx.heal(6);pendingNotes.push(`<span class="fx good">Una tarde tranquila junto a ${esc(S.spouse)} vale más que muchas pociones.</span>`);tavernScene();}});
+  renderScene({cap:"Taberna",art:"taberna",title:"El Jabalí Dorado",html:`<p>Fuego en la chimenea, guiso en el caldero y Elena afinando el laúd en su rincón de siempre. ${S.spouse?`Tu pareja, <b>${esc(S.spouse)}</b>, te ha guardado sitio junto al fuego.`:""}</p>`,choices:ch});
+}
+function rest(){
+  fx.gold(-10); fx.day(1); S.hp=maxHP(); S.mp=maxMP();
+  let extra="";
+  if(S.flags.egg&&!S.companion){
+    S.eggDays++;
+    if(S.eggDays>=3){
+      const comp=pickOne(COMPANIONS); S.companion=comp; delete S.flags.egg; unlock("a6");
+      extra=`<p><span class="fx gold"><b>¡El huevo eclosiona!</b> De entre los cascarones sale <b>${esc(comp.name)}</b> y te elige sin dudarlo. ${esc(comp.perk)}</span></p>`;
+    }else extra=`<p class="flavor">El huevo pasa la noche junto a la chimenea de tu habitación. Late un poco más fuerte (${S.eggDays}/3).</p>`;
+  }
+  renderScene({cap:"Taberna",art:"luna",title:"Una noche en El Jabalí Dorado",
+   html:`<p>Duermes como solo duerme quien ha mirado a la muerte a los ojos y le ha pedido otra ronda. Amanece el día ${S.day}: tienes <b>${age()} años</b> y el mundo entero por delante.</p>${extra}`,
+   choices:[{t:"Afrontar el nuevo día",primary:true,fn:townScene},{t:"Directo a la aventura",fn:homeScene}]});
+}
+function talkNPC(id){
+  const npc=NPCS[id];
+  if(S.lastTalk[id]===S.day){pendingNotes.push(`<span class="fx">Ya habéis hablado hoy largo y tendido. Mañana, más.</span>`);tavernScene();return;}
+  S.lastTalk[id]=S.day; S.aff[id]=Math.min(8,S.aff[id]+1);
+  const lines={
+   elena:["te enseña el estribillo de una canción sobre un héroe que aún no conoce. Jurarías que habla de ti.","te cuenta que soñó con un corazón negro que latía bajo la ciudad. Se ríe, pero no del todo.","brinda «por los que vuelven». Contigo brinda dos veces.","te pide que le cuentes tu última aventura y la convierte en verso sobre la marcha."],
+   bruno:["te enseña a oír cuándo un acero está bien templado: «Suena a campana de pueblo, no a cazo».","te arregla una correa de la armadura sin aceptar ni una moneda. Sus orejas se ponen rojas.","te cuenta, a su manera breve, que forjó su primera espada a los doce años. Para ti.","te deja una nota doblada con un dibujo de una espada. Abajo, solo: «Para que vuelvas»."]
+  };
+  const line=pickOne(lines[id]);
+  const ch=[
+   {t:"Regalarle un ramo de flores",sub:`Afinidad +2 · tienes ${S.items.flor||0}`,disabled:!(S.items.flor>0),fn:()=>{S.items.flor--;S.aff[id]=Math.min(8,S.aff[id]+2);pendingNotes.push(`<span class="fx good">El ramo hace su magia silenciosa. Afinidad con ${esc(npc.name)}: ${S.aff[id]}/8.</span>`);tavernScene();}}
+  ];
+  if(!S.spouse&&S.aff[id]>=6)ch.push({t:"Pedir su mano",sub:"Necesitas un Anillo de plata en la mochila",disabled:!(S.items.anillo>0),primary:true,fn:()=>propose(id)});
+  if(!S.spouse&&S.aff[id]>=6&&!(S.items.anillo>0))ch.push({t:"Pedir su mano",sub:"Te falta el Anillo de plata (mercado, 150 oro)",disabled:true,fn:()=>{}});
+  ch.push({t:"Volver a la taberna",fn:tavernScene});
+  renderScene({cap:"Taberna",art:"corazon",title:npc.name,html:`<p>${esc(npc.desc)}</p><p>Hoy, ${esc(S.name.split(" ")[0])}, ${line}</p><p class="flavor">Afinidad: ${S.aff[id]}/8${S.aff[id]>=6&&!S.spouse?" · El corazón te late distinto: quizá sea el momento de un anillo.":""}</p>`,choices:ch});
+}
+function propose(id){
+  S.items.anillo--; S.spouse=NPCS[id].name.split(",")[0]; unlock("a5"); fx.fame(2);
+  renderScene({cap:"Taberna",art:"corazon",title:"¡Sí, acepto!",
+   html:`<p>Te arrodillas en mitad de El Jabalí Dorado, con medio gremio mirando y Elena conteniendo la respiración. <b>${esc(NPCS[id].name)}</b> dice que sí antes de que termines la frase.</p><p>Hay boda en Piedralta: campanas, guiso para todos y una canción nueva que ya nunca dejará de sonar. De todas tus victorias, esta es la única que celebras cada día al despertar.</p>`,
+   choices:[{t:"Brindar por el futuro",primary:true,fn:tavernScene}]});
+}
+function rumor(){
+  const rumors=[
+   "«Dicen que el amuleto de la suerte del mercado es de verdad. La tendera lo niega… demasiado.»",
+   "«El bosque susurrante repite nombres por la noche. Últimamente repite mucho el tuyo.»",
+   "«Si un huevo late, no lo vendas. Lo que sale de ahí te elige a ti, no al revés.»",
+   "«Cuentan que Serapio ya no firma misiones. Firman por ella. Y la firma tiembla.»",
+   "«El dragón de la cantera duerme sobre monedas de un reino que ya no existe.»",
+   "«La suerte ayuda a quien se baña en las termales del camino. O eso dicen los que volvieron.»"
+  ];
+  pendingNotes.push(`<span class="flavor">${pickOne(rumors)}</span>`);
+  tavernScene();
+}
+function templeScene(){
+  renderScene({cap:"Templo de la Luz",art:"templo",title:"Templo de la Luz",
+   html:`<p>La sacerdotisa Lía te recibe entre velas: <span class="flavor">«La Luz no pregunta de dónde vienes. Pregunta si sigues caminando.»</span></p>`,
+   choices:[
+    {t:"Curación completa · 8 oro",sub:"Restaura todos tus PV",disabled:S.gold<8||S.hp>=maxHP(),fn:()=>{fx.gold(-8);S.hp=maxHP();pendingNotes.push(`<span class="fx good">La luz cálida cose tus heridas. PV al completo.</span>`);templeScene();}},
+    {t:"Bendición del camino · 15 oro",sub:"+2 a tus próximas 3 tiradas",disabled:S.gold<15,fn:()=>{fx.gold(-15);S.flags.bless=true;S.flags.blessN=3;pendingNotes.push(`<span class="fx good">Una calma nueva te acompaña. Bendición activa.</span>`);templeScene();}},
+    {t:"Donar 20 de oro a los pobres",sub:"Bondad +1",disabled:S.gold<20,fn:()=>{fx.gold(-20);fx.karma(1);pendingNotes.push(`<span class="fx good">Las campanas suenan un poco más alegres hoy.</span>`);templeScene();}},
+    {t:"Salir del templo",fn:townScene}
+   ]});
+}
+function trainingScene(){
+  renderScene({cap:"Entrenamiento",art:"escudo",title:"Campo de entrenamiento",
+   html:`<p>El instructor, un veterano tuerto llamado Roco, escupe al suelo: <span class="flavor">«El talento es un rumor. Lo que cuenta es el sudor.»</span></p>`,
+   choices:[
+    {t:"Práctica de combate",sub:"Gana 15 XP · pasa 1 día",fn:()=>{fx.day(1);fx.xp(15);pendingNotes.push(`<span class="fx good">Roco te deja molido y más sabio: +15 XP.</span>`);trainingScene();}},
+    {t:`Curso intensivo · ${S.trainCost} oro`,sub:"Sube +1 una característica que elijas (el precio crece)",disabled:S.gold<S.trainCost,fn:trainPick},
+    {t:"Volver a la ciudad",fn:townScene}
+   ]});
+}
+function trainPick(){
+  const ch=STATS.map(st=>({t:`+1 a ${STATNAME[st]}`,sub:`Ahora: ${S.stats[st]}`,fn:()=>{fx.gold(-S.trainCost);S.stats[st]++;S.trainCost=Math.floor(S.trainCost*1.6);S.hp=Math.min(maxHP(),S.hp+4);pendingNotes.push(`<span class="fx gold">${STATNAME[st]} sube a ${S.stats[st]}. Roco asiente, que en su idioma es una ovación.</span>`);trainingScene();}}));
+  ch.push({t:"Cancelar",fn:trainingScene});
+  renderScene({cap:"Entrenamiento",art:"escudo",title:"Curso intensivo",html:`<p>Una semana de madrugones con Roco resumida en una lección brutal. ¿Qué quieres forjar?</p>`,choices:ch});
+}
+
+/* ================= CAMINO / EVENTOS ================= */
+function travel(){
+  fx.day(1); S.eventsSeen++;
+  if(S.eventsSeen>=10)unlock("a12");
+  if(Math.random()<0.38){
+    const pool=["lobo","bandido","esqueleto","arana","orco","espectro"].filter(id=>{
+      const lvlReq={lobo:1,bandido:1,esqueleto:2,arana:3,orco:4,espectro:5}[id];return S.lvl>=lvlReq;});
+    startCombat(pickOne(pool),{}); return;
+  }
+  const ev=pickOne(EVENTS);
+  const ch=ev.choices.map(c=>({t:c.t,sub:c.sub,fn:()=>{
+    if(c.combat){startCombat(c.combat,{});return;}
+    if(c.check){
+      const r=doCheck(c.check.stat,c.check.dc); pendingNotes.push(r.html);
+      const ret=r.ok?(c.okFx&&c.okFx(S,fx)):(c.failFx&&c.failFx(S,fx));
+      if(ret==="fight_bandido"){startCombat("bandido",{});return;}
+      eventEnd(ev); return;
+    }
+    const ret=c.okFx&&c.okFx(S,fx);
+    if(ret==="fight_bandido"){startCombat("bandido",{});return;}
+    eventEnd(ev);
+  }}));
+  renderScene({cap:"El camino",art:ev.art,title:ev.title,html:ev.text(S),choices:ch});
+}
+function eventEnd(ev){
+  renderScene({cap:"El camino",art:ev.art,title:ev.title,html:`<p>El camino continúa, y tú con él. Cada paso escribe una línea más de tu historia.</p>`,
+   choices:[{t:"Seguir el camino",primary:true,fn:homeScene},{t:"Ir a Piedralta",fn:townScene,disabled:!S.city}]});
+}
+
+/* ================= FICHAS (SHEETS) ================= */
+function openSheet(html){$("sheetPanel").innerHTML=`<button class="close-x" onclick="closeSheet()">✕</button>${html}`;$("sheet").classList.add("open");}
+function closeSheet(){$("sheet").classList.remove("open");}
+$("sheetVeil").addEventListener("click",closeSheet);
+function charSheet(){
+  const cells=STATS.map(st=>`<div class="stat-cell"><small>${st}</small><b>${S.stats[st]}</b><small>${mod(st)>=0?"+":""}${mod(st)}</small></div>`).join("");
+  openSheet(`<h3>${esc(S.name)}</h3>
+   <p class="flavor" style="margin:0">${CLASSES[S.cls].name} · ${ORIGINS[S.origin].name} · Nivel ${S.lvl} (XP ${S.xp}/${xpNeed()})</p>
+   <div class="stat-grid">${cells}</div>
+   <div class="kv"><span>Vida / Maná</span><b>${S.hp}/${maxHP()} PV · ${S.mp}/${maxMP()} PM</b></div>
+   <div class="kv"><span>Edad / Día</span><b>${age()} años · día ${S.day}</b></div>
+   <div class="kv"><span>Fama</span><b>${S.fame} (${fameTitle()})</b></div>
+   <div class="kv"><span>Bondad / Sombra</span><b>${S.karma} / ${S.shadow}</b></div>
+   <div class="kv"><span>Arma</span><b>${esc(weaponObj().name)} (daño ${weaponObj().dmg})</b></div>
+   <div class="kv"><span>Armadura</span><b>${esc(armorObj().name)} (def. +${armorObj().def})</b></div>
+   <div class="kv"><span>Habilidad</span><b>${esc(CLASSES[S.cls].skill)}</b></div>
+   ${S.companion?`<div class="kv"><span>Compañero</span><b>${esc(S.companion.name)}</b></div>`:""}
+   ${S.flags.egg?`<div class="kv"><span>Huevo misterioso</span><b>Incubación ${Math.min(3,S.eggDays)}/3</b></div>`:""}
+   ${S.spouse?`<div class="kv"><span>Pareja</span><b>${esc(S.spouse)}</b></div>`:`<div class="kv"><span>Afinidad</span><b>Elena ${S.aff.elena}/8 · Bruno ${S.aff.bruno}/8</b></div>`}
+   <div class="kv"><span>Enemigos derrotados</span><b>${S.kills}</b></div>
+   <div class="kv"><span>Misiones del gremio</span><b>${MISSIONS.filter(m=>S.missions[m.id]).length}/8</b></div>`);
+}
+function bagSheet(){
+  const names={pocion:"Poción de vida (+18 PV)",pocion_m:"Poción mayor (+40 PV)",elixir:"Elixir de maná (+12 PM)",flor:"Ramo de flores",anillo:"Anillo de plata",amuleto:"Amuleto de la suerte"};
+  const rows=Object.keys(S.items).filter(id=>S.items[id]>0).map(id=>{
+    const usable=["pocion","pocion_m","elixir"].includes(id);
+    return `<div class="item-row"><div class="grow"><b>${esc(names[id]||id)}</b><small>Cantidad: ${S.items[id]}</small></div>${usable?`<button class="mini-btn" onclick="useItem('${id}')">Usar</button>`:""}</div>`;
+  }).join("");
+  openSheet(`<h3>Mochila</h3><p class="flavor" style="margin:0 0 6px">Oro: ${S.gold} · Arma: ${esc(weaponObj().name)} · Armadura: ${esc(armorObj().name)}</p>${rows||`<p>No llevas consumibles. El mercado de Piedralta te espera.</p>`}`);
+}
+function useItem(id){
+  if(id==="pocion"){S.items.pocion--;S.hp=Math.min(maxHP(),S.hp+18);}
+  if(id==="pocion_m"){S.items.pocion_m--;S.hp=Math.min(maxHP(),S.hp+40);}
+  if(id==="elixir"){S.items.elixir--;S.mp=Math.min(maxMP(),S.mp+12);}
+  bagSheet(); updateHUD();
+}
+function achSheet(){
+  const rows=ACHS.map(a=>`<div class="ach ${S.achs[a.id]?"done":"locked"}"><div class="medal"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg></div><div><b>${esc(a.name)}</b><small>${esc(a.desc)}${S.achs[a.id]?" · ¡Conseguido!":""}</small></div></div>`).join("");
+  openSheet(`<h3>Logros (${ACHS.filter(a=>S.achs[a.id]).length}/${ACHS.length})</h3>${rows}`);
+}
+function openLevelUp(){
+  if(levelUps<=0)return;
+  const ch=STATS.map(st=>`<button class="choice" onclick="applyLevelUp('${st}')"><b>+1 a ${STATNAME[st]}</b><small>Ahora: ${S.stats[st]} → ${S.stats[st]+1}</small></button>`).join("");
+  openSheet(`<h3>¡Nivel ${S.lvl}!</h3><p class="flavor" style="margin:0 0 10px">Tu leyenda crece. Elige qué forjar en ti (${levelUps} mejora${levelUps>1?"s":""} pendiente${levelUps>1?"s":""}).</p><div class="choices">${ch}</div>`);
+}
+function applyLevelUp(st){
+  S.stats[st]++; levelUps--; S.hp=maxHP(); S.mp=maxMP();
+  closeSheet(); updateHUD();
+  if(levelUps>0)setTimeout(openLevelUp,300);
+}
+$("qChar").addEventListener("click",()=>{if(S)charSheet();});
+$("qBag").addEventListener("click",()=>{if(S)bagSheet();});
+$("qAch").addEventListener("click",()=>{if(S)achSheet();});
+$("qHome").addEventListener("click",()=>{if(S){closeSheet();homeScene();}});
+
+/* ================= CREACIÓN ================= */
+let draft={name:"",cls:"guerrero",origin:"granjero"};
+function startScreen(){
+  S=null; updateHUD();
+  renderScene({cap:"Un RPG de texto para tu cel",art:"corona",title:"",html:`
+   <div class="hero"><div class="orn">✦ ✦ ✦</div><h1>Vida de<br>Aventurero</h1>
+   <p>Edición Completa: seis capítulos, múltiples finales, sonido y animaciones, arena, puerto, trabajos, casa propia, mazmorras y ningún pago premium: todo el juego es tuyo desde el primer día.</p>
+   <p class="flavor">Tiradas de d20 con dado animado, combates por turnos con efectos, 16 misiones del gremio, romance, un compañero que eclosiona, guardado de partida y una leyenda que escribes tú. Usa el botón Menú para ajustes, guardar, cargar o salir.</p>
+   <button class="big-btn" id="btnNew">Nueva aventura</button>
+   <button class="big-btn ghost" id="btnHow">Cómo se juega</button></div>`,choices:[]});
+  $("btnNew").addEventListener("click",createScreen);
+  $("btnHow").addEventListener("click",()=>{
+    renderScene({cap:"Guía rápida",art:"dado",title:"Cómo se juega",html:`
+     <p><b>Tiradas d20:</b> cuando una acción es incierta, tiras un dado de 20 + tu modificador de característica contra una dificultad (DC). Un 20 natural en combate es crítico; un 1, un desastre memorable.</p>
+     <p><b>Combate por turnos:</b> atacar, usar tu habilidad de clase (cuesta PM), beber pociones o huir. Tu compañero, cuando lo tengas, pelea contigo.</p>
+     <p><b>La vida sigue:</b> descansar hace pasar los días y los años, incuba el huevo y te cura. El gremio paga misiones, el mercado equipa, el templo bendice y en la taberna… puede que encuentres el amor.</p>
+     <p><b>Tus decisiones pesan:</b> la Bondad y la Sombra que acumules abrirán (o cerrarán) finales distintos.</p>`,
+     choices:[{t:"Crear mi aventurero",primary:true,fn:createScreen}]});
+  });
+}
+function createScreen(){
+  const clsCards=Object.keys(CLASSES).map(k=>{const c=CLASSES[k];const b=Object.keys(c.bonus).filter(x=>c.bonus[x]).map(x=>`${x} ${c.bonus[x]>0?"+":""}${c.bonus[x]}`).join(" · ");
+    return `<button class="pick ${draft.cls===k?"sel":""}" data-cls="${k}"><b>${esc(c.name)}</b><small>${esc(c.desc)}</small><span class="bonus">${b} · Habilidad: ${esc(c.skill)}</span></button>`;}).join("");
+  const orgCards=Object.keys(ORIGINS).map(k=>{const o=ORIGINS[k];const b=Object.keys(o.bonus).filter(x=>o.bonus[x]).map(x=>`${x} +${o.bonus[x]}`).join(" · ");
+    return `<button class="pick ${draft.origin===k?"sel":""}" data-org="${k}"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small><span class="bonus">${b} · Oro inicial extra: ${o.gold}${o.item?" · Espada de hierro":""}</span></button>`;}).join("");
+  $("sceneHost").innerHTML=`<section class="scene"><div class="scene-art">${ART.espada}<span class="cap">Creación de personaje</span></div>
+   <div class="scene-body"><h2>¿Quién eres?</h2>
+   <div class="field"><label for="nameIn">Nombre de tu aventurero</label><input type="text" id="nameIn" maxlength="24" placeholder="Ej. Kael, Bruna, Ramiro…" value="${esc(draft.name)}"></div>
+   <div class="step-title">Clase</div><p class="step-sub">Define tus números y tu habilidad en combate.</p>
+   <div class="pick-grid">${clsCards}</div>
+   <div class="step-title">Origen</div><p class="step-sub">De dónde vienes también cuenta.</p>
+   <div class="pick-grid">${orgCards}</div>
+   <button class="big-btn" id="btnStart">Comenzar la leyenda</button></div></section>`;
+  $("hud").classList.add("hidden");$("quickbar").classList.add("hidden");
+  document.querySelectorAll("[data-cls]").forEach(b=>b.addEventListener("click",()=>{draft.name=$("nameIn").value;draft.cls=b.dataset.cls;createScreen();}));
+  document.querySelectorAll("[data-org]").forEach(b=>b.addEventListener("click",()=>{draft.name=$("nameIn").value;draft.origin=b.dataset.org;createScreen();}));
+  $("btnStart").addEventListener("click",()=>{
+    draft.name=$("nameIn").value.trim();
+    if(!draft.name){$("nameIn").focus();$("nameIn").placeholder="¡Necesitas un nombre, héroe!";return;}
+    S=newState(draft.name,draft.cls,draft.origin);
+    pendingNotes.push(`<span class="fx gold">Comienza la vida de ${esc(S.name)}, ${CLASSES[S.cls].name.toLowerCase()} de Valdeloma.</span>`);
+    go("inicio");
+  });
+  window.scrollTo({top:0});
+}
+startScreen();
+</script>
+<script>
+"use strict";
+/* ============================================================
+   VIDA DE AVENTURERO · EDICIÓN COMPLETA (v2)
+   Sonido procedural · Animaciones · Ajustes · Guardado por
+   archivo y ranuras de sesión · Contenido expandido x10:
+   Capítulo VI, arena, puerto, trabajos, casa, mazmorras,
+   10 enemigos, 8 misiones, 10 eventos y 12 logros nuevos.
+   ============================================================ */
+
+/* ---------- AJUSTES ---------- */
+const SET={music:true,sfx:true,musicVol:.35,sfxVol:.8,anim:true,font:17};
+function applySettings(){
+  document.body.style.fontSize=SET.font+"px";
+  document.body.classList.toggle("no-anim",!SET.anim);
+  const b=$("btnSound"); if(b)b.textContent="Sonido: "+((SET.music||SET.sfx)?"Sí":"No");
+  if(window.__setGains)window.__setGains();
+}
+
+/* ---------- AUDIO (WebAudio, sin archivos) ---------- */
+let AC=null,masterSfx=null,masterMus=null,musicTimer=null,musicStep=0;
+function ensureAudio(){
+  if(AC){if(AC.state==="suspended")AC.resume();return;}
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    masterSfx=AC.createGain(); masterSfx.gain.value=SET.sfxVol; masterSfx.connect(AC.destination);
+    masterMus=AC.createGain(); masterMus.gain.value=SET.musicVol*.5; masterMus.connect(AC.destination);
+    window.__setGains=()=>{ if(masterSfx)masterSfx.gain.value=SET.sfx?SET.sfxVol:0; if(masterMus)masterMus.gain.value=SET.music?SET.musicVol*.5:0; };
+    window.__setGains(); startMusic();
+  }catch(e){/* sin audio, el juego sigue */}
+}
+function tone(f,d,type,g,slideTo,when){
+  if(!AC||!SET.sfx)return;
+  const t=AC.currentTime+(when||0), o=AC.createOscillator(), gn=AC.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+d);
+  gn.gain.setValueAtTime(g||.18,t); gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(gn); gn.connect(masterSfx); o.start(t); o.stop(t+d+.02);
+}
+function noiseBurst(d,g,when){
+  if(!AC||!SET.sfx)return;
+  const t=AC.currentTime+(when||0), len=Math.max(1,AC.sampleRate*d), buf=AC.createBuffer(1,len,AC.sampleRate), ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  const src=AC.createBufferSource(); src.buffer=buf;
+  const gn=AC.createGain(); gn.gain.value=g||.15;
+  const fl=AC.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value=900;
+  src.connect(fl); fl.connect(gn); gn.connect(masterSfx); src.start(t);
+}
+const SFX={
+  click(){tone(620,.06,"square",.07);},
+  page(){noiseBurst(.12,.05); tone(340,.1,"sine",.06,520);},
+  dice(){for(let i=0;i<5;i++)noiseBurst(.05,.12,i*.09);},
+  hit(){noiseBurst(.16,.22); tone(130,.18,"sawtooth",.16,60);},
+  crit(){noiseBurst(.25,.3); tone(90,.3,"sawtooth",.22,45); tone(880,.2,"square",.1,1400,.02);},
+  miss(){tone(500,.14,"sine",.07,180);},
+  magic(){tone(220,.35,"sine",.14,980); tone(330,.3,"triangle",.1,1320,.05);},
+  heal(){[523,659,784].forEach((f,i)=>tone(f,.16,"sine",.1,null,i*.07));},
+  coin(){tone(988,.09,"sine",.13); tone(1319,.16,"sine",.13,null,.08);},
+  potion(){tone(300,.2,"sine",.1,520); noiseBurst(.15,.05,.05);},
+  victory(){[523,659,784,1047].forEach((f,i)=>tone(f,.22,"triangle",.14,null,i*.11));},
+  defeat(){[392,330,262,196].forEach((f,i)=>tone(f,.25,"triangle",.12,null,i*.13));},
+  level(){[440,554,659,880,1109].forEach((f,i)=>tone(f,.2,"sine",.13,null,i*.08));},
+  ach(){tone(784,.14,"sine",.14); tone(1175,.28,"sine",.14,null,.1);},
+  hatch(){[330,415,494,659].forEach((f,i)=>tone(f,.18,"sine",.12,null,i*.09)); noiseBurst(.2,.06,.3);},
+  gold(){SFX.coin();}
+};
+function startMusic(){
+  if(musicTimer||!AC)return;
+  const chords=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];
+  musicTimer=setInterval(()=>{
+    if(!SET.music||!AC)return;
+    const ch=chords[musicStep%chords.length]; musicStep++;
+    ch.forEach(f=>{ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+      o.type="triangle"; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.05,t+.4); g.gain.exponentialRampToValueAtTime(.0001,t+3.4);
+      o.connect(g); g.connect(masterMus); o.start(t); o.stop(t+3.5); });
+  },3400);
+}
+document.addEventListener("pointerdown",()=>{ensureAudio();},{once:false});
+document.addEventListener("click",e=>{ if(e.target.closest("button"))SFX.click(); },true);
+
+/* ---------- PARTÍCULAS Y GOLPES ---------- */
+function burst(txt,color){
+  if(!SET.anim)return;
+  for(let i=0;i<10;i++){
+    const p=document.createElement("div"); p.className="particle";
+    const s=5+Math.random()*7; p.style.cssText=`left:50%;top:38%;width:${s}px;height:${s}px;background:${color||"var(--gold)"}`;
+    document.body.appendChild(p);
+    const dx=(Math.random()-.5)*220, dy=-40-Math.random()*150;
+    p.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${dx}px,${dy+120}px)`,opacity:0}],{duration:800+Math.random()*400,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>p.remove();
+  }
+  if(txt){const b=document.createElement("div");b.className="burst";b.textContent=txt;b.style.cssText="left:50%;top:30%;transform:translateX(-50%);color:var(--gold);font-size:22px;text-shadow:0 2px 8px rgba(0,0,0,.4)";document.body.appendChild(b);b.animate([{opacity:0,transform:"translate(-50%,10px)"},{opacity:1,transform:"translate(-50%,0)",offset:.25},{opacity:0,transform:"translate(-50%,-26px)"}],{duration:1300}).onfinish=()=>b.remove();}
+}
+function hitShake(){ if(!SET.anim)return; document.body.classList.remove("hitshake"); void document.body.offsetWidth; document.body.classList.add("hitshake"); setTimeout(()=>document.body.classList.remove("hitshake"),380); }
+function showDice(roll){
+  if(!SET.anim)return;
+  const ov=$("diceOverlay"),cu=$("diceCube"); cu.textContent=roll;
+  cu.style.animation="none"; void cu.offsetWidth; cu.style.animation="";
+  ov.classList.add("show"); setTimeout(()=>ov.classList.remove("show"),720);
+}
+
+/* ---------- ENVOLTORIOS: sonido + animación sobre el motor original ---------- */
+const _renderScene=renderScene;
+renderScene=function(o){
+  _renderScene(o);
+  const art=document.querySelector(".scene-art");
+  if(art){ art.dataset.mood=o.art||"espada";
+    if((o.art==="luna"||o.art==="corona")&&SET.anim){ const st=document.createElement("div"); st.className="stars";
+      for(let i=0;i<14;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.top=Math.random()*70+"%";s.style.animationDelay=(Math.random()*2)+"s";st.appendChild(s);} art.appendChild(st); } }
+  // Corrige contadores /8 tras ampliar misiones
+  const tw=document.createTreeWalker($("sceneHost"),NodeFilter.SHOW_TEXT);
+  let n; while(n=tw.nextNode()){ if(n.nodeValue.includes("/8"))n.nodeValue=n.nodeValue.replace("/8","/"+MISSIONS.length); }
+};
+const _doCheck=doCheck;
+doCheck=function(stat,dc){ SFX.dice(); const r=_doCheck(stat,dc); showDice(r.roll); if(r.ok)setTimeout(()=>SFX.heal(),250); else setTimeout(()=>SFX.miss(),250); return r; };
+const _unlock=unlock;
+unlock=function(id){ const had=S&&S.achs[id]; _unlock(id); if(S&&S.achs[id]&&!had){SFX.ach(); burst("¡Logro!","var(--gold)");} };
+const _playerHit=playerHit;
+playerHit=function(dmg,txt){ const crit=txt.includes("CRÍTICO"); crit?SFX.crit():SFX.hit(); hitShake(); _playerHit(dmg,txt); };
+const _enemyTurn=enemyTurn;
+enemyTurn=function(){ const hp0=S.hp; _enemyTurn(); if(S.hp<hp0){hitShake(); SFX.hit();} };
+const _winCombat=winCombat;
+winCombat=function(){ SFX.victory(); burst("¡Victoria!","var(--gold)"); _winCombat(); setTimeout(()=>SFX.coin(),350); };
+const _loseCombat=loseCombat;
+loseCombat=function(){ SFX.defeat(); _loseCombat(); };
+const _useSkill=useSkill;
+useSkill=function(){ SFX.magic(); _useSkill(); };
+const _usePotionC=usePotion;
+usePotion=function(){ SFX.potion(); _usePotionC(); };
+const _fxXp=fx.xp, _lvlMark={v:0};
+fx.xp=function(n){ const l0=S?S.lvl:1; _fxXp(n); if(S&&S.lvl>l0){SFX.level(); burst("¡Nivel "+S.lvl+"!","var(--gold)");} };
+const _rest=rest;
+rest=function(){ _rest(); SFX.hatch(); };
+
+/* ---------- CONTENIDO EXPANDIDO ---------- */
+Object.assign(ENEMIES,{
+ trasgo:{name:"Trasgo saqueador",hp:20,atk:4,def:10,xp:22,gold:18,art:"espada"},
+ lobo_alfa:{name:"Lobo alfa de la manada",hp:34,atk:7,def:12,xp:48,gold:0,art:"bosque"},
+ necro:{name:"Nigromante errante",hp:36,atk:8,def:12,xp:58,gold:44,art:"luna"},
+ minotauro:{name:"Minotauro del laberinto",hp:55,atk:9,def:13,xp:85,gold:60,art:"escudo"},
+ hidra:{name:"Hidra joven de tres cabezas",hp:62,atk:10,def:13,xp:100,gold:90,art:"dragon"},
+ vampira:{name:"Vampira de la corte caída",hp:52,atk:10,def:14,xp:95,gold:120,art:"corazon"},
+ gigante:{name:"Gigante de las cumbres",hp:80,atk:11,def:13,xp:120,gold:70,art:"escudo"},
+ kraken:{name:"Cría de kraken del puerto",hp:58,atk:9,def:12,xp:88,gold:55,art:"luna"},
+ reina_abismo:{name:"Sylthara, Reina del Abismo",hp:120,atk:13,def:15,xp:400,gold:800,art:"corona"},
+ campeon_arena:{name:"Campeón de la arena",hp:45,atk:9,def:13,xp:60,gold:100,art:"espada"}
+});
+WEAPONS.push(
+ {id:"estoque",name:"Estoque de duelista",dmg:16,price:420},
+ {id:"martillo",name:"Martillo de guerra consagrado",dmg:21,price:800},
+ {id:"hoja_abismo",name:"Hoja forjada del Abismo",dmg:26,price:1400}
+);
+ARMORS.push(
+ {id:"mithril",name:"Cota de mithril élfica",def:11,price:900},
+ {id:"reliquia",name:"Armadura reliquia del Alba",def:14,price:1600}
+);
+SHOP_ITEMS.push(
+ {id:"pocion_x",name:"Poción suprema",price:90,desc:"Restaura 80 PV."},
+ {id:"bomba",name:"Bomba alquímica",price:60,desc:"Artefacto explosivo de colección: los coleccionistas del puerto pagan bien por ellas."},
+ {id:"pastel",name:"Pastel de miel de la taberna",price:18,desc:"Regalo dulce: sube afinidad al compartirlo en la taberna."},
+ {id:"mapa_tesoro",name:"Mapa de un tesoro",price:200,desc:"Al salir de aventura, puede revelar un tesoro enterrado."}
+);
+MISSIONS.push(
+ {id:"m9",rank:"C",title:"Trasgos en el molino",desc:"Una banda de trasgos ha ocupado el molino del río y cobra «peaje» en harina y miedo.",enemy:"trasgo",gold:85,fame:2},
+ {id:"m10",rank:"B",title:"El alfa de la manada",desc:"El lobo alfa ya no caza ovejas: caza pastores. El valle necesita un cazador mayor.",enemy:"lobo_alfa",gold:150,fame:4},
+ {id:"m11",rank:"B",title:"El nigromante del camino",desc:"Los muertos de la ruta vieja ya no descansan. Alguien los está levantando por encargo.",enemy:"necro",gold:170,fame:4},
+ {id:"m12",rank:"A",title:"El laberinto olvidado",desc:"Bajo la colina del ahorcado hay un laberinto, y dentro, algo que bufa y pisa muy fuerte.",enemy:"minotauro",gold:260,fame:6},
+ {id:"m13",rank:"A",title:"La corte caída",desc:"Una vampira ha reclamado el castillo en ruinas y «invita» a cenar a los viajeros. Nadie vuelve.",enemy:"vampira",gold:320,fame:7},
+ {id:"m14",rank:"S",title:"La hidra del lago",desc:"Tres cabezas, un lago envenenado y un pueblo entero sin agua. Trabajo para una leyenda.",enemy:"hidra",gold:450,fame:10},
+ {id:"m15",rank:"S",title:"El gigante despierto",desc:"El gigante de las cumbres bajó del monte y se llevó una torre. Entera. Con campanario.",enemy:"gigante",gold:520,fame:12},
+ {id:"m16",rank:"S+",title:"Terror en el puerto",desc:"Algo con demasiados brazos está hundiendo barcos en Puerto Bruma. El gremio paga lo que pidas.",enemy:"kraken",gold:650,fame:14}
+);
+const a7=ACHS.find(a=>a.id==="a7"); if(a7)a7.desc="Completa las 16 misiones del tablón.";
+ACHS.push(
+ {id:"b1",name:"Capítulo VI",desc:"Derrota a Sylthara, Reina del Abismo."},
+ {id:"b2",name:"Campeón de arena",desc:"Gana 5 combates en la arena de Piedralta."},
+ {id:"b3",name:"Pescador paciente",desc:"Pesca 5 veces en Puerto Bruma."},
+ {id:"b4",name:"Propietario",desc:"Compra tu casa en Piedralta."},
+ {id:"b5",name:"Cazatesoros",desc:"Desentierra un tesoro con el mapa."},
+ {id:"b6",name:"Trabajador incansable",desc:"Completa 10 trabajos en la ciudad."},
+ {id:"b7",name:"Nivel 15",desc:"Alcanza el nivel 15."},
+ {id:"b8",name:"Nivel 20",desc:"Alcanza el nivel 20."},
+ {id:"b9",name:"Millonario de barrio",desc:"Ten 2.000 monedas de oro a la vez."},
+ {id:"b10",name:"Explorador legendario",desc:"Vive 25 eventos del camino."},
+ {id:"b11",name:"Mazmorrero",desc:"Completa 3 mazmorras profundas."},
+ {id:"b12",name:"Corazón completo",desc:"Ten compañero, pareja y casa a la vez."}
+);
+const _fxXp2=fx.xp;
+fx.xp=function(n){ _fxXp2(n); if(S){ if(S.lvl>=15)unlock("b7"); if(S.lvl>=20)unlock("b8"); } };
+const _fxGold2=fx.gold;
+fx.gold=function(n){ _fxGold2(n); if(S&&S.gold>=2000)unlock("b9"); };
+COMPANIONS.push(
+ {name:"Pizca, hada de bolsillo",perk:"Su polvo de hada cura un poco tras cada combate.",kind:"heal"},
+ {name:"Garfa, gato de tejado",perk:"Roba monedas tras cada victoria: más oro para ti.",kind:"gold"}
+);
+EVENTS.push(
+ {title:"La fuente de los deseos",art:"templo",text:()=>`<p>Una fuente antigua en mitad del bosque. El fondo brilla con mil monedas de otros deseos.</p>`,choices:[
+  {t:"Pedir un deseo con una moneda",sub:"−5 de oro",okFx:(S,fx)=>{if(S.gold>=5){fx.gold(-5);if(Math.random()<.5){S.flags.bardSong=true;fx.note(`<span class="fx good">El agua se ilumina. Tu próxima tirada tendrá +3.</span>`);}else fx.xp(15),fx.note(`<span class="fx good">Una voz de agua te susurra un secreto del mundo: +15 XP.</span>`);}else fx.note(`<span class="fx bad">Sin moneda no hay deseo. La fuente lo entiende; tú también.</span>`);}},
+  {t:"Beber un sorbo",sub:"",okFx:(S,fx)=>{fx.heal(6);fx.note(`<span class="fx good">Agua fría y limpia: +6 PV.</span>`);}}]},
+ {title:"El duelo del puente",art:"espada",text:()=>`<p>Un caballero con armadura abollada bloquea el puente: <span class="flavor">«Nadie cruza sin medirse conmigo. Es tradición. Y estoy muy aburrido.»</span></p>`,choices:[
+  {t:"Aceptar el duelo",sub:"Combate amistoso",combat:"campeon_arena"},
+  {t:"Invitarlo a comer en vez de pelear",sub:"Tirada de Carisma · DC 12",check:{stat:"CAR",dc:12},okFx:(S,fx)=>{fx.karma(1);fx.gold(20);fx.note(`<span class="fx good">Compartís queso y historias. Al despedirse te da 20 monedas «por la mejor pelea del año: la que no hizo falta».</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx bad">«La tradición es la tradición… pero tu queso es mejor que tu verso.» Te deja cruzar, hambriento y conmovido.</span>`);}}]},
+ {title:"Lluvia de estrellas",art:"luna",text:()=>`<p>El cielo se llena de estrellas fugaces. Dicen que quien duerme bajo una lluvia así despierta con el alma lavada.</p>`,choices:[
+  {t:"Dormir a la intemperie",sub:"Recuperas todo · pasa 1 día",okFx:(S,fx)=>{fx.day(1);fx.heal(999);fx.mp(999);fx.note(`<span class="fx good">Despiertas nuevo, con una estrella menos en el cielo y una más en el pecho.</span>`);}},
+  {t:"Seguir la marcha de noche",sub:"",okFx:(S,fx)=>{fx.xp(10);fx.note(`<span class="fx">Caminas bajo la lluvia de luz: +10 XP de pura maravilla.</span>`);}}]},
+ {title:"El zorro que habla",art:"bosque",text:()=>`<p>Un zorro de pelaje ceniciento te mira y dice, con voz de abuelo: <span class="flavor">«Te cambio un secreto por algo brillante.»</span></p>`,choices:[
+  {t:"Darle 15 de oro",sub:"",okFx:(S,fx)=>{if(S.gold>=15){fx.gold(-15);S.flags.bless=true;S.flags.blessN=3;fx.note(`<span class="fx good">«El secreto: la suerte favorece a quien la comparte.» Sientes una bendición (+2 a 3 tiradas).</span>`);}else fx.note(`<span class="fx bad">El zorro mira tu bolsa vacía y se va, decepcionado de la economía.</span>`);}},
+  {t:"Intentar atraparlo",sub:"Tirada de Agilidad · DC 14",check:{stat:"AGI",dc:14},okFx:(S,fx)=>{fx.note(`<span class="fx">Lo rozas… y se desvanece en ceniza y risa. Era exactamente lo que parecía: no era un zorro.</span>`);},failFx:(S,fx)=>{fx.hp(-3);fx.note(`<span class="fx bad">Te muerde un dedo con dignidad ofendida: −3 PV.</span>`);}}]},
+ {title:"Campamento abandonado",art:"fuego",text:()=>`<p>Un campamento reciente, abandonado a toda prisa. Quedan brasas, una mochila y huellas que se alejan corriendo.</p>`,choices:[
+  {t:"Rebuscar en la mochila",sub:"",okFx:(S,fx)=>{const g=rnd(15,45);fx.gold(g);fx.addItem("pocion");fx.note(`<span class="fx gold">Encuentras ${g} monedas y una poción. Quien huyó, huyó en serio.</span>`);}},
+  {t:"Seguir las huellas",sub:"Tirada de Suerte · DC 12",check:{stat:"SUE",dc:12},okFx:(S,fx)=>{fx.xp(25);fx.note(`<span class="fx good">Las huellas llevan a un escondite de contrabandistas vacío: mapas, rutas y +25 XP de conocimiento del terreno.</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx bad">Las huellas se pierden en el río. El misterio queda para otro día.</span>`);}}]},
+ {title:"La anciana del pozo",art:"ciudad",text:()=>`<p>Una anciana intenta subir un cubo demasiado pesado de un pozo demasiado hondo. Te mira sin pedir nada, que es la forma más fuerte de pedir.</p>`,choices:[
+  {t:"Ayudarla toda la tarde",sub:"Bondad +1 · pasa medio día",okFx:(S,fx)=>{fx.karma(1);fx.heal(8);fx.note(`<span class="fx good">Te paga con sopa, refranes y un amuleto de su difunto marido aventurero: recuperas 8 PV y el corazón, entero.</span>`);}},
+  {t:"Subirle el cubo y seguir",sub:"",okFx:(S,fx)=>{fx.note(`<span class="fx">«Que la Luz te devuelva las manos», dice. Y sientes que algo, en alguna parte, toma nota.</span>`);}}]},
+ {title:"Torneo de dados en el camino",art:"taberna",text:()=>`<p>Tres viajeros juegan a los dados junto a una hoguera y te hacen sitio: <span class="flavor">«La entrada son 20. El que saque más, se lo lleva todo.»</span></p>`,choices:[
+  {t:"Jugar (20 de oro)",sub:"Tu d20 contra el suyo",okFx:(S,fx)=>{if(S.gold<20){fx.note(`<span class="fx bad">No te llega para la entrada. Te dejan mirar, que también es un premio menor.</span>`);return;}fx.gold(-20);const mine=d20()+mod("SUE"),theirs=d20()+2;if(mine>theirs){fx.gold(75);fx.note(`<span class="fx gold">¡Tiras ${mine} contra ${theirs} y te llevas el bote: +75 de oro!</span>`);}else fx.note(`<span class="fx bad">Tiras ${mine} contra ${theirs}. Los dados han hablado: hoy no.</span>`);}},
+  {t:"Mirar y aprender",sub:"",okFx:(S,fx)=>{fx.xp(8);fx.note(`<span class="fx">Aprendes tres trampas y dos trucos con solo mirar: +8 XP.</span>`);}}]},
+ {title:"El árbol de los ahorcados… de ropa",art:"bosque",text:()=>`<p>Un árbol cubierto de ropa tendida: alguien lava aquí para medio valle. Entre las ramas cuelga una capa de viaje excelente, olvidada o esperando dueño.</p>`,choices:[
+  {t:"Quedarte la capa",sub:"Sombra +1 · véndela por 40",okFx:(S,fx)=>{fx.shadow(1);fx.gold(40);fx.note(`<span class="fx gold">La capa se vende bien en el siguiente pueblo. La conciencia, regular.</span>`);}},
+  {t:"Dejar una nota avisando",sub:"Bondad +1",okFx:(S,fx)=>{fx.karma(1);fx.note(`<span class="fx good">Dejas la capa y una nota amable. El mundo necesita más notas amables.</span>`);}}]},
+ {title:"Ruinas que cantan",art:"templo",text:()=>`<p>Unas ruinas donde el viento, al pasar entre las columnas, compone una melodía antigua y triste.</p>`,choices:[
+  {t:"Escuchar hasta el final",sub:"Tirada de Inteligencia · DC 11",check:{stat:"INT",dc:11},okFx:(S,fx)=>{fx.xp(30);fx.mp(999);fx.note(`<span class="fx good">La melodía era un hechizo dormido: lo aprendes sin querer. PM al completo y +30 XP.</span>`);},failFx:(S,fx)=>{fx.note(`<span class="fx">La canción se te escapa entre los dedos, como el viento que la trae.</span>`);}},
+  {t:"Acampar entre las columnas",sub:"Recuperas 12 PV",okFx:(S,fx)=>{fx.heal(12);fx.note(`<span class="fx good">Duermes abrigado por piedras con mil años de práctica: +12 PV.</span>`);}}]},
+ {title:"El puente de peaje… de un troll poeta",art:"escudo",text:()=>`<p>Bajo el puente vive un troll que cobra el paso en versos: <span class="flavor">«Un poema o la bolsa. Y aviso: soy un crítico durísimo.»</span></p>`,choices:[
+  {t:"Recitarle un poema",sub:"Tirada de Carisma · DC 12",check:{stat:"CAR",dc:12},okFx:(S,fx)=>{fx.gold(30);fx.note(`<span class="fx gold">El troll llora de emoción y te paga ÉL a ti: 30 monedas «por el arte».</span>`);},failFx:(S,fx)=>{fx.gold(-15);fx.note(`<span class="fx bad">Tu poema le ofende tanto que te cobra 15 extra «por daños estéticos».</span>`);}},
+  {t:"Cruzar el río a nado",sub:"Tirada de Fuerza · DC 11",check:{stat:"FUE",dc:11},okFx:(S,fx)=>{fx.note(`<span class="fx good">Cruzas empapado pero gratis. El troll aplaude tu «metáfora acuática».</span>`);},failFx:(S,fx)=>{fx.hp(-4);fx.note(`<span class="fx bad">La corriente te arrastra un buen trecho: −4 PV y el orgullo, húmedo.</span>`);}}]}
+);
+/* Combate extra desde eventos (puente) */
+const _travel=travel;
+travel=function(){
+  const before=S.eventsSeen;
+  _travel();
+  if(S.eventsSeen>before&&S.eventsSeen>=25)unlock("b10");
+  if(S.items.mapa_tesoro>0&&Math.random()<.3){
+    S.items.mapa_tesoro--; const g=rnd(150,320); fx.gold(g); unlock("b5");
+    pendingNotes.push(`<span class="fx gold"><b>¡El mapa del tesoro!</b> Siguiendo las marcas desentierras un cofre con ${g} monedas. El mapa se deshace en polvo dorado.</span>`);
+  }
+  checkFullHeart();
+};
+function checkFullHeart(){ if(S&&S.companion&&S.spouse&&S.flags.house)unlock("b12"); }
+
+/* ---------- CAPÍTULO VI ---------- */
+Object.assign(STORY,{
+ sombra1:{cap:"Capítulo VI · La Reina del Abismo",art:"corona",title:"Campanas a medianoche",
+  text:()=>`<p>Un año después del final del Corazón, las campanas de Piedralta tocan solas a medianoche. En el cielo, una segunda luna —pequeña, roja— ha aparecido sobre las catacumbas.</p><p>Elena te despierta con el laúd aún en la mano: <span class="flavor">«Las canciones nuevas hablan de una Reina. Sylthara. Dice que viene a cobrar la deuda del Abismo… y que te conoce.»</span></p>`,
+  choices:[{t:"Bajar a las catacumbas a investigar",act:(S,go)=>go("sombra2")},{t:"Prepararme antes en la ciudad",sub:"La Reina esperará (es muy educada para ser el fin del mundo)",act:(S,go,fx)=>{fx.note(`<span class="fx">Te tomas tu tiempo. Cuando estés listo, continúa la historia.</span>`);go(null);}}]},
+ sombra2:{cap:"Capítulo VI · La Reina del Abismo",art:"luna",title:"El trono vacío ya no lo está",
+  text:()=>`<p>Las catacumbas han cambiado: donde hubo hueso y silencio ahora hay velas negras y pétalos de rosa oscura. En el trono de obsidiana se sienta una figura de elegancia imposible.</p><p><span class="flavor">«El héroe que rompió el Corazón. O lo selló. O lo robó. Todas tus versiones me encantan»</span>, dice <b>Sylthara</b>. <span class="flavor">«Te propongo un juego: tres pruebas. Si las pasas, me voy. Si no… el mundo se queda conmigo.»</span></p>`,
+  choices:[{t:"Aceptar el juego de la Reina",act:(S,go)=>go("sombra3")},{t:"Atacarla ahora mismo",sub:"Combate durísimo",combat:"reina_abismo",win:"sombra_final",lose:"sombra_derrota"}]},
+ sombra3:{cap:"Capítulo VI · La Reina del Abismo",art:"dado",title:"Primera prueba: la verdad",
+  text:()=>`<p><span class="flavor">«Primera prueba: dime tu verdad más profunda, sin mentir ni una sílaba. Yo sabré si mientes: inventé la mentira.»</span></p>`,
+  choices:[{t:"Decir la verdad, cueste lo que cueste",sub:"Tirada de Carisma · DC 14",check:{stat:"CAR",dc:14},ok:"sombra4",fail:"sombra3_mal"},{t:"Contestar con otra pregunta",sub:"Tirada de Inteligencia · DC 13",check:{stat:"INT",dc:13},ok:"sombra4",fail:"sombra3_mal"}]},
+ sombra3_mal:{cap:"Capítulo VI · La Reina del Abismo",art:"fuego",title:"La Reina sonríe",
+  text:()=>`<p>Sylthara inclina la cabeza, casi tierna: <span class="flavor">«Mentir a la mentira misma. Qué desperdicio de talento. La prueba se repite, pero el precio sube: la próxima vez, trae más corazón.»</span></p><p class="flavor">Sientes que algo tuyo se queda en la sala: −5 PV.</p>`,
+  choices:[{t:"Intentarlo de nuevo",act:(S,go,fx)=>{fx.hp(-5);go("sombra3");}}]},
+ sombra4:{cap:"Capítulo VI · La Reina del Abismo",art:"escudo",title:"Segunda prueba: la fuerza",
+  text:()=>`<p><span class="flavor">«Segunda prueba: mi campeón. Todos mis juguetes anteriores están rotos; espero que tú dures más.»</span> Del pozo asciende el Campeón del Abismo, con la armadura soldada a la carne y tu nombre grabado en el escudo.</p>`,
+  choices:[{t:"Enfrentar al Campeón",sub:"Combate",combat:"campeon_arena",win:"sombra5",lose:"sombra_derrota"}]},
+ sombra5:{cap:"Capítulo VI · La Reina del Abismo",art:"corazon",title:"Tercera prueba: el corazón",
+  text:S=>`<p>Sylthara se levanta del trono por primera vez. <span class="flavor">«Última prueba, ${esc(S.name)}: no es fuerza ni verdad. Es esto.»</span> Extiende la mano. En ella late un corazón pequeño y luminoso: <b>el tuyo</b>, tal como será el día de tu muerte. <span class="flavor">«Tómalo y serás eterno a mi lado. Rómpelo y serás libre… y mortal. O pelea conmigo y que decida el acero, como siempre.»</span></p>`,
+  choices:[
+   {t:"Pelear con la Reina",sub:"Combate final del Capítulo VI",combat:"reina_abismo",win:"sombra_final",lose:"sombra_derrota"},
+   {t:"Romper tu corazón eterno y elegir ser mortal",sub:"Requiere Bondad 4+",act:(S,go,fx)=>{if(S.karma>=4){go("sombra_libre");}else{fx.note(`<span class="fx bad">Tu mano tiembla: romper tu propia eternidad exige un corazón más bondadoso (Bondad 4+). Te queda pelear… o crecer.</span>`);go("sombra5");}}},
+   {t:"Tomar su mano y reinar con ella",sub:"Final oscuro del Capítulo VI",act:(S,go)=>go("sombra_reina")}
+  ]},
+ sombra_derrota:{cap:"Capítulo VI · La Reina del Abismo",art:"luna",title:"La Reina te devuelve",
+  text:()=>`<p>La oscuridad te envuelve… y se aburre de ti. Despiertas en la entrada de las catacumbas, vivo, con una nota clavada en la capa: <span class="flavor">«Cuando quieras, jugamos otra vez. — S.»</span></p>`,
+  choices:[{t:"Volver a intentarlo",act:(S,go)=>go("sombra2")}]},
+ sombra_final:{cap:"Capítulo VI · Epílogo",art:"corona",title:"Final VI · La corona rota",ending:"vi",
+  text:S=>`<p>Sylthara cae de rodillas, y por un instante no es una reina del Abismo: es alguien muy viejo y muy cansado que por fin puede descansar. <span class="flavor">«Gracias… por jugar en serio.»</span> La segunda luna se apaga como una vela.</p><p>Piedralta amanece normal, que es el mayor milagro de todos. Y tú, <b>${esc(S.name)}</b>, sigues aquí: leyenda dos veces contada.</p><p class="flavor">Has completado el Capítulo VI. El modo libre continúa, más grande que nunca.</p>`,
+  choices:[{t:"Seguir viviendo (modo libre)",act:(S,go,fx)=>{S.flags.ch6done=true;fx.ach("b1");fx.fame(10);go(null);}}]},
+ sombra_libre:{cap:"Capítulo VI · Epílogo",art:"corazon",title:"Final VI · Mortal y libre",ending:"vi",
+  text:S=>`<p>El corazón luminoso se rompe en tus manos como una mañana. Sylthara retrocede, herida por algo que no entiende: alguien eligiendo <b>acabar</b> antes que durar para siempre a cualquier precio.</p><p><span class="flavor">«Mortales…»</span>, susurra, y se desvanece con la segunda luna. Tú te quedas con lo mejor: una vida. La tuya, <b>${esc(S.name)}</b>.</p><p class="flavor">Has completado el Capítulo VI. El modo libre continúa.</p>`,
+  choices:[{t:"Seguir viviendo (modo libre)",act:(S,go,fx)=>{S.flags.ch6done=true;fx.ach("b1");fx.karma(2);go(null);}}]},
+ sombra_reina:{cap:"Capítulo VI · Epílogo",art:"fuego",title:"Final VI · Dos tronos",ending:"vi",
+  text:S=>`<p>Su mano está fría y encaja perfecta en la tuya. El Abismo se arrodilla. Piedralta, arriba, seguirá sin saber que ahora tiene dos guardianes… o dos dueños. La diferencia, con los siglos, se borra.</p><p>Que te canten lo que quieran, <b>${esc(S.name)}</b>. Tú estarás escuchando desde el trono, eternamente.</p><p class="flavor">Has completado el Capítulo VI. El modo libre continúa… desde el trono.</p>`,
+  choices:[{t:"Seguir reinando (modo libre)",act:(S,go,fx)=>{S.flags.ch6done=true;fx.ach("b1");fx.shadow(3);go(null);}}]}
+});
+
+/* ---------- LUGARES NUEVOS ---------- */
+function arenaScene(){
+  const wins=S.flags.arenaWins||0;
+  renderScene({cap:"Piedralta",art:"espada",title:"Arena de Piedralta",
+   html:`<p>Gradas llenas, arena caliente y un heraldo que grita tu nombre como si ya fueras famoso. Victorias en la arena: <b>${wins}</b>. El campeón paga 100 de oro… y pega como un impuesto.</p>`,
+   choices:[
+    {t:"Pelear contra un rival de tu nivel",sub:"Recompensa: 60 oro · sin riesgo de muerte",fn:()=>{fx.day(0);startCombat(pickOne(["bandido","orco","trasgo","esqueleto"]),{arena:true,winNode:null,loseNode:null});const _w=winCombat;}},
+    {t:"Retar al Campeón de la arena",sub:"Recompensa: 150 oro · Fama +3",fn:()=>startCombat("campeon_arena",{arenaChampion:true})},
+    {t:"Apostar 30 de oro a los dados de la grada",sub:"Suerte pura",disabled:S.gold<30,fn:()=>{fx.gold(-30);if(d20()+mod("SUE")>=13){fx.gold(80);pendingNotes.push(`<span class="fx gold">¡Tus dados mandan! +80 de oro entre vítores.</span>`);}else pendingNotes.push(`<span class="fx bad">La grada se queda tus 30. El heraldo finge no verte.</span>`);arenaScene();}},
+    {t:"Volver a la ciudad",fn:townScene}
+   ]});
+}
+const _win2=winCombat;
+winCombat=function(){
+  if(C&&C.opts&&(C.opts.arena||C.opts.arenaChampion)){
+    const champ=C.opts.arenaChampion; C.over=true; S.kills++; fx.xp(champ?60:30); fx.gold(champ?150:60);
+    if(champ)fx.fame(3);
+    S.flags.arenaWins=(S.flags.arenaWins||0)+1; if(S.flags.arenaWins>=5)unlock("b2");
+    pendingNotes.push(`<span class="fx good"><b>¡La arena es tuya!</b> La multitud corea tu nombre. Victorias: ${S.flags.arenaWins}.</span>`);
+    SFX.victory(); C=null; arenaScene(); return;
+  }
+  _win2();
+};
+function portScene(){
+  S.flags.fish=S.flags.fish||0;
+  renderScene({cap:"Puerto Bruma",art:"luna",title:"Puerto Bruma",
+   html:`<p>A una jornada de Piedralta, el puerto huele a sal, brea y pescado. Las gaviotas juzgan a todo el mundo por igual. Pesca acumulada: <b>${S.flags.fish}</b>.</p>`,
+   choices:[
+    {t:"Pescar en el muelle",sub:"Tirada de Suerte · pasa medio día",fn:()=>{const r=doCheck("SUE",10);pendingNotes.push(r.html);S.flags.fish++;if(S.flags.fish>=5)unlock("b3");if(r.ok){const g=rnd(10,35);fx.gold(g);pendingNotes.push(`<span class="fx gold">¡Pica uno enorme! Lo vendes en la lonja por ${g} de oro.</span>`);}else pendingNotes.push(`<span class="fx">Pesca de hoy: una bota, un alga y mucha filosofía.</span>`);portScene();}},
+    {t:"Buscar trabajo en los barcos",sub:"Gana oro y XP · pasa 1 día",fn:()=>workDone(45,18,"Cargas cajas, izas velas y aprendes nudos imposibles.")},
+    {t:"Contemplar el mar",sub:"Recuperas PM y el ánimo",fn:()=>{fx.mp(999);pendingNotes.push(`<span class="fx good">El mar te ordena la cabeza. PM al completo.</span>`);portScene();}},
+    {t:"Volver a Piedralta",sub:"Pasa 1 día",fn:()=>{fx.day(1);townScene();}}
+   ]});
+}
+function workDone(gold,xp,txt){
+  fx.day(1); fx.gold(gold); fx.xp(xp);
+  S.flags.jobs=(S.flags.jobs||0)+1; if(S.flags.jobs>=10)unlock("b6");
+  pendingNotes.push(`<span class="fx good">${esc(txt)} Cobras ${gold} de oro y ganas ${xp} XP. Trabajos hechos: ${S.flags.jobs}.</span>`);
+  townScene();
+}
+function jobsScene(){
+  renderScene({cap:"Piedralta",art:"gremio",title:"Trabajos de la ciudad",
+   html:`<p>No todo es matar monstruos: Piedralta también paga por vivir en ella. Trabajos completados: <b>${S.flags.jobs||0}</b>.</p>`,
+   choices:[
+    {t:"Ayudante de herrería con Bruno",sub:"40 oro · 12 XP · pasa 1 día",fn:()=>workDone(40,12,"Bruno te enseña a templar acero y paciencia a partes iguales.")},
+    {t:"Mensajero exprés del gremio",sub:"35 oro · 15 XP · pasa 1 día",fn:()=>{const r=doCheck("AGI",10);pendingNotes.push(r.html);workDone(r.ok?55:35,r.ok?20:15,r.ok?"Llegas antes que el rumor: paga extra.":"Entregas todo, con las piernas ardiendo.");}},
+    {t:"Vigía nocturno de la muralla",sub:"30 oro · 10 XP · pasa 1 día",fn:()=>workDone(30,10,"Una noche tranquila: la muralla, las estrellas y tú.")},
+    {t:"Cuentacuentos en la taberna",sub:"Tirada de Carisma · pasa 1 día",fn:()=>{const r=doCheck("CAR",11);pendingNotes.push(r.html);workDone(r.ok?60:15,r.ok?22:8,r.ok?"Tu historia de Vharok llena la taberna: propinas por todas partes.":"El público bosteza con educación.");}},
+    {t:"Volver a la ciudad",fn:townScene}
+   ]});
+}
+function houseScene(){
+  if(!S.flags.house){
+    renderScene({cap:"Piedralta",art:"ciudad",title:"Una casa con tu nombre",
+     html:`<p>Se vende la casa de la calle del Alba: dos plantas, chimenea, un limonero terco y vistas a los tejados azules. Precio: <b>800 de oro</b>. Con casa, descansar en la taberna deja de ser tu única cama… y tu hogar cura el doble.</p>`,
+     choices:[
+      {t:"Comprar la casa · 800 oro",disabled:S.gold<800,primary:true,fn:()=>{fx.gold(-800);S.flags.house=true;unlock("b4");checkFullHeart();pendingNotes.push(`<span class="fx gold"><b>¡La casa es tuya!</b> Las llaves pesan como una pequeña victoria.</span>`);houseScene();}},
+      {t:"Seguir soñando (volver)",fn:townScene}]});
+    return;
+  }
+  renderScene({cap:"Tu casa",art:"corazon",title:"La casa de la calle del Alba",
+   html:`<p>Tu chimenea, tu limonero, tu puerta. ${S.spouse?`<b>${esc(S.spouse)}</b> ha dejado sopa caliente y una nota: «Vuelve entero».`:"La casa huele a madera y a futuro."}</p>`,
+   choices:[
+    {t:"Descansar en casa (gratis)",sub:"Restaura PV y PM · pasa 1 día · incuba el huevo",fn:()=>{const hp0=S.hp;S.hp=maxHP();S.mp=maxMP();fx.day(1);if(S.flags.egg&&!S.companion){S.eggDays++;if(S.eggDays>=3){const comp=pickOne(COMPANIONS);S.companion=comp;delete S.flags.egg;unlock("a6");pendingNotes.push(`<span class="fx gold"><b>¡El huevo eclosiona en tu chimenea!</b> Llega <b>${esc(comp.name)}</b>. ${esc(comp.perk)}</span>`);}}pendingNotes.push(`<span class="fx good">Duermes en tu cama. Nada cura como lo propio.</span>`);houseScene();}},
+    {t:"Cocinar algo memorable",sub:"Recuperas 10 PV · buen humor garantizado",fn:()=>{fx.heal(10);pendingNotes.push(`<span class="fx good">Tu guiso sale de portada de crónica gastronómica: +10 PV.</span>`);houseScene();}},
+    {t:"Salir a la ciudad",fn:townScene}]});
+}
+function dungeonScene(){
+  const room=(S.flags.dunRoom||0)+1; S.flags.dunRoom=room;
+  if(room>3){ S.flags.dunRoom=0; S.flags.dungeons=(S.flags.dungeons||0)+1; if(S.flags.dungeons>=3)unlock("b11");
+    const g=rnd(120,260); fx.gold(g); fx.xp(60);
+    renderScene({cap:"Mazmorra profunda",art:"corona",title:"¡Mazmorra completada!",
+     html:`<p>Superas la tercera sala y el corazón de la mazmorra te entrega su tesoro: <b>${g} de oro</b> y la certeza de que bajarás otra vez. Mazmorras completadas: <b>${S.flags.dungeons}</b>.</p>`,
+     choices:[{t:"Volver a la aventura",primary:true,fn:homeScene},{t:"Ir a Piedralta",fn:townScene}]});
+    return; }
+  const foes=["esqueleto","necro","golem","minotauro","espectro"];
+  renderScene({cap:"Mazmorra profunda",art:"luna",title:`Sala ${room} de 3`,
+   html:`<p>Antorchas que se encienden solas, un suelo que cruje con acento antiguo y algo que respira al fondo. Cada sala es peor que la anterior y paga mejor que la anterior.</p>`,
+   choices:[
+    {t:"Avanzar peleando",sub:"Combate de mazmorra",fn:()=>{startCombat(pickOne(foes),{dungeon:true});const _w3=winCombat;winCombat=function(){ if(C&&C.opts&&C.opts.dungeon){C.over=true;S.kills++;const e=C.e;fx.xp(e.xp);fx.gold(e.gold);pendingNotes.push(`<span class="fx good"><b>Sala superada.</b> El eco de la mazmorra aplaude en piedra.</span>`);SFX.victory();C=null;winCombat=_w3;dungeonScene();return;} _w3(); };}},
+    {t:"Buscar trampas y atajos",sub:"Tirada de Inteligencia · DC 12",fn:()=>{const r=doCheck("INT",12);pendingNotes.push(r.html);if(r.ok){pendingNotes.push(`<span class="fx good">Encuentras el mecanismo secreto: la sala se rinde sin pelear.</span>`);dungeonScene();}else{fx.hp(-6);pendingNotes.push(`<span class="fx bad">Una trampa de dardos te cobra el peaje: −6 PV. Toca pelear o retirarse.</span>`);dungeonScene();}}},
+    {t:"Retirarse de la mazmorra",sub:"Pierdes el progreso de salas",fn:()=>{S.flags.dunRoom=0;homeScene();}}
+   ]});
+}
+
+/* ---------- CIUDAD Y HOGAR AMPLIADOS ---------- */
+const _town=townScene;
+townScene=function(){
+  renderScene({cap:"Piedralta",art:"ciudad",title:"Las calles de Piedralta",
+   html:`<p>Tejados azules, olor a pan y a cuero, y media ciudad viviendo de la otra media. ¿Dónde vas, ${esc(S.name)}?</p>`,
+   choices:[
+    {t:"Mercado",sub:"Armas, armaduras y suministros (¡novedades!)",fn:marketScene},
+    {t:"Gremio de aventureros",sub:"16 misiones en el tablón",fn:guildScene},
+    {t:"Taberna «El Jabalí Dorado»",sub:"Descansar, rumores y buena compañía",fn:tavernScene},
+    {t:"Templo de la Luz",sub:"Curación, bendiciones y donativos",fn:templeScene},
+    {t:"Campo de entrenamiento",sub:"Forja tu cuerpo y tu técnica",fn:trainingScene},
+    {t:"Arena de Piedralta",sub:"Combates con público, apuestas y gloria",fn:arenaScene},
+    {t:"Trabajos de la ciudad",sub:"Gana oro y XP sin arriesgar la vida",fn:jobsScene},
+    {t:"Puerto Bruma",sub:"Pesca, barcos y aire de mar (1 día de viaje al volver)",fn:portScene},
+    {t:S.flags.house?"Tu casa":"Comprar una casa",sub:S.flags.house?"Descansa gratis y cocina en tu chimenea":"La casa de la calle del Alba: 800 de oro",fn:houseScene},
+    {t:"Volver a la aventura",sub:"Historia, caminos y modo libre",primary:true,fn:homeScene}
+   ]});
+};
+const _home=homeScene;
+homeScene=function(){
+  const inStory=!S.freeMode&&S.node&&STORY[S.node]&&!STORY[S.node].ending;
+  const ch6=S.freeMode&&!S.flags.ch6done;
+  const obj=S.freeMode?(ch6?"Una segunda luna roja ha aparecido sobre las catacumbas. La historia aún no ha terminado contigo: el Capítulo VI te espera.":"La historia principal ha terminado. El mundo es tuyo: 16 misiones, arena, puerto, mazmorras, tu casa y tu leyenda.")
+    :inStory?`Historia: ${STORY[S.node].cap} — «${typeof STORY[S.node].title==="function"?STORY[S.node].title(S):STORY[S.node].title}»`:"Tu aventura está por comenzar.";
+  const status=[];
+  if(S.companion)status.push(`<p><b>Compañero:</b> ${esc(S.companion.name)}. <span class="flavor">${esc(S.companion.perk)}</span></p>`);
+  if(S.spouse)status.push(`<p><b>Pareja:</b> ${esc(S.spouse)} te espera en Piedralta y cree en ti más que nadie.</p>`);
+  if(S.flags.house)status.push(`<p><b>Casa:</b> la de la calle del Alba, con su limonero terco.</p>`);
+  if(S.flags.egg&&!S.companion)status.push(`<p><b>Huevo misterioso:</b> late despacio en tu mochila. Incubación: ${Math.min(3,S.eggDays)}/3 descansos.</p>`);
+  const choices=[];
+  if(inStory)choices.push({t:"Continuar la historia",sub:STORY[S.node].cap,primary:true,fn:()=>go(S.node)});
+  if(ch6)choices.push({t:"Capítulo VI · La Reina del Abismo",sub:"Nueva historia: tres pruebas y una Reina",primary:true,fn:()=>go("sombra1")});
+  if(S.flags.ch6done)choices.push({t:"Revivir el Capítulo VI",sub:"Las pruebas de Sylthara, otra vez",fn:()=>go("sombra1")});
+  if(S.city)choices.push({t:"Ir a Piedralta",sub:"Mercado · Gremio · Taberna · Templo · Arena · Trabajos · Puerto · Casa",fn:townScene});
+  if(S.city)choices.push({t:"Salir de aventura",sub:"Eventos del camino, tesoros y peligros (pasa 1 día)",fn:travel});
+  if(S.city)choices.push({t:"Descender a una mazmorra profunda",sub:"3 salas, trampas y un gran tesoro",fn:()=>{S.flags.dunRoom=0;dungeonScene();}});
+  if(!S.city&&!inStory)choices.push({t:"Comenzar el viaje",sub:"Capítulo I",primary:true,fn:()=>go(S.node||"inicio")});
+  renderScene({cap:S.freeMode?"Modo libre":"Tu aventura",art:S.freeMode?"corona":"mapa",title:`La vida de ${S.name}`,
+    html:`<p>${esc(obj)}</p>${status.join("")}<p class="flavor">Bondad ${S.karma} · Sombra ${S.shadow} · Fama ${S.fame} · Enemigos derrotados: ${S.kills} · Logros: ${Object.keys(S.achs).length}/${ACHS.length}</p>`,choices});
+};
+
+/* ---------- GUARDAR / CARGAR (archivo + ranuras de sesión) ---------- */
+const SLOTS={1:null,2:null,3:null};
+function serializeSave(){ return JSON.stringify({game:"vida-de-aventurero",v:2,savedAt:new Date().toISOString(),S:S,levelUps:levelUps},null,1); }
+function slotInfo(n){ const s=SLOTS[n]; if(!s)return "Vacía"; try{const d=JSON.parse(s);return `${d.S.name} · Nv. ${d.S.lvl} · Día ${d.S.day} · ${new Date(d.savedAt).toLocaleString("es")}`;}catch(e){return "Vacía";} }
+function saveSheet(){
+  if(!S){toastMsg("Sin partida","Crea un aventurero antes de guardar.");return;}
+  const rows=[1,2,3].map(n=>`<div class="slot-row"><div class="grow"><b>Ranura ${n}</b><small>${esc(slotInfo(n))}</small></div><button class="mini-btn solid" onclick="saveToSlot(${n})">Guardar</button></div>`).join("");
+  openSheet(`<h3>Guardar partida</h3><p class="flavor" style="margin:0 0 6px">Las ranuras viven mientras esta pestaña siga abierta. Para conservar tu partida al cerrar, descárgala como archivo y vuelve a subirla cuando quieras seguir.</p>${rows}
+   <button class="big-btn" onclick="downloadSave()">Descargar partida (.json)</button>
+   <button class="big-btn ghost" onclick="closeSheet()">Cerrar</button>`);
+}
+function saveToSlot(n){ SLOTS[n]=serializeSave(); SFX.coin(); toastMsg("Partida guardada","Ranura "+n+": "+slotInfo(n)); saveSheet(); }
+function downloadSave(){
+  const blob=new Blob([serializeSave()],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="vida-de-aventurero-"+(S?S.name.replace(/\s+/g,"-").toLowerCase():"partida")+"-dia"+(S?S.day:0)+".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toastMsg("Archivo descargado","Guárdalo bien: es tu partida completa.");
+}
+function loadSheet(){
+  const rows=[1,2,3].map(n=>`<div class="slot-row"><div class="grow"><b>Ranura ${n}</b><small>${esc(slotInfo(n))}</small></div><button class="mini-btn solid" ${SLOTS[n]?"":"disabled"} onclick="loadFromSlot(${n})">Cargar</button></div>`).join("");
+  openSheet(`<h3>Cargar partida</h3><p class="flavor" style="margin:0 0 6px">Cargar sustituye la aventura actual en pantalla.</p>${rows}
+   <button class="big-btn" onclick="document.getElementById('importFile').click()">Subir archivo de partida (.json)</button>
+   <button class="big-btn ghost" onclick="closeSheet()">Cerrar</button>`);
+}
+function applySave(json){
+  let d; try{ d=JSON.parse(json); }catch(e){ toastMsg("Archivo no válido","Ese archivo no es una partida de Vida de Aventurero."); return; }
+  if(!d||d.game!=="vida-de-aventurero"||!d.S||!d.S.name){ toastMsg("Archivo no válido","Ese archivo no es una partida de Vida de Aventurero."); return; }
+  S=d.S; levelUps=d.levelUps||0; C=null; pendingNotes=[]; deltas={};
+  if(!S.flags)S.flags={}; if(!S.aff)S.aff={elena:0,bruno:0};
+  closeSheet(); SFX.level();
+  pendingNotes.push(`<span class="fx gold">Partida cargada: vuelve <b>${esc(S.name)}</b>, nivel ${S.lvl}, día ${S.day}.</span>`);
+  homeScene();
+}
+function loadFromSlot(n){ if(SLOTS[n])applySave(SLOTS[n]); }
+$("importFile").addEventListener("change",e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>applySave(String(r.result)); r.readAsText(f); e.target.value=""; });
+function toastMsg(small,msg){ const t=$("toast"); t.innerHTML=`<small>${esc(small)}</small>${esc(msg)}`; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2800); }
+
+/* ---------- AJUSTES Y MENÚ ---------- */
+function settingsSheet(){
+  const sw=(id,on)=>`<span class="switch"><input type="checkbox" id="${id}" ${on?"checked":""}><i></i></span>`;
+  openSheet(`<h3>Ajustes</h3>
+   <div class="set-row"><div><label>Música ambiental</label><small>Melodía suave generada en vivo</small></div>${sw("setMusic",SET.music)}</div>
+   <div class="set-row"><div><label>Volumen de música</label><small>${Math.round(SET.musicVol*100)}%</small></div><input type="range" id="setMusicVol" min="0" max="100" value="${Math.round(SET.musicVol*100)}"></div>
+   <div class="set-row"><div><label>Efectos de sonido</label><small>Espadas, dados, monedas, magia…</small></div>${sw("setSfx",SET.sfx)}</div>
+   <div class="set-row"><div><label>Volumen de efectos</label><small>${Math.round(SET.sfxVol*100)}%</small></div><input type="range" id="setSfxVol" min="0" max="100" value="${Math.round(SET.sfxVol*100)}"></div>
+   <div class="set-row"><div><label>Animaciones</label><small>Escenas vivas, dados, golpes y partículas</small></div>${sw("setAnim",SET.anim)}</div>
+   <div class="set-row"><div><label>Tamaño del texto</label><small>${SET.font}px</small></div><input type="range" id="setFont" min="15" max="20" step="1" value="${SET.font}"></div>
+   <button class="big-btn" onclick="closeSheet()">Listo</button>`);
+  $("setMusic").addEventListener("change",e=>{SET.music=e.target.checked;ensureAudio();applySettings();});
+  $("setSfx").addEventListener("change",e=>{SET.sfx=e.target.checked;applySettings();if(SET.sfx)SFX.coin();});
+  $("setMusicVol").addEventListener("input",e=>{SET.musicVol=e.target.value/100;applySettings();e.target.previousElementSibling;settingsVolLabel(e.target);});
+  $("setSfxVol").addEventListener("input",e=>{SET.sfxVol=e.target.value/100;applySettings();});
+  $("setSfxVol").addEventListener("change",()=>SFX.coin());
+  $("setAnim").addEventListener("change",e=>{SET.anim=e.target.checked;applySettings();});
+  $("setFont").addEventListener("input",e=>{SET.font=+e.target.value;applySettings();});
+}
+function settingsVolLabel(){ /* las etiquetas se refrescan al reabrir */ }
+function menuSheet(){
+  openSheet(`<h3>Menú del juego</h3>
+   <p class="flavor" style="margin:0 0 8px">Vida de Aventurero · Edición Completa: 6 capítulos, ${MISSIONS.length} misiones, ${EVENTS.length} eventos, arena, puerto, trabajos, casa y mazmorras. Sin pagos premium.</p>
+   <div class="choices">
+    <button class="choice" onclick="settingsSheet()"><b>Ajustes</b><small>Sonido, música, animaciones y texto</small></button>
+    <button class="choice" onclick="saveSheet()"><b>Guardar partida</b><small>Ranuras de sesión o archivo descargable</small></button>
+    <button class="choice" onclick="loadSheet()"><b>Cargar partida</b><small>Desde una ranura o un archivo</small></button>
+    ${S?`<button class="choice" onclick="closeSheet();charSheet()"><b>Mi personaje</b><small>Nivel ${S.lvl} · ${esc(CLASSES[S.cls].name)} · Día ${S.day}</small></button>`:""}
+    <button class="choice" onclick="exitConfirm()"><b>Salir al título</b><small>Vuelves a la pantalla de inicio (guarda antes)</small></button>
+    ${S?`<button class="choice" onclick="resetConfirm()"><b>Borrar y empezar de cero</b><small>Elimina la aventura actual de la pantalla</small></button>`:""}
+   </div>
+   <button class="big-btn ghost" onclick="closeSheet()">Cerrar</button>`);
+}
+function exitConfirm(){
+  openSheet(`<h3>¿Salir al título?</h3><p>Tu aventura actual se quedará en las ranuras solo si la guardaste antes. La partida descargada como archivo siempre podrás volver a subirla.</p>
+   <div class="choices">
+    <button class="choice" onclick="saveSheet()"><b>Guardar primero</b><small>Abre el panel de guardado</small></button>
+    <button class="choice primary" onclick="doExit()"><b>Salir sin guardar</b><small>Vuelvo a la pantalla de título</small></button>
+    <button class="choice" onclick="menuSheet()"><b>Cancelar</b><small>Seguir jugando</small></button>
+   </div>`);
+}
+function doExit(){ closeSheet(); S=null; C=null; levelUps=0; pendingNotes=[]; startScreen(); window.scrollTo({top:0}); }
+function resetConfirm(){
+  openSheet(`<h3>¿Empezar de cero?</h3><p>Se borra la aventura que hay ahora en pantalla. Las ranuras y tu archivo descargado no se tocan.</p>
+   <div class="choices">
+    <button class="choice primary" onclick="doExit();setTimeout(createScreen,50)"><b>Sí, crear un aventurero nuevo</b></button>
+    <button class="choice" onclick="menuSheet()"><b>Cancelar</b></button>
+   </div>`);
+}
+$("btnSettings").addEventListener("click",()=>{ensureAudio();settingsSheet();});
+$("btnSave").addEventListener("click",()=>{ensureAudio();saveSheet();});
+$("btnLoad").addEventListener("click",()=>{ensureAudio();loadSheet();});
+$("btnExit").addEventListener("click",()=>{S?exitConfirm():doExit();});
+$("btnSound").addEventListener("click",()=>{ ensureAudio(); const on=!(SET.music||SET.sfx); SET.music=on; SET.sfx=on; applySettings(); if(on)SFX.coin(); toastMsg("Sonido",on?"Sonido activado.":"Sonido desactivado."); });
+$("qMenu").addEventListener("click",()=>{ensureAudio();menuSheet();});
+applySettings();
+</script>
+<script>
+"use strict";
+/* Nombres bonitos para los objetos nuevos dentro de la mochila */
+const _openSheet=openSheet;
+openSheet=function(html){
+  _openSheet(html);
+  const names={pocion_x:"Poción suprema (+80 PV)",bomba:"Bomba alquímica",pastel:"Pastel de miel de la taberna",mapa_tesoro:"Mapa de un tesoro"};
+  const tw=document.createTreeWalker($("sheetPanel"),NodeFilter.SHOW_TEXT);
+  let n; while(n=tw.nextNode()){ for(const k in names){ if(n.nodeValue.trim()===k)n.nodeValue=names[k]; } }
+  // La poción suprema también se puede beber desde la mochila
+  if(S&&S.items&&S.items.pocion_x>0){
+    document.querySelectorAll("#sheetPanel .item-row").forEach(row=>{
+      if(row.textContent.includes("Poción suprema")&&!row.querySelector("button")){
+        const b=document.createElement("button"); b.className="mini-btn"; b.textContent="Usar";
+        b.addEventListener("click",()=>{ S.items.pocion_x--; S.hp=Math.min(maxHP(),S.hp+80); SFX.heal(); bagSheet(); updateHUD(); });
+        row.appendChild(b);
+      }
+    });
+  }
+};
+</script>
+</body>
+</html>
