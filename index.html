@@ -3596,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v136";
+    const VERSION_APP = "v137";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7332,6 +7332,65 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
         mostrarToast("No se pudo guardar localmente");
+      }
+    }
+
+    // (v137) Almacén compartido: los 5 ítems del Almacén de X (v136)
+    // también deben llegar al Almacén de su esposa. Su teléfono tiene
+    // su propio localStorage, así que el catálogo solo los deja buscar;
+    // al abrir la app se siembran UNA vez en el Almacén de cada
+    // teléfono. Si ya están, no se duplican; si ella borra uno, no
+    // vuelve (la bandera queda marcada). Versionado: futuros ítems
+    // compartidos se agregan con una bandera nueva (v138, ...).
+    // Los valores se copian de la entrada del catálogo (BASE_ALIMENTOS),
+    // no se duplican aquí; tipo y pesoFinalG vienen de la lista porque
+    // el catálogo no los guarda (las recetas no traen ingredientes: el
+    // envío nunca los incluyó).
+    const ALMACEN_COMPARTIDO_V137 = [
+      { nombre: "Galletas cumpleaños miguel", tipo: "receta", pesoFinalG: 554 },
+      { nombre: "Pastel miguel", tipo: "receta", pesoFinalG: 904 },
+      { nombre: "Tres Soles Harina de trigo", tipo: "alimento" },
+      { nombre: "Gelatinas Sin Azucar", tipo: "alimento" },
+      { nombre: "Crema de brocoli", tipo: "receta", pesoFinalG: 916 }
+    ];
+    const CLAVE_ALMACEN_COMPARTIDO_V137 = "almacenCompartidoSembrado-v137";
+
+    function sembrarAlmacenCompartido() {
+      try {
+        if (localStorage.getItem(CLAVE_ALMACEN_COMPARTIDO_V137)) return;
+        if (!Array.isArray(appState.almacen)) appState.almacen = [];
+        const existentes = new Set(appState.almacen.map((x) => normalizarTexto(x.nombre)));
+        let agregados = 0;
+        ALMACEN_COMPARTIDO_V137.forEach((semilla, i) => {
+          const norm = normalizarTexto(semilla.nombre);
+          if (existentes.has(norm)) return;
+          const base = BASE_ALIMENTOS.find((x) => normalizarTexto(x.nombre) === norm);
+          if (!base) { console.warn("Almacén compartido: no está en el catálogo:", semilla.nombre); return; }
+          const item = {
+            id: String(Date.now() + i),
+            tipo: semilla.tipo,
+            nombre: base.nombre,
+            kcal100: base.kcal100,
+            prot100: base.prot100,
+            carb100: base.carb100,
+            gras100: base.gras100,
+            fibra100: base.fibra100,
+            azucar100: base.azucar100 != null ? base.azucar100 : null,
+            sodio100: base.sodio100 != null ? base.sodio100 : null,
+            grasSat100: base.grasSat100 != null ? base.grasSat100 : null,
+            colest100: base.colest100 != null ? base.colest100 : null,
+            codigoBarras: base.codigoBarras != null ? base.codigoBarras : null
+          };
+          if (semilla.pesoFinalG) item.pesoFinalG = semilla.pesoFinalG;
+          appState.almacen.push(item);
+          existentes.add(norm);
+          agregados++;
+        });
+        localStorage.setItem(CLAVE_ALMACEN_COMPARTIDO_V137, "1");
+        if (agregados > 0) guardarEstado();
+      } catch (e) {
+        // La siembra nunca debe romper el arranque de la app.
+        console.error("Almacén compartido: no se pudo sembrar", e);
       }
     }
 
@@ -13849,6 +13908,9 @@
       window.scrollTo(0, 0);
       window.addEventListener("load", () => window.scrollTo(0, 0));
       try {
+        // (v137) Almacén compartido: siembra una vez los 5 ítems del
+        // Almacén de X en el Almacén de este teléfono (para su esposa).
+        sembrarAlmacenCompartido();
         aplicarTema(obtenerTemaGuardado());
         cargarFormularioPerfil();
         // (v130) Volver donde ibas: si hay un lugar guardado, va ahí
