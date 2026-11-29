@@ -3596,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v141";
+    const VERSION_APP = "v142";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -4041,6 +4041,7 @@
       { nombre: "Calamar (cocido)", kcal100: 175, prot100: 17.9, carb100: 7.9, gras100: 7.5, fibra100: 0, sodio100: 306, grasSat100: 1.9, colest100: 260 },
       { nombre: "Mejillones (cocidos)", kcal100: 172, prot100: 23.8, carb100: 7.4, gras100: 4.5, fibra100: 0, sodio100: 369, grasSat100: 0.8, colest100: 56 },
       { nombre: "Clara de huevo", kcal100: 52, prot100: 10.9, carb100: 0.7, gras100: 0.2, fibra100: 0, azucar100: 0.7, sodio100: 166, grasSat100: 0, colest100: 0 },
+      { nombre: "Huevo san Juan 500 mls", kcal100: 42, prot100: 10, carb100: 1, gras100: 0, fibra100: 0, azucar100: 0, sodio100: 149.6, grasSat100: 0, codigoBarras: "7502232251715" },
       { nombre: "Yema de huevo", kcal100: 322, prot100: 15.9, carb100: 3.6, gras100: 26.5, fibra100: 0, azucar100: 0.6, sodio100: 48, grasSat100: 9.6, colest100: 1080 },
       { nombre: "Huevo revuelto", kcal100: 166, prot100: 11.1, carb100: 2.2, gras100: 12.2, fibra100: 0, ingredientes: [{"gramos": 85, "nombre": "huevo"}, {"gramos": 8, "nombre": "leche"}, {"gramos": 5, "nombre": "mantequilla"}, {"gramos": 1, "nombre": "sal"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 5}, "pasos": ["Bate el huevo con la leche y la sal hasta integrar bien.", "Derrite la mantequilla en la sartén a fuego medio.", "Vierte el huevo batido en la sartén.", "Remueve el huevo con una cuchara o espátula mientras se va cuajando.", "Retira el huevo revuelto de la sartén cuando quede suave y sírvelo."], "rinde": {"gramosPorcion": 135, "porciones": 2}} },
       { nombre: "Leche entera", kcal100: 61, prot100: 3.2, carb100: 4.8, gras100: 3.3, fibra100: 0, azucar100: 5, sodio100: 43, grasSat100: 1.9, colest100: 10 },
@@ -5177,6 +5178,7 @@
       { nombre: "Suavicremas (Marinela)", kcal100: 576.0, prot100: 8.0, carb100: 64.0, gras100: 32.0, fibra100: 0.0 },
       { nombre: "Tortillas de Harina con salvado de trigo (Great Value)", kcal100: 297.3, prot100: 6.5, carb100: 42.3, gras100: 10.4, fibra100: 4.2 },
       { nombre: "Queso Panela Deslactosado Great Value", kcal100: 249.4, prot100: 15.3, carb100: 2.8, gras100: 19.6, fibra100: 0.0, codigoBarras: "7501791667432", ingredientesEtiqueta: ["Leche entera pasteurizada de vaca", "Sal yodada", "Cuajo", "Sorbato de potasio", "Cloruro de calcio", "Lactasa"] },
+      { nombre: "Queso Panela reducido en grasa", kcal100: 173, prot100: 19, carb100: 4, gras100: 9, fibra100: 0, azucar100: 4, sodio100: 609.6, grasSat100: 5.7, codigoBarras: "7501020514537" },
       { nombre: "Leche Evaporada (Lala)", kcal100: 125.4, prot100: 6.1, carb100: 11.7, gras100: 6.0, fibra100: 0.0 },
       { nombre: "Granola Quaker", kcal100: 418.2, prot100: 10.2, carb100: 58.2, gras100: 13.8, fibra100: 10.2, codigoBarras: "7501761830187", ingredientesEtiqueta: ["HOJUELAS DE AVENA DE GRANO ENTERO", "HOJUELAS DE TRIGO", "AZUCtAR", "PASAS 9% CACAHUATES ACEITE VEGETAL (CONTIENE TBHQ, PALMITATODE ASCORBILO Y TOCOFEROLES)", "INULINA LECHE DESCREMADA NUECES 2% ALMENDRAS 1% HARINA DE ARROZ", "AZUCAR MASCABADO HARINA DE AVENA DE GRANO ENTERO", "MIEL LECITINA DE SOYA", "SAL YODADA GLICERINA SABORIZANTE", "EXTRACTO DE MALTA", "CARAMELO CLASE IV"] },
       { nombre: "Special K + proteina calcio (Kellogg'S)", kcal100: 460.6, prot100: 15.2, carb100: 45.5, gras100: 24.2, fibra100: 9.1 },
@@ -6092,7 +6094,8 @@
     { nombre: "Mantequilla sin sal (Great Value)", kcal100: 735, prot100: 0.85, carb100: 0.06, gras100: 81.6, fibra100: 0, azucar100: 0.06, sodio100: 200, grasSat100: 51.1, colest100: 215, codigoBarras: "7506495013226" },
     { nombre: "Leche en polvo Nutri Rindes (Nestlé)", kcal100: 472, prot100: 15.8, carb100: 55.8, gras100: 20.6, fibra100: 0, azucar100: 33.5, sodio100: 253.7, grasSat100: 4.4, codigoBarras: "7501058615138" },
     { nombre: "Galletas cumpleaños miguel", kcal100: 484.9, prot100: 5.4, carb100: 44.3, gras100: 31.5, fibra100: 1.4, azucar100: 14.7, sodio100: 97 },
-    { nombre: "Pastel miguel", kcal100: 307.5, prot100: 7.2, carb100: 48.5, gras100: 9.0, fibra100: 1.3 },
+    { nombre: "Pastel miguel", kcal100: 410.4, prot100: 10.6, carb100: 62.8, gras100: 12.7, fibra100: 1.3 },
+    { nombre: "Pastel miguel betunw", kcal100: 559.8, prot100: 11.1, carb100: 80.5, gras100: 21.2, fibra100: 1.3, pesoFinalG: 904 },
     { nombre: "Tres Soles Harina de trigo", kcal100: 363.2, prot100: 9.0, carb100: 78, gras100: 0.8, fibra100: 4.0, azucar100: 0, sodio100: 1.6, codigoBarras: "7502261257474" },
     { nombre: "Gelatinas Sin Azucar", kcal100: 8, prot100: 1.8, carb100: 0.3, gras100: 0, fibra100: 0, sodio100: 17, grasSat100: 0, codigoBarras: "7501020565058" },
     { nombre: "Tostadas de maiz deshidratadas (Tortilleria Del Barrio)", kcal100: 481, prot100: 6.8, carb100: 58.3, gras100: 24.5, fibra100: 5.3 },
@@ -6231,6 +6234,7 @@
       "toronja": [["1 toronja chica", 200], ["1 toronja mediana", 250], ["1 toronja grande", 330]],
       "kiwi": [["1 kiwi chico", 60], ["1 kiwi mediano", 75], ["1 kiwi grande", 100]],
       "clara de huevo": [["1 clara (35 g)", 35], ["2 claras (70 g)", 70], ["3 claras (105 g)", 105]],
+      "huevo san juan": [["1 clara (30 ml)", 30], ["2 claras (60 ml)", 60], ["1/2 taza (120 ml)", 120]],
       "yema de huevo": [["1 yema (17 g)", 17], ["2 yemas (34 g)", 34]],
       "huevo": [["1 huevo", 50], ["2 huevos", 100], ["3 huevos", 150]],
       "tortilla de maiz": [["1 tortilla de maiz (10 cm)", 15], ["1 tortilla de maiz (12 cm)", 20], ["1 tortilla de maiz (14 cm)", 25], ["1 tortilla de maiz (16 cm)", 35]],
@@ -7450,6 +7454,45 @@
       } catch (e) {
         // La reparación nunca debe romper el arranque de la app.
         console.error("Almacén compartido: no se pudo reparar", e);
+      }
+    }
+    // (v142) Reparación: "Pastel miguel" cambió en el catálogo
+    // (307.5 -> 410.4) porque X editó la receta en su teléfono; la
+    // copia guardada en el Almacén de su esposa todavía tiene los
+    // valores viejos. Sincroniza UNA vez los valores por 100 g +
+    // pesoFinalG (904, de la lista v137) de los ítems del Almacén
+    // llamados "Pastel miguel" con el catálogo, conservando el id.
+    // Bandera NUEVA para esta versión (una por versión). No re-agrega
+    // ítems borrados (solo toca ítems que EXISTEN). No toca diario,
+    // pesos, Perfil ni ningún otro ítem del Almacén. Nunca rompe el
+    // arranque (try/catch). Las otras 5 recetas/alimentos del envío
+    // no cambiaron y no necesitan nada; los 3 ítems nuevos NO se
+    // siembran (llegan por búsqueda en el catálogo).
+    const CLAVE_ALMACEN_REPARADO_V142 = "almacenCompartidoReparado-v142";
+
+    function repararAlmacenCompartidoV142() {
+      try {
+        if (localStorage.getItem(CLAVE_ALMACEN_REPARADO_V142)) return;
+        if (!Array.isArray(appState.almacen)) appState.almacen = [];
+        const CAMPOS_100G = ["kcal100", "prot100", "carb100", "gras100", "fibra100", "azucar100", "sodio100", "grasSat100", "colest100", "codigoBarras"];
+        let cambiados = 0;
+        const norm = normalizarTexto("Pastel miguel");
+        const base = BASE_ALIMENTOS.find((x) => normalizarTexto(x.nombre) === norm);
+        if (base) {
+          appState.almacen.forEach((item) => {
+            if (normalizarTexto(item.nombre) !== norm) return;
+            CAMPOS_100G.forEach((c) => {
+              const v = base[c] != null ? base[c] : null;
+              if (item[c] !== v) { item[c] = v; cambiados++; }
+            });
+            if (item.pesoFinalG !== 904) { item.pesoFinalG = 904; cambiados++; }
+          });
+        }
+        localStorage.setItem(CLAVE_ALMACEN_REPARADO_V142, "1");
+        if (cambiados > 0) guardarEstado();
+      } catch (e) {
+        // La reparación nunca debe romper el arranque de la app.
+        console.error("Almacén compartido v142: no se pudo reparar", e);
       }
     }
 
@@ -14012,6 +14055,10 @@
         // ítems compartidos que ya están en el Almacén con el catálogo
         // (harina mala 36 -> 363.2; recetas con totales viejos).
         repararAlmacenCompartido();
+        // (v142) Reparación: "Pastel miguel" 307.5 -> 410.4
+        // (X editó la receta); sincroniza UNA vez su copia
+        // guardada en el Almacén con el catálogo.
+        repararAlmacenCompartidoV142();
         aplicarTema(obtenerTemaGuardado());
         cargarFormularioPerfil();
         // (v130) Volver donde ibas: si hay un lugar guardado, va ahí
