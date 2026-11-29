@@ -3596,7 +3596,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v138";
+    const VERSION_APP = "v139";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -3615,6 +3615,14 @@
     const ICONO_EDITAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+      </svg>
+    `;
+
+    // (v139) Icono duplicar: dos rectángulos superpuestos (estilo Feather).
+    const ICONO_DUPLICAR_SVG = `
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
       </svg>
     `;
 
@@ -10715,6 +10723,40 @@
       mostrarToast("Cambios guardados");
     });
 
+    // (v139) Duplicar una receta del Almacén: crea una copia como NUEVO
+    // ítem del Almacén (nuevo id, único) con TODOS los campos del
+    // original (valores por 100 g, pesoFinalG, numPiezas, ingredientes y
+    // preparacion con copia profunda, codigoBarras si lo hay). Nombre
+    // único (" (copia)", " (copia 2)", ...) para que el desempate por
+    // nombre nunca esconda la copia. La copia es solo del Almacén (NO se
+    // agrega nada al catálogo) y queda fuera de la lista compartida por
+    // construcción (su nombre difiere del original), así que la siembra
+    // v137 y la reparación v138 no la tocan. Sin confirmación (duplicar
+    // no destruye nada); el bloqueo de 2 días no aplica (es Almacén,
+    // no diario). Se guarda en appState.almacen como cualquier ítem.
+    function duplicarRecetaAlmacen(item) {
+      if (!item || item.tipo !== "receta") return;
+      if (!Array.isArray(appState.almacen)) appState.almacen = [];
+      const nombres = new Set(appState.almacen.map((x) => normalizarTexto(x.nombre || "")));
+      let nombreCopia = `${item.nombre} (copia)`;
+      let n = 2;
+      while (nombres.has(normalizarTexto(nombreCopia))) {
+        nombreCopia = `${item.nombre} (copia ${n})`;
+        n++;
+      }
+      let nuevoId = Date.now().toString();
+      while (appState.almacen.some((x) => String(x.id) === nuevoId)) {
+        nuevoId = `${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+      }
+      const copia = { ...item, id: nuevoId, nombre: nombreCopia };
+      if (Array.isArray(item.ingredientes)) copia.ingredientes = item.ingredientes.map((ing) => ({ ...ing }));
+      if (item.preparacion && typeof item.preparacion === "object") copia.preparacion = JSON.parse(JSON.stringify(item.preparacion));
+      appState.almacen.unshift(copia);
+      guardarEstado();
+      renderizarAlmacen();
+      mostrarToast("Receta duplicada");
+    }
+
     function renderizarAlmacen() {
       const q = String(document.getElementById("buscarAlmacen").value || "").trim().toLowerCase();
       const lista = ordenarResultadosBusqueda(appState.almacen.filter((x) => (tabAlmacenActiva === "recetas" ? x.tipo === "receta" : x.tipo !== "receta") && (!q || x.nombre.toLowerCase().includes(q))), q);
@@ -10738,6 +10780,7 @@
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-primary btn-usar-alm" style="padding: 6px 10px; font-size: 12px;">Usar</button>
             <button type="button" class="btn btn-soft btn-editar-alm" title="Editar" aria-label="Editar">${ICONO_EDITAR_SVG}</button>
+            ${item.tipo === "receta" ? `<button type="button" class="btn btn-soft btn-duplicar-alm" title="Duplicar" aria-label="Duplicar">${ICONO_DUPLICAR_SVG}</button>` : ""}
             <button type="button" class="btn btn-danger-ghost btn-borrar-alm" title="Eliminar" aria-label="Eliminar">${ICONO_CERRAR_SVG}</button>
           </div>
         `;
@@ -10748,6 +10791,9 @@
         nombreAlmEl.onclick = () => abrirDetalleAlmacen(item);
         const btnEditar = div.querySelector(".btn-editar-alm");
         if (btnEditar) btnEditar.onclick = () => abrirEditarAlmacen(item);
+        // (v139) Duplicar receta: solo existe en filas de receta.
+        const btnDuplicar = div.querySelector(".btn-duplicar-alm");
+        if (btnDuplicar) btnDuplicar.onclick = () => duplicarRecetaAlmacen(item);
         div.querySelector(".btn-borrar-alm").onclick = () => {
           idAlmacenAEliminar = item.id;
           document.getElementById("nombreBorrarAlmacen").textContent = item.nombre;
