@@ -2217,6 +2217,7 @@
         <div class="tabs-bar-2">
           <button type="button" id="tabAlmAlimentos" class="tab-btn activa" onclick="cambiarTabAlmacen('alimentos')">Alimentos</button>
           <button type="button" id="tabAlmRecetas" class="tab-btn" onclick="cambiarTabAlmacen('recetas')">Recetas</button>
+          <button type="button" id="tabAlmEscaneados" class="tab-btn" onclick="cambiarTabAlmacen('escaneados')">Escaneados</button>
         </div>
 
         <!-- Subpestaña Alimentos -->
@@ -3596,7 +3597,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v142";
+    const VERSION_APP = "v143";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -6095,8 +6096,10 @@
     { nombre: "Leche en polvo Nutri Rindes (Nestlé)", kcal100: 472, prot100: 15.8, carb100: 55.8, gras100: 20.6, fibra100: 0, azucar100: 33.5, sodio100: 253.7, grasSat100: 4.4, codigoBarras: "7501058615138" },
     { nombre: "Galletas cumpleaños miguel", kcal100: 484.9, prot100: 5.4, carb100: 44.3, gras100: 31.5, fibra100: 1.4, azucar100: 14.7, sodio100: 97 },
     { nombre: "Pastel miguel", kcal100: 410.4, prot100: 10.6, carb100: 62.8, gras100: 12.7, fibra100: 1.3 },
-    { nombre: "Pastel miguel betunw", kcal100: 559.8, prot100: 11.1, carb100: 80.5, gras100: 21.2, fibra100: 1.3, pesoFinalG: 904 },
+    { nombre: "Pastel miguel betun", kcal100: 559.8, prot100: 11.1, carb100: 80.5, gras100: 21.2, fibra100: 1.3, pesoFinalG: 904 },
+    { nombre: "Flan rapido de claras", kcal100: 36.6, prot100: 4.6, carb100: 3.8, gras100: 0.4, fibra100: 0, pesoFinalG: 267 },
     { nombre: "Tres Soles Harina de trigo", kcal100: 363.2, prot100: 9.0, carb100: 78, gras100: 0.8, fibra100: 4.0, azucar100: 0, sodio100: 1.6, codigoBarras: "7502261257474" },
+    { nombre: "Choco Rice Cakes", kcal100: 500, prot100: 11.1, carb100: 66.7, gras100: 19.4, fibra100: 4, azucar100: 25, sodio100: 10, grasSat100: 13, codigoBarras: "7503027946960" },
     { nombre: "Gelatinas Sin Azucar", kcal100: 8, prot100: 1.8, carb100: 0.3, gras100: 0, fibra100: 0, sodio100: 17, grasSat100: 0, codigoBarras: "7501020565058" },
     { nombre: "Tostadas de maiz deshidratadas (Tortilleria Del Barrio)", kcal100: 481, prot100: 6.8, carb100: 58.3, gras100: 24.5, fibra100: 5.3 },
       { nombre: "Pollo rostizado sin piel (Generico)", kcal100: 205, prot100: 27.4, carb100: 0, gras100: 9.7, fibra100: 0, azucar100: 0, sodio100: 93, grasSat100: 2.7, colest100: 93, ingredientes: [{"gramos": 90, "nombre": "Pollo sin piel"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 2, "nombre": "Ajo"}, {"gramos": 2, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Romero"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Pimienta"}], preparacion: {"horno": {"grados": 180, "minutos": 60}, "pasos": ["Unta el pollo con el aceite, el ajo, el jugo de limón, el romero, la sal y la pimienta.", "Colócalo en una charola para horno.", "Hornea a 180 °C durante 60 minutos hasta que esté bien cocido.", "Verifica que no quede rosado por dentro antes de sacarlo.", "Déjalo reposar unos minutos y sírvelo."], "rinde": {"gramosPorcion": 230, "porciones": 6}} },
@@ -6235,6 +6238,7 @@
       "kiwi": [["1 kiwi chico", 60], ["1 kiwi mediano", 75], ["1 kiwi grande", 100]],
       "clara de huevo": [["1 clara (35 g)", 35], ["2 claras (70 g)", 70], ["3 claras (105 g)", 105]],
       "huevo san juan": [["1 clara (30 ml)", 30], ["2 claras (60 ml)", 60], ["1/2 taza (120 ml)", 120]],
+      "choco rice": [["1 pieza (18 g)", 18]],
       "yema de huevo": [["1 yema (17 g)", 17], ["2 yemas (34 g)", 34]],
       "huevo": [["1 huevo", 50], ["2 huevos", 100], ["3 huevos", 150]],
       "tortilla de maiz": [["1 tortilla de maiz (10 cm)", 15], ["1 tortilla de maiz (12 cm)", 20], ["1 tortilla de maiz (14 cm)", 25], ["1 tortilla de maiz (16 cm)", 35]],
@@ -7493,6 +7497,66 @@
       } catch (e) {
         // La reparación nunca debe romper el arranque de la app.
         console.error("Almacén compartido v142: no se pudo reparar", e);
+      }
+    }
+    // (v143) Siembra de escaneados compartidos: el único ítem
+    // escaneado nuevo de este envío es "Choco Rice Cakes"
+    // (código 7503027946960, valores verificados exactos en OFF).
+    // Se siembra UNA vez por teléfono con escaneado: true, para
+    // que aparezca en el Almacén y en la pestaña "Escaneados" de
+    // los dos teléfonos (en el de X se salta porque ya lo tiene
+    // por código; en el de su esposa se siembra aquí). Dedupe por
+    // código de barras primero y por nombre normalizado después;
+    // nunca resucita un ítem borrado (si la bandera ya corrió, no
+    // hace nada); nunca sobrescribe una edición posterior (solo
+    // siembra cuando NO existe). Los valores se copian del
+    // catálogo, como la siembra v137. El "Flan rapido de claras"
+    // es receta, no escaneado: NO se siembra (llega por búsqueda
+    // en el catálogo). Nunca rompe el arranque (try/catch).
+    const ALMACEN_ESCANEADO_COMPARTIDO_V143 = [
+      { nombre: "Choco Rice Cakes", tipo: "alimento", escaneado: true }
+    ];
+    const CLAVE_ALMACEN_ESCANEADO_V143 = "almacenEscaneadoSembrado-v143";
+
+    function sembrarAlmacenEscaneadoV143() {
+      try {
+        if (localStorage.getItem(CLAVE_ALMACEN_ESCANEADO_V143)) return;
+        if (!Array.isArray(appState.almacen)) appState.almacen = [];
+        const codigos = new Set(appState.almacen.map((x) => (x.codigoBarras != null ? String(x.codigoBarras).trim() : "")).filter(Boolean));
+        const existentes = new Set(appState.almacen.map((x) => normalizarTexto(x.nombre)));
+        let agregados = 0;
+        ALMACEN_ESCANEADO_COMPARTIDO_V143.forEach((semilla, i) => {
+          const norm = normalizarTexto(semilla.nombre);
+          const base = BASE_ALIMENTOS.find((x) => normalizarTexto(x.nombre) === norm);
+          if (!base) { console.warn("Escaneados v143: no está en el catálogo:", semilla.nombre); return; }
+          const codBase = base.codigoBarras != null ? String(base.codigoBarras).trim() : "";
+          if ((codBase && codigos.has(codBase)) || existentes.has(norm)) return;
+          const item = {
+            id: String(Date.now() + i),
+            tipo: semilla.tipo,
+            nombre: base.nombre,
+            kcal100: base.kcal100,
+            prot100: base.prot100,
+            carb100: base.carb100,
+            gras100: base.gras100,
+            fibra100: base.fibra100,
+            azucar100: base.azucar100 != null ? base.azucar100 : null,
+            sodio100: base.sodio100 != null ? base.sodio100 : null,
+            grasSat100: base.grasSat100 != null ? base.grasSat100 : null,
+            colest100: base.colest100 != null ? base.colest100 : null,
+            codigoBarras: base.codigoBarras != null ? base.codigoBarras : null,
+            escaneado: true
+          };
+          appState.almacen.push(item);
+          if (codBase) codigos.add(codBase);
+          existentes.add(norm);
+          agregados++;
+        });
+        localStorage.setItem(CLAVE_ALMACEN_ESCANEADO_V143, "1");
+        if (agregados > 0) guardarEstado();
+      } catch (e) {
+        // La siembra nunca debe romper el arranque de la app.
+        console.error("Escaneados v143: no se pudo sembrar", e);
       }
     }
 
@@ -9450,7 +9514,12 @@
         sodio100: nulo(v100.sodio100),
         grasSat100: nulo(v100.grasSat100),
         colest100: nulo(v100.colest100),
-        codigoBarras: cod || null
+        codigoBarras: cod || null,
+        // (v143) Marca de escaneado: el ítem aparece en la pestaña
+        // "Escaneados" del Almacén (los que ya tienen código también
+        // aparecen ahí por el criterio de la pestaña, aunque se
+        // hayan guardado antes de esta versión).
+        escaneado: true
       });
       guardarEstado();
       renderizarAlmacen();
@@ -10405,13 +10474,19 @@
     // (v119) La pestaña activa filtra la lista: "alimentos" muestra solo tipo
     // "alimento" y "recetas" solo tipo "receta" (antes ambas mostraban todo).
     let tabAlmacenActiva = "alimentos";
+    // (v143) Tercera pestaña "Escaneados": muestra los ítems del
+    // Almacén que llegaron escaneando un código de barras (flag
+    // escaneado o con codigoBarras). Los paneles de Alimentos y
+    // Recetas se ocultan en esta pestaña; la lista es la misma.
     function cambiarTabAlmacen(tab) {
       tabAlmacenActiva = tab;
       const esAlm = tab === "alimentos";
+      const esRec = tab === "recetas";
       document.getElementById("tabAlmAlimentos").classList.toggle("activa", esAlm);
-      document.getElementById("tabAlmRecetas").classList.toggle("activa", !esAlm);
+      document.getElementById("tabAlmRecetas").classList.toggle("activa", esRec);
+      document.getElementById("tabAlmEscaneados").classList.toggle("activa", tab === "escaneados");
       document.getElementById("panelAlmAlimentos").style.display = esAlm ? "block" : "none";
-      document.getElementById("panelAlmRecetas").style.display = esAlm ? "none" : "block";
+      document.getElementById("panelAlmRecetas").style.display = esRec ? "block" : "none";
       renderizarAlmacen();
     }
 
@@ -10806,12 +10881,13 @@
 
     function renderizarAlmacen() {
       const q = String(document.getElementById("buscarAlmacen").value || "").trim().toLowerCase();
-      const lista = ordenarResultadosBusqueda(appState.almacen.filter((x) => (tabAlmacenActiva === "recetas" ? x.tipo === "receta" : x.tipo !== "receta") && (!q || x.nombre.toLowerCase().includes(q))), q);
+      const lista = ordenarResultadosBusqueda(appState.almacen.filter((x) => (tabAlmacenActiva === "recetas" ? x.tipo === "receta" : tabAlmacenActiva === "escaneados" ? (x.escaneado === true || (x.codigoBarras != null && String(x.codigoBarras).trim() !== "")) : x.tipo !== "receta") && (!q || x.nombre.toLowerCase().includes(q))), q);
       const cont = document.getElementById("listaAlmacen");
       cont.innerHTML = "";
 
       if (!lista.length) {
-        cont.innerHTML = `<p class="empty-text">No hay elementos en el almacén.</p>`;
+        // (v143) Texto propio para la pestaña Escaneados.
+        cont.innerHTML = tabAlmacenActiva === "escaneados" ? `<p class="empty-text">No hay elementos escaneados todavía.</p>` : `<p class="empty-text">No hay elementos en el almacén.</p>`;
         return;
       }
 
@@ -10823,6 +10899,7 @@
           <div>
             <div class="alimento-nombre">${escaparHTML(item.nombre)} <span style="font-size:11px; color:var(--primary); font-weight:700;">(${badge})</span></div>
             <div class="alimento-meta">Por 100g: ${fmtNum(item.kcal100, 0)} kcal · P ${fmtNum(item.prot100, 1)}g · C ${fmtNum(item.carb100, 1)}g · G ${fmtNum(item.gras100, 1)}g · Fib ${fmtNum(item.fibra100, 1)}g</div>
+            ${tabAlmacenActiva === "escaneados" && item.codigoBarras ? `<div class="alimento-meta">Código: ${escaparHTML(String(item.codigoBarras))}</div>` : ""}
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-primary btn-usar-alm" style="padding: 6px 10px; font-size: 12px;">Usar</button>
@@ -14059,6 +14136,11 @@
         // (X editó la receta); sincroniza UNA vez su copia
         // guardada en el Almacén con el catálogo.
         repararAlmacenCompartidoV142();
+        // (v143) Siembra de escaneados: "Choco Rice Cakes"
+        // llega una vez al Almacén (y a la pestaña
+        // Escaneados) de este teléfono; en el de X se salta
+        // porque ya lo tiene por código.
+        sembrarAlmacenEscaneadoV143();
         aplicarTema(obtenerTemaGuardado());
         cargarFormularioPerfil();
         // (v130) Volver donde ibas: si hay un lugar guardado, va ahí
