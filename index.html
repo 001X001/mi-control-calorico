@@ -1968,6 +1968,7 @@
           <div id="filaResumenSemanal" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.3); font-size: 13px; font-weight: 700;">
             <span>Semana (<span id="rangoSemanaTexto">lun–dom</span>): <span id="kcalSemanaConsumidas">0</span> kcal</span>
             <span style="opacity: 0.85; font-weight: 400;">&nbsp;·&nbsp;Faltan: <span id="kcalSemanaFaltantes">0</span> kcal</span>
+            <div id="detalleSemanaDias" style="margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.6; opacity: 0.95;"></div>
           </div>
 
           <div class="progress-track">
@@ -3597,7 +3598,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v145";
+    const VERSION_APP = "v146";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7812,9 +7813,21 @@
           document.getElementById("kcalSemanaConsumidas").textContent = fmtNum(sem.consumidas, 0);
           const faltEl = document.getElementById("kcalSemanaFaltantes");
           if (sem.faltantes >= 0) {
-            faltEl.textContent = `${fmtNum(sem.faltantes, 0)} kcal`;
+            faltEl.textContent = fmtNum(sem.faltantes, 0);
           } else {
-            faltEl.textContent = `+${fmtNum(Math.abs(sem.faltantes), 0)} kcal`;
+            faltEl.textContent = `+${fmtNum(Math.abs(sem.faltantes), 0)}`;
+          }
+          const detalleEl = document.getElementById("detalleSemanaDias");
+          if (detalleEl) {
+            const inicioSem = Number(appState.perfil.diaInicioSemana ?? 1);
+            detalleEl.textContent = (sem.dias || []).map((diaSem, i) => {
+              const etiqueta = DIAS_SEMANA_CORTO[(inicioSem + i) % 7];
+              if (!diaSem.tieneRegistro) return `${etiqueta} —`;
+              const dif = sem.metaKcal - diaSem.kcal;
+              if (dif > 0) return `${etiqueta} +${fmtNum(dif, 0)}`;
+              if (dif < 0) return `${etiqueta} -${fmtNum(Math.abs(dif), 0)}`;
+              return `${etiqueta} 0`;
+            }).join("  ·  ");
           }
         } else {
           filaSem.style.display = "none";
@@ -12288,12 +12301,18 @@
       const diff = (d.getDay() - inicio + 7) % 7;
       const inicioISO = obtenerFechaISO(-diff, fechaISO);
       let consumidas = 0;
+      const dias = [];
       for (let i = 0; i < 7; i++) {
-        consumidas += calcularTotalesDia(obtenerFechaISO(i, inicioISO)).kcal;
+        const isoDia = obtenerFechaISO(i, inicioISO);
+        const totDia = calcularTotalesDia(isoDia);
+        consumidas += totDia.kcal;
+        const diaObj = appState.diarios[isoDia];
+        const tieneRegistro = !!(diaObj && diaObj.comidas && Object.values(diaObj.comidas).some((lista) => Array.isArray(lista) && lista.length > 0));
+        dias.push({ iso: isoDia, kcal: totDia.kcal, tieneRegistro });
       }
       const metaKcal = Number(appState.perfil.metaKcal) > 0 ? Number(appState.perfil.metaKcal) : 2000;
       const metaSemanal = metaKcal * 7;
-      return { consumidas, metaSemanal, faltantes: metaSemanal - consumidas };
+      return { consumidas, metaSemanal, faltantes: metaSemanal - consumidas, dias, metaKcal };
     }
 
     function actualizarToggleModoSemanal() {
