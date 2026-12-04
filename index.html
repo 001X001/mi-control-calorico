@@ -3598,7 +3598,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v148";
+    const VERSION_APP = "v149";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -11671,7 +11671,7 @@
         cont.innerHTML = `<p class="empty-text">No se encontró "${escaparHTML(q)}" en ningún día.</p>`;
         return;
       }
-      const LIMITE = 30;
+      const LIMITE = 10; // (v149) Buscar en el diario: solo las últimas 10 veces
       cont.innerHTML = "";
       resultados.slice(0, LIMITE).forEach((r) => {
         const kcalDia = r.hallazgos.reduce((acc, h) => acc + h.kcal, 0);
