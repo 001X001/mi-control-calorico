@@ -3598,7 +3598,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v150";
+    const VERSION_APP = "v151";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -14293,7 +14293,23 @@
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          // (v151) Al abrir, verificar si hay una versión nueva y aplicarla sola.
+          // Solo si ya había una versión instalada; en la primera instalación no hay nada que actualizar.
+          if (!navigator.serviceWorker.controller) return;
+          let recargandoAuto = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (recargandoAuto) { recargandoAuto = false; location.reload(); }
+          });
+          const aplicarSiHayNueva = (worker) => {
+            if (!worker || recargandoAuto || worker.state !== "installed") return;
+            recargandoAuto = true;
+            worker.postMessage({ type: "SKIP_WAITING" });
+          };
+          reg.update().catch(() => {});
+          if (reg.waiting) aplicarSiHayNueva(reg.waiting);
+          reg.addEventListener("updatefound", () => aplicarSiHayNueva(reg.installing));
+        }).catch(() => {});
       });
     }
   </script>
