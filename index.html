@@ -1967,7 +1967,7 @@
 
           <div id="filaResumenSemanal" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.3); font-size: 13px; font-weight: 700;">
             <span>Semana (<span id="rangoSemanaTexto">lun–dom</span>): <span id="kcalSemanaConsumidas">0</span> kcal</span>
-            <span style="opacity: 0.85; font-weight: 400;">&nbsp;·&nbsp;Faltan: <span id="kcalSemanaFaltantes">0</span> kcal</span>
+            <span style="opacity: 0.85; font-weight: 400;">&nbsp;·&nbsp;<span id="etiquetaSemanaFaltantes">Calorías sobrantes:</span> <span id="kcalSemanaFaltantes">0</span> kcal</span>
             <div id="detalleSemanaDias" style="margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.6; opacity: 0.95;"></div>
           </div>
 
@@ -3598,7 +3598,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v152";
+    const VERSION_APP = "v153";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7894,10 +7894,13 @@
           if (rangoEl) rangoEl.textContent = rangoSemanaTexto().corto;
           document.getElementById("kcalSemanaConsumidas").textContent = fmtNum(sem.consumidas, 0);
           const faltEl = document.getElementById("kcalSemanaFaltantes");
+          const etiquetaFaltEl = document.getElementById("etiquetaSemanaFaltantes");
           if (sem.faltantes >= 0) {
+            if (etiquetaFaltEl) etiquetaFaltEl.textContent = "Calorías sobrantes:";
             faltEl.textContent = fmtNum(sem.faltantes, 0);
           } else {
-            faltEl.textContent = `+${fmtNum(Math.abs(sem.faltantes), 0)}`;
+            if (etiquetaFaltEl) etiquetaFaltEl.textContent = "Te pasaste por:";
+            faltEl.textContent = fmtNum(Math.abs(sem.faltantes), 0);
           }
           const detalleEl = document.getElementById("detalleSemanaDias");
           if (detalleEl) {
