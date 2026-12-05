@@ -3598,7 +3598,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v151";
+    const VERSION_APP = "v152";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7882,7 +7882,12 @@
 
       const filaSem = document.getElementById("filaResumenSemanal");
       if (filaSem) {
-        if (appState.perfil.modoMantenimientoSemanal) {
+        // (v152) El primer día de la semana no se muestra el conteo: la semana
+        // apenas empieza y no hay nada que resumir todavía; el conteo de la
+        // semana anterior se ve al estar en su último día.
+        const inicioSemanaActual = Number(appState.perfil.diaInicioSemana ?? 1);
+        const esPrimerDiaSemana = new Date(fechaSeleccionada + "T12:00:00").getDay() === inicioSemanaActual;
+        if (appState.perfil.modoMantenimientoSemanal && !esPrimerDiaSemana) {
           const sem = calcularTotalesSemana(fechaSeleccionada);
           filaSem.style.display = "block";
           const rangoEl = document.getElementById("rangoSemanaTexto");
@@ -12382,10 +12387,13 @@
       for (let i = 0; i < 7; i++) {
         const isoDia = obtenerFechaISO(i, inicioISO);
         const totDia = calcularTotalesDia(isoDia);
-        consumidas += totDia.kcal;
+        // (v152) Redondear cada día antes de sumar: así el total de la semana y el
+        // "Faltan" cuadran exacto con los sobrantes que se muestran por día.
+        const kcalDia = Math.round(totDia.kcal);
+        consumidas += kcalDia;
         const diaObj = appState.diarios[isoDia];
         const tieneRegistro = !!(diaObj && diaObj.comidas && Object.values(diaObj.comidas).some((lista) => Array.isArray(lista) && lista.length > 0));
-        dias.push({ iso: isoDia, kcal: totDia.kcal, tieneRegistro });
+        dias.push({ iso: isoDia, kcal: kcalDia, tieneRegistro });
       }
       const metaKcal = Number(appState.perfil.metaKcal) > 0 ? Number(appState.perfil.metaKcal) : 2000;
       const metaSemanal = metaKcal * 7;
