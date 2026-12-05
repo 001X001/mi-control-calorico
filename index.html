@@ -3618,7 +3618,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v157";
+    const VERSION_APP = "v158";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -9430,6 +9430,9 @@
     });
 
     // Botón "Actualizar app": busca una versión nueva y reinicia la app con ella.
+    // (v158) Antes solo hacía reg.update(), que depende del caché HTTP del
+    // navegador (hasta 24 h): con datos en veces no llegaba la versión nueva
+    // y solo con wifi. Ahora la página lee ./sw.js sin caché y compara.
     let actualizandoApp = false;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -9445,20 +9448,21 @@
       btnAct.disabled = true;
       btnAct.textContent = "Buscando actualización...";
       try {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (!reg) {
-          mostrarToast("La app no está instalada: recarga la página");
+        const remota = await versionRemotaSw();
+        if (!remota) {
+          mostrarToast("No se pudo buscar la actualización: revisa tu internet");
           return;
         }
-        await reg.update();
-        const nuevo = reg.waiting || reg.installing;
-        if (nuevo) {
-          actualizandoApp = true;
-          if (reg.waiting) nuevo.postMessage({ type: "SKIP_WAITING" });
-          setTimeout(() => { if (actualizandoApp) { actualizandoApp = false; location.reload(); } }, 5000);
-        } else {
+        if (numeroVersion(remota) <= numeroVersion(VERSION_APP)) {
           mostrarToast("Ya tienes la versión más reciente");
+          return;
         }
+        btnAct.textContent = "Actualizando...";
+        const reg = await navigator.serviceWorker.register("./sw.js?u=" + Date.now());
+        const nuevo = reg.waiting || reg.installing;
+        actualizandoApp = true;
+        if (nuevo && reg.waiting) nuevo.postMessage({ type: "SKIP_WAITING" });
+        setTimeout(() => { if (actualizandoApp) { actualizandoApp = false; location.reload(); } }, 8000);
       } catch (err) {
         mostrarToast("No se pudo buscar la actualización: revisa tu internet");
       } finally {
@@ -14340,6 +14344,22 @@
     iniciarApp();
   </script>
   <script>
+    // (v158) Actualización que funciona también con datos: el chequeo de
+    // reg.update() depende del caché HTTP del navegador (hasta 24 h), por
+    // eso en veces con datos no llegaba la versión nueva y solo con wifi.
+    // Ahora la página misma lee ./sw.js sin caché y compara su versión
+    // (el nombre del caché del sw.js ES la versión de la app).
+    async function versionRemotaSw() {
+      try {
+        const resp = await fetch("./sw.js", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+        if (!resp.ok) return null;
+        const txt = await resp.text();
+        const m = txt.match(/mi-control-calorico-(v\d+)/);
+        return m ? m[1] : null;
+      } catch (e) { return null; }
+    }
+    function numeroVersion(v) { const m = String(v || "").match(/v(\d+)/); return m ? Number(m[1]) : 0; }
+
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").then((reg) => {
@@ -14351,13 +14371,41 @@
             if (recargandoAuto) { recargandoAuto = false; location.reload(); }
           });
           const aplicarSiHayNueva = (worker) => {
-            if (!worker || recargandoAuto || worker.state !== "installed") return;
-            recargandoAuto = true;
-            worker.postMessage({ type: "SKIP_WAITING" });
+            if (!worker || recargandoAuto) return;
+            if (worker.state === "installed") {
+              recargandoAuto = true;
+              worker.postMessage({ type: "SKIP_WAITING" });
+            } else if (worker.state === "installing") {
+              // El worker aún se está instalando: antes solo se miraba el
+              // estado en ese instante y se perdía la actualización (el
+              // worker se instalaba pero la página no se recargaba).
+              worker.addEventListener("statechange", () => {
+                if (worker.state === "installed") aplicarSiHayNueva(worker);
+              });
+            }
           };
+          // (v151) Chequeo normal del navegador.
           reg.update().catch(() => {});
           if (reg.waiting) aplicarSiHayNueva(reg.waiting);
-          reg.addEventListener("updatefound", () => aplicarSiHayNueva(reg.installing));
+          reg.addEventListener("updatefound", () => {
+            // Ya viene un worker nuevo: recargar cuando tome el control.
+            recargandoAuto = true;
+            aplicarSiHayNueva(reg.installing);
+          });
+          // (v158) Chequeo directo sin caché: si el sw.js del servidor trae
+          // una versión mayor, se vuelve a registrar con un parámetro único
+          // para que el navegador no use su copia en caché. Sin internet el
+          // chequeo falla en silencio y la app sigue como antes.
+          versionRemotaSw().then((remota) => {
+            if (!remota || recargandoAuto) return;
+            if (numeroVersion(remota) <= numeroVersion(VERSION_APP)) return;
+            // Ya viene un worker nuevo: recargar cuando tome el control.
+            recargandoAuto = true;
+            navigator.serviceWorker.register("./sw.js?u=" + Date.now()).then((reg2) => {
+              if (reg2.waiting) aplicarSiHayNueva(reg2.waiting);
+              reg2.addEventListener("updatefound", () => aplicarSiHayNueva(reg2.installing));
+            }).catch(() => {});
+          });
         }).catch(() => {});
       });
     }
