@@ -3598,7 +3598,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v155";
+    const VERSION_APP = "v156";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -11726,7 +11726,10 @@
         input.style.width = "110px";
         input.placeholder = "Sin tope";
         input.value = topes[nombre] != null ? String(topes[nombre]) : "";
-        input.addEventListener("change", () => {
+        // El valor se guarda en memoria al teclear (input) y se persiste al
+        // salir del campo (change). Antes solo se guardaba con change, y en
+        // el móvil ese evento no siempre llega antes de pulsar Guardar.
+        const aplicarValorTope = () => {
           const v = input.value.trim();
           const n = Number(v);
           if (v === "" || !Number.isFinite(n) || n <= 0) {
@@ -11734,6 +11737,10 @@
           } else {
             topes[nombre] = Math.round(n);
           }
+        };
+        input.addEventListener("input", aplicarValorTope);
+        input.addEventListener("change", () => {
+          aplicarValorTope();
           guardarEstado();
           renderizarDiario();
         });
@@ -12716,6 +12723,23 @@
       appState.perfil.metaSodio = numOrNullMetas("perfilMetaSodio");
       appState.perfil.metaGrasSat = numOrNullMetas("perfilMetaGrasSat");
       appState.perfil.metaColest = numOrNullMetas("perfilMetaColest");
+      // Las submetas se leen aquí mismo al guardar: si el campo no perdió el
+      // foco antes de enviar el formulario (pasa en el móvil), el evento
+      // change no llegó y el tope se perdería aunque el botón diga que guardó.
+      if (!appState.perfil.topesApartado || typeof appState.perfil.topesApartado !== "object") appState.perfil.topesApartado = {};
+      document.querySelectorAll("#listaSubmetasApartado > div").forEach((row) => {
+        const etiqueta = row.querySelector("div");
+        const campo = row.querySelector("input");
+        if (!etiqueta || !campo) return;
+        const nombreApartado = etiqueta.textContent.trim();
+        const v = campo.value.trim();
+        const n = Number(v);
+        if (v === "" || !Number.isFinite(n) || n <= 0) {
+          delete appState.perfil.topesApartado[nombreApartado];
+        } else {
+          appState.perfil.topesApartado[nombreApartado] = Math.round(n);
+        }
+      });
       guardarEstado();
       renderizarDiario();
       cerrarModales();
