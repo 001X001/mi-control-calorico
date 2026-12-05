@@ -1135,6 +1135,26 @@
       background: var(--danger);
     }
 
+    /* Barra de progreso del apartado hacia su tope (submeta). */
+    .apartado-progreso {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 2px 2px 8px;
+    }
+
+    .apartado-progreso-relleno {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .apartado-progreso-relleno.sobre-tope {
+      background: var(--danger);
+    }
+
     .apartado-macros {
       font-size: 12px;
       color: var(--text-muted);
@@ -3598,7 +3618,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v156";
+    const VERSION_APP = "v157";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7953,14 +7973,17 @@
         const pctComidaDia = tot.kcal > 0 ? Math.round((kcalComida / tot.kcal) * 100) : 0;
         const colapsado = !!(appState.apartadosColapsados && appState.apartadosColapsados[nombreComida]);
         const topeApartado = (appState.perfil.topesApartado && Number(appState.perfil.topesApartado[nombreComida])) || 0;
+        const sobreTope = topeApartado > 0 && kcalComida > topeApartado;
+        const pctTope = topeApartado > 0 ? Math.min(100, (kcalComida / topeApartado) * 100) : 0;
 
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
+          ${topeApartado > 0 ? `<div class="apartado-progreso"><div class="apartado-progreso-relleno${sobreTope ? " sobre-tope" : ""}" style="width: ${pctTope.toFixed(1)}%"></div></div>` : ""}
           <div class="comida-header">
             <div class="comida-title-row">
               <h3 class="comida-title">${escaparHTML(nombreComida)}</h3>
-              <span class="comida-kcal-badge${topeApartado > 0 && kcalComida > topeApartado ? " badge-sobre-tope" : ""}">${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día</span>
+              <span class="comida-kcal-badge${sobreTope ? " badge-sobre-tope" : ""}">${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día</span>
             </div>
             <div style="display:flex; align-items:center; gap:4px;">
               <button type="button" class="btn btn-danger-ghost" title="Reiniciar alimentos de este apartado">${ICONO_BORRAR_SVG}</button>
