@@ -2979,6 +2979,8 @@
       </div>
       <label for="inputFotoCodigo" class="btn btn-soft" style="width: 100%; margin-bottom: 10px; display: block; box-sizing: border-box; text-align: center; cursor: pointer;">Tomar foto del código</label>
       <input type="file" id="inputFotoCodigo" accept="image/*" capture="environment" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;" />
+      <label for="inputGaleriaCodigo" class="btn btn-soft" style="width: 100%; margin-bottom: 10px; display: block; box-sizing: border-box; text-align: center; cursor: pointer;">Elegir foto de la galería</label>
+      <input type="file" id="inputGaleriaCodigo" accept="image/*" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden;" />
       <button type="button" id="btnEscanearCamara" class="btn btn-soft" style="width: 100%; margin-bottom: 10px;">Escanear con cámara</button>
       <div id="contenedorCamaraCodigo" style="display: none; margin-bottom: 10px;">
         <video id="videoCodigo" playsinline style="width: 100%; border-radius: 12px; background: #000;"></video>
@@ -3618,7 +3620,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v158";
+    const VERSION_APP = "v159";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -9494,9 +9496,9 @@
     document.getElementById("btnEscanearEditarReceta").addEventListener("click", () => { destinoEscaneoCamara = "editarReceta"; iniciarEscaneoCamara(); });
     document.getElementById("btnCancelarCamara").addEventListener("click", () => { detenerEscaneoCamara(); });
 
-    document.getElementById("inputFotoCodigo").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = "";
+    // (v154) Leer el código de barras de una foto, ya sea tomada con la
+    // cámara o elegida de la galería. La misma lógica para las dos entradas.
+    async function leerCodigoDeFoto(file) {
       if (!file) return;
       if (!("BarcodeDetector" in window)) {
         mostrarToast("Tu navegador no puede leer códigos de fotos: escribe el código");
@@ -9520,11 +9522,23 @@
           document.getElementById("inputCodigoBarras").value = codigos[0].rawValue;
           document.getElementById("btnBuscarCodigoBarras").click();
         } else {
-          mostrarToast("No se encontró el código en la foto: acércalo y toma otra");
+          mostrarToast("No se encontró el código en la foto: prueba con otra donde se vea de cerca");
         }
       } catch (err) {
         mostrarToast("No se pudo leer la foto: intenta de nuevo o escribe el código");
       }
+    }
+
+    document.getElementById("inputFotoCodigo").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      leerCodigoDeFoto(file);
+    });
+
+    document.getElementById("inputGaleriaCodigo").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      leerCodigoDeFoto(file);
     });
 
     document.getElementById("btnBuscarCodigoBarras").addEventListener("click", async () => {
