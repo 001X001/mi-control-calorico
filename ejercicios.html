@@ -1784,6 +1784,7 @@
           panel.classList.add('ringing');
           document.body.classList.add('flashing');
           alarmOverlay.hidden = false;
+          toqueAlarmaId++;
           timerStatus.textContent = '¡Tiempo cumplido!';
           alarm.start();
         }
@@ -1841,13 +1842,30 @@
            (touchstart y pointerdown) y no solo el click, porque en el teléfono
            el click a veces no llega si el dedo se mueve un poco al tocar.
            El escucha de documento es el respaldo: mientras suene la alarma,
-           cualquier toque en la pantalla la detiene. */
+           cualquier toque en la pantalla la detiene.
+           OJO: el sonido se para al instante con el toque, pero el overlay NO
+           se esconde en ese momento. Si se escondiera en el pointerdown, el
+           click de ese mismo toque caería en el botón que quedó debajo y se
+           apretaría por accidente. El overlay se esconde cuando llega el click
+           (que cae sobre el overlay y ahí se queda) o a los 800 ms como
+           respaldo por si el click no llega. */
+        var toqueAlarmaId = 0;
         function detenerAlarmaPorToque() {
-          if (alarmOverlay.hidden) return;
-          silence();
+          if (alarmOverlay.hidden || !panel.classList.contains('ringing')) return;
+          alarm.stop();
+          panel.classList.remove('ringing');
+          document.body.classList.remove('flashing');
           timerStatus.textContent = 'Alarma detenida';
+          var id = ++toqueAlarmaId;
+          setTimeout(function () {
+            if (id === toqueAlarmaId) alarmOverlay.hidden = true;
+          }, 800);
         }
-        alarmOverlay.addEventListener('click', detenerAlarmaPorToque);
+        alarmOverlay.addEventListener('click', function () {
+          detenerAlarmaPorToque();
+          toqueAlarmaId++;
+          alarmOverlay.hidden = true;
+        });
         alarmOverlay.addEventListener('touchstart', detenerAlarmaPorToque, { passive: true });
         alarmOverlay.addEventListener('pointerdown', detenerAlarmaPorToque);
         document.addEventListener('pointerdown', detenerAlarmaPorToque, true);
