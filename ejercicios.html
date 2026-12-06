@@ -1836,11 +1836,21 @@
           timerStatus.textContent = 'Alarma detenida';
         });
 
-        /* Tocar cualquier parte de la pantalla detiene la alarma */
-        alarmOverlay.addEventListener('click', function () {
+        /* Tocar cualquier parte de la pantalla detiene la alarma: el botón del
+           medio queda solo de decoración. Se escucha el toque directo
+           (touchstart y pointerdown) y no solo el click, porque en el teléfono
+           el click a veces no llega si el dedo se mueve un poco al tocar.
+           El escucha de documento es el respaldo: mientras suene la alarma,
+           cualquier toque en la pantalla la detiene. */
+        function detenerAlarmaPorToque() {
+          if (alarmOverlay.hidden) return;
           silence();
           timerStatus.textContent = 'Alarma detenida';
-        });
+        }
+        alarmOverlay.addEventListener('click', detenerAlarmaPorToque);
+        alarmOverlay.addEventListener('touchstart', detenerAlarmaPorToque, { passive: true });
+        alarmOverlay.addEventListener('pointerdown', detenerAlarmaPorToque);
+        document.addEventListener('pointerdown', detenerAlarmaPorToque, true);
 
         presets.forEach(function (btn) {
           btn.addEventListener('click', function () {
