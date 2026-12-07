@@ -3620,7 +3620,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v160";
+    const VERSION_APP = "v161";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -12954,9 +12954,30 @@
     }
 
     // Respaldo: guardar / cargar todo el estado en un .json
+    // v161: el respaldo también guarda las listas de ejercicios del
+    // temporizador. Viven en localStorage aparte de appState (claves
+    // temporizador-lista-...), en la misma origin que el iframe, así que
+    // esta página las puede leer directamente. Solo se incluyen cuando
+    // existen y son arreglos; si no, la clave no aparece en el JSON.
+    const CLAVE_LISTA_EJ_M = "temporizador-lista-2026-11-24-v1";
+    const CLAVE_LISTA_EJ_F = "temporizador-lista-2026-11-24-femenino-v1";
+    function leerListaEjerciciosRespaldo(clave) {
+      try {
+        const lista = JSON.parse(localStorage.getItem(clave) || "null");
+        return Array.isArray(lista) ? lista : undefined;
+      } catch (e) { return undefined; }
+    }
+    function objetoRespaldo() {
+      return {
+        ...appState,
+        ejerciciosMasculino: leerListaEjerciciosRespaldo(CLAVE_LISTA_EJ_M),
+        ejerciciosFemenino: leerListaEjerciciosRespaldo(CLAVE_LISTA_EJ_F)
+      };
+    }
+
     document.getElementById("btnExportarRespaldo").addEventListener("click", async () => {
       const fecha = obtenerFechaISO(0);
-      const contenido = JSON.stringify(appState, null, 2);
+      const contenido = JSON.stringify(objetoRespaldo(), null, 2);
       const nombreArchivo = `mi-control-calorico-respaldo-${fecha}.json`;
       // Si hay carpeta elegida y el permiso está concedido, el archivo va SOLO
       // a la carpeta; si no hay carpeta (o se perdió el permiso), se descarga
@@ -12986,9 +13007,14 @@
     // respaldo automático.
     function aplicarRespaldo(data) {
       const baseRespaldo = clonarEstadoInicial();
+      // v161: las listas de ejercicios no son parte de appState; se sacan
+      // aparte para no meterlas en el estado y se reponen en su clave de
+      // localStorage para que el temporizador las levante. Un respaldo viejo
+      // no las trae: en ese caso no se toca nada de lo que ya hay guardado.
+      const { ejerciciosMasculino, ejerciciosFemenino, ...datosApp } = data;
       appState = {
         ...baseRespaldo,
-        ...data,
+        ...datosApp,
         perfil: { ...baseRespaldo.perfil, ...(data.perfil || {}) },
         apartados: Array.isArray(data.apartados) && data.apartados.length ? data.apartados : [...baseRespaldo.apartados],
         diarios: data.diarios && typeof data.diarios === "object" ? data.diarios : {},
@@ -12999,6 +13025,12 @@
         recientes: Array.isArray(data.recientes) ? data.recientes : [],
         apartadosColapsados: data.apartadosColapsados && typeof data.apartadosColapsados === "object" ? data.apartadosColapsados : {}
       };
+      try {
+        if (Array.isArray(ejerciciosMasculino)) localStorage.setItem(CLAVE_LISTA_EJ_M, JSON.stringify(ejerciciosMasculino));
+      } catch (e) {}
+      try {
+        if (Array.isArray(ejerciciosFemenino)) localStorage.setItem(CLAVE_LISTA_EJ_F, JSON.stringify(ejerciciosFemenino));
+      } catch (e) {}
       guardarEstado();
       cargarFormularioPerfil();
       renderizarDiario();
@@ -13071,7 +13103,7 @@
     function crearRespaldoAuto(fechaISO) {
       const lista = obtenerRespaldosAuto();
       if (lista.some((r) => r && r.fecha === fechaISO)) return false;
-      const entrada = { fecha: fechaISO, creadoEn: Date.now(), datos: JSON.stringify(appState) };
+      const entrada = { fecha: fechaISO, creadoEn: Date.now(), datos: JSON.stringify(objetoRespaldo()) };
       lista.push(entrada);
       const ordenada = ordenarRespaldosAuto(lista);
       while (ordenada.length > MAX_RESPALDOS_AUTO) ordenada.shift();
