@@ -716,9 +716,10 @@
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      font-size: 11px;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      min-height: 48px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -1017,10 +1018,11 @@
 
     .btn {
       border: none;
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 14px;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 15px;
       font-weight: 700;
+      min-height: 48px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1042,16 +1044,20 @@
       color: var(--text-main);
       border: 1px solid var(--border);
     }
+    /* Redondo Suave (v169): la × de cerrar modal es pastilla compacta */
+    .modal-header .btn-soft {
+      padding: 8px 13px;
+    }
     /* Calculadora de calorías: opciones en chips y grupos de resultados */
-    .calc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .calc-chips { display: flex; flex-wrap: wrap; gap: 10px; }
     .calc-chip {
       flex: 1 1 auto;
       border: 1px solid var(--border);
       background: var(--bg-soft);
       color: var(--text-main);
-      border-radius: var(--radius-sm);
-      padding: 9px 10px;
-      font-size: 13px;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -1071,7 +1077,8 @@
       background: transparent;
       color: var(--danger);
       padding: 6px;
-      border-radius: 8px;
+      border-radius: 999px;
+      min-height: 0;
       border: none;
       cursor: pointer;
       display: inline-flex;
@@ -1084,13 +1091,13 @@
     }
 
     .btn-add-circle {
-      width: 32px;
-      height: 32px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
       border: none;
       background: var(--primary-light);
       color: var(--primary);
-      font-size: 18px;
+      font-size: 22px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -1305,8 +1312,8 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 6px;
-      border-radius: 10px;
+      padding: 10px 6px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -1348,8 +1355,8 @@
       justify-content: center;
       gap: 3px;
       padding: 6px 4px;
-      border-radius: 12px;
-      font-size: 11px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1372,8 +1379,8 @@
     }
 
     .nav-icon-svg {
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       stroke: currentColor;
       fill: none;
       stroke-width: 1.9;
@@ -1928,18 +1935,18 @@
           <div>
             <div class="hero-label">Diario</div>
             <div style="display: flex; align-items: center; gap: 4px;">
-              <button type="button" id="btnDiaAnterior" class="btn-light-glass" style="padding: 6px 7px;" title="Día anterior" aria-label="Día anterior">
+              <button type="button" id="btnDiaAnterior" class="btn-light-glass" style="padding: 8px 14px;" title="Día anterior" aria-label="Día anterior">
                 <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
                   <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
               </button>
               <h2 id="fechaActualTexto" class="hero-date">Cargando...</h2>
-              <button type="button" id="btnDiaSiguiente" class="btn-light-glass" style="padding: 6px 7px;" title="Día siguiente" aria-label="Día siguiente">
+              <button type="button" id="btnDiaSiguiente" class="btn-light-glass" style="padding: 8px 14px;" title="Día siguiente" aria-label="Día siguiente">
                 <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
               </button>
-              <button type="button" id="btnIrHoyDiario" class="btn-light-glass" style="padding: 6px 10px; font-size: 13px; font-weight: 700; display: none;">Hoy</button>
+              <button type="button" id="btnIrHoyDiario" class="btn-light-glass" style="padding: 8px 14px; font-size: 13px; font-weight: 700; display: none;">Hoy</button>
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;">
@@ -1952,7 +1959,7 @@
               </svg>
               <span>Calendario</span>
             </button>
-            <button type="button" id="btnBuscarAlimentoLupa" class="btn-light-glass" style="padding: 6px 8px;" title="Buscar alimento" aria-label="Buscar alimento">
+            <button type="button" id="btnBuscarAlimentoLupa" class="btn-light-glass" style="padding: 8px 14px;" title="Buscar alimento" aria-label="Buscar alimento">
               <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -3619,7 +3626,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v168";
+    const VERSION_APP = "v169";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7043,7 +7050,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn btn-soft";
-        b.style.cssText = "padding: 6px 10px; font-size: 12px;";
+        b.style.cssText = "padding: 8px 14px; font-size: 13px; min-height: 0;";
         const textoChip = /\(~?\d+(\.\d+)?\s*(g|ml)\)\s*$/.test(etiqueta) ? etiqueta : `${etiqueta} (~${gramos} g)`;
         b.textContent = textoChip;
         b.onclick = () => {
@@ -7800,6 +7807,7 @@
         btnQuitar.textContent = "✕";
         btnQuitar.title = "Quitar del inicio";
         btnQuitar.style.padding = "6px 10px";
+        btnQuitar.style.minHeight = "0";
         btnQuitar.disabled = claves.length <= 3;
         btnQuitar.onclick = () => quitarMacroPrioritario(idx);
         row.appendChild(num);
@@ -9884,7 +9892,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn btn-soft";
-        b.style.cssText = "padding: 6px 10px; font-size: 12px;";
+        b.style.cssText = "padding: 8px 14px; font-size: 13px; min-height: 0;";
         b.textContent = `Última vez: ${p} ${p === 1 ? "pieza" : "piezas"}`;
         b.onclick = () => {
           const inpPiezas = document.getElementById("selAlmPiezas");
@@ -9913,7 +9921,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn btn-soft";
-        b.style.cssText = "padding: 6px 10px; font-size: 12px;";
+        b.style.cssText = "padding: 8px 14px; font-size: 13px; min-height: 0;";
         b.textContent = idx === 0 ? `Última vez: ${fmtNum(g, 0)} g` : `${fmtNum(g, 0)} g`;
         b.onclick = () => {
           const input = document.getElementById("selAlmGramos");
