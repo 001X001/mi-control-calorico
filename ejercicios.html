@@ -1644,6 +1644,17 @@
       (function () {
         'use strict';
 
+        /* ---------- Tema desde la app principal (v165) ----------
+           La app (index.html) manda el tema con postMessage al abrir el
+           temporizador y cada vez que se abre la vista; sin este listener
+           el mensaje nunca llegaba y el temporizador quedaba con su tema
+           por defecto. */
+        window.addEventListener('message', function (e) {
+          if (!e || !e.data || e.data.tipo !== 'tema') return;
+          if (typeof e.data.tema !== 'string' || !e.data.tema) return;
+          document.documentElement.dataset.tema = e.data.tema;
+        });
+
 
 
         /* ---------- Audio: pitidos con Web Audio ---------- */
@@ -2081,6 +2092,12 @@
         var LISTA_KEY_F = 'temporizador-lista-2026-11-24-femenino-v1';
         var listaModificada = { masculino: false, femenino: false };
         var listaAplicada = { masculino: false, femenino: false };
+        /* (v165) Si la lista guardada cambia fuera de esta página (en la
+           app principal, p. ej. al restaurar un respaldo), la lista en
+           pantalla queda obsoleta: marcarla para recargarla. */
+        window.addEventListener('storage', function (e) {
+          if (e && e.key === activeListaKey()) listaAplicada[currentProfile] = false;
+        });
         var btnGuardarLista = document.getElementById('btnGuardarLista');
         function activeListaKey() { return currentProfile === 'femenino' ? LISTA_KEY_F : LISTA_KEY_M; }
         function actualizarBotonGuardarLista() {
@@ -2179,6 +2196,21 @@
           }
           mostrarFilasMover(false);
         }
+        /* (v165) Guardar el orden de la lista en el acto: las series ya se
+           guardaban solas por índice al mover o borrar, pero el orden en
+           LISTA_KEY solo se guardaba con el botón; al recargar, las marcas
+           caían en ejercicios equivocados. */
+        function persistirOrdenLista(lista) {
+          try {
+            var nombres = [];
+            lista.querySelectorAll('.ex-item').forEach(function (item) {
+              var textEl = item.querySelector('.ex-text');
+              if (textEl) nombres.push(textEl.textContent);
+            });
+            var key = (lista === exListF) ? LISTA_KEY_F : LISTA_KEY_M;
+            localStorage.setItem(key, JSON.stringify(nombres));
+          } catch (e) { /* sin almacenamiento: el orden solo dura la sesión */ }
+        }
         function moverEjercicio(item, dir) {
           var lista = item.parentNode;
           if (!lista || !lista.classList || !lista.classList.contains('ex-list')) return;
@@ -2192,6 +2224,7 @@
             lista.insertBefore(item, hijos[j].nextSibling);
           }
           renumerarLista(lista);
+          persistirOrdenLista(lista);
           saveSeries();
           marcarListaModificada();
         }
@@ -2278,6 +2311,7 @@
           b.lista.insertBefore(b.item, ref);
           renumerarLista(b.lista);
           guardarSeriesDeLista(b.lista, b.marcas);
+          persistirOrdenLista(b.lista);
           saveNombres();
           marcarListaModificada();
           ocultarBarraDeshacer();
@@ -2293,8 +2327,9 @@
            Deshacer (8 s) para restaurarlo en su lugar, con su nombre
            y sus series. El nombre editado se guarda en este teléfono
            (localStorage) y se mantiene al recargar y al día siguiente.
-           Borrar o agregar un ejercicio se guarda con el botón
-           "Guardar ejercicios modificados" de abajo de la lista. */
+           Mover o borrar un ejercicio guarda el orden en el acto (v165);
+           agregar uno se guarda con el botón "Guardar ejercicios
+           modificados" de abajo de la lista. */
         function renumberExercises() {
           activeExList().querySelectorAll('.ex-item').forEach(function (it, i) {
             var num = it.querySelector('.ex-num');
@@ -2328,9 +2363,9 @@
             var name = input.value.trim();
             if (name && name !== textEl.textContent) {
               textEl.textContent = name;
+              saveNombres();
               marcarListaModificada();
             }
-            saveNombres();
             closeForm();
             editBtn.focus();
           }
@@ -2372,6 +2407,7 @@
             renumberExercises();
             saveSeries();
             saveNombres();
+            persistirOrdenLista(lista);
             ultimoBorrado = { lista: lista, item: item, indice: indice, marcas: marcas };
             mostrarBarraDeshacer(nombre);
             marcarListaModificada();
@@ -2605,7 +2641,7 @@
             head.className = 'log-item-date';
             head.appendChild(document.createTextNode(rec.short + ' '));
             var span = document.createElement('span');
-            span.textContent = '· ' + rec.long;
+            span.textContent = '· ' + rec.long + (rec.perfil ? ' · ' + (rec.perfil === 'femenino' ? 'Femenino' : 'Masculino') : '');
             head.appendChild(span);
             li.appendChild(head);
             var ul = document.createElement('ul');
@@ -2648,7 +2684,8 @@
               items.push({ name: nameEl ? nameEl.textContent : '', series: series });
             });
             var rec = {
-              key: dateKey(today),
+              key: currentProfile + '|' + dateKey(today),
+              perfil: currentProfile,
               short: dateShort(today),
               long: dateLong(today),
               items: items
@@ -2656,10 +2693,10 @@
             var logs = loadLogs();
             var replaced = false;
             for (var i = 0; i < logs.length; i++) {
-              if (logs[i].key === rec.key) { logs[i] = rec; replaced = true; break; }
+              if (logs[i].key === rec.key && logs[i].perfil === rec.perfil) { logs[i] = rec; replaced = true; break; }
             }
             if (!replaced) logs.unshift(rec);
-            logs.sort(function (a, b) { return a.key < b.key ? 1 : (a.key > b.key ? -1 : 0); });
+            logs.sort(function (a, b) { var ka = String(a.key).split('|').pop(); var kb = String(b.key).split('|').pop(); return ka < kb ? 1 : (ka > kb ? -1 : 0); });
             storeLogs(logs);
             renderLogs();
             logStatus.textContent = replaced
