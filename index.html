@@ -633,6 +633,10 @@
       user-select: text;
     }
 
+    /* (v172) Los controles heredan la fuente del body: en el tema vintage
+       (Georgia) los botones/inputs se quedaban con la fuente del sistema. */
+    button, input, select, textarea { font-family: inherit; }
+
     /* Contenedor principal con marco lateral y base en morado pastel */
     .app-container {
       max-width: 540px;
@@ -1194,7 +1198,7 @@
        abre y se cierra con un deslizamiento suave usando el truco de
        grid-template-rows 0fr -> 1fr; el contenedor interno recorta el
        contenido mientras se anima. */
-    .comida-desplegable { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms ease; }
+    .comida-desplegable { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1); }
     .comida-desplegable.abierto { grid-template-rows: 1fr; }
     .comida-desplegable > .comida-desplegable-in { overflow: hidden; min-height: 0; }
 
@@ -1550,19 +1554,16 @@
     .macro-mini-fill::after { content: ""; position: absolute; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: translateX(-120%); animation: shimmerSlide 2.8s ease-in-out infinite; }
     .macro-box { transition: transform 0.15s ease, box-shadow 0.2s ease; }
     .macro-box:active { transform: scale(0.97); }
-    .card { animation: cardIn 0.28s ease-out both; }
-    #listaComidas .card:nth-child(2) { animation-delay: 0.03s; }
-    #listaComidas .card:nth-child(3) { animation-delay: 0.06s; }
-    #listaComidas .card:nth-child(4) { animation-delay: 0.09s; }
-    #listaComidas .card:nth-child(5) { animation-delay: 0.12s; }
-    #listaComidas .card:nth-child(n+6) { animation-delay: 0.15s; }
+    /* (v172) cardIn más breve (0.2 s) y sin delays escalonados: en cada
+       renderizarDiario las tarjetas re-animaban con retraso. */
+    .card { animation: cardIn 0.2s ease-out both; }
     .alimento-item { animation: rowIn 0.2s ease-out both; }
     .stat-card { animation: cardIn 0.3s ease-out both; }
     .stats-grid-2 .stat-card:nth-child(2) { animation-delay: 0.05s; }
     .stats-grid-2 .stat-card:nth-child(3) { animation-delay: 0.1s; }
     .stats-grid-2 .stat-card:nth-child(4) { animation-delay: 0.15s; }
     .modal-backdrop.open { animation: fadeBackdrop 0.18s ease-out; }
-    .modal-backdrop.open .modal-box { animation: popIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+    .modal-backdrop.open .modal-box { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .modal-box { scroll-behavior: smooth; }
     .toast { transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
     .btn { transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease, filter 0.2s ease; }
@@ -1570,8 +1571,8 @@
     .btn:active { transform: scale(0.96); }
     .btn-primary { box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28); }
     .btn-primary:active { box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28); }
-    .btn-add-circle { transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.18); }
-    .btn-add-circle:active { transform: scale(0.88); }
+    .btn-add-circle { transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.18); }
+    .btn-add-circle:active { transform: scale(0.9); }
     .btn-light-glass { transition: transform 0.12s ease, background-color 0.2s ease; }
     .btn-light-glass:active { transform: scale(0.95); }
     .nav-btn { transition: color 0.2s ease, background-color 0.2s ease, transform 0.15s ease; }
@@ -2500,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v64</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v172</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3623,7 +3624,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v171";
+    const VERSION_APP = "v172";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -5047,28 +5048,28 @@
       { nombre: "Helado (de chocolate)", kcal100: 222, prot100: 4.1, carb100: 22.2, gras100: 13, fibra100: 0.7, azucar100: 21.2, sodio100: 61, grasSat100: 7.5, colest100: 91 },
       { nombre: "Jugo", kcal100: 50, prot100: 0.2, carb100: 12.5, gras100: 0.1, fibra100: 0.2, azucar100: 10.9, sodio100: 7, grasSat100: 0, colest100: 0 },
       { nombre: "Jugo (de manzana)", kcal100: 52, prot100: 0.2, carb100: 13, gras100: 0.1, fibra100: 0.2, azucar100: 9.9, sodio100: 5, grasSat100: 0, colest100: 0 },
-      { nombre: "Salsa Picante (Salsa Tamazula)", kcal100: 40.0, prot100: 2.0, carb100: 2.0, gras100: 2.0, fibra100: 2.0, codigoBarras: "0097339000054", ingredientesEtiqueta: ["AGUA", "CHILES SEC0S PUYAS", "ÁCIDO ACÉTICO", "SAL YODADA", "CONDIMENTOS", "ESPECIAS Y 0.1% DE BENZOATO DE SODIO COMO CONSERVADOR"] },
+      { nombre: "Salsa Picante (Salsa Tamazula)", kcal100: 40.0, prot100: 2.0, carb100: 2.0, gras100: 2.0, fibra100: 2.0, codigoBarras: "0097339000054", ingredientesEtiqueta: ["AGUA", "CHILES SECOS PUYAS", "ÁCIDO ACÉTICO", "SAL YODADA", "CONDIMENTOS", "ESPECIAS Y 0.1% DE BENZOATO DE SODIO COMO CONSERVADOR"] },
       { nombre: "Crunchy Pecan Cereal (Great Grains)", kcal100: 381.8, prot100: 9.1, carb100: 70.9, gras100: 10.9, fibra100: 9.1 },
       { nombre: "Red Bull Sugarfree", kcal100: 3.0, prot100: 0.0, carb100: 0.0, gras100: 0.0, fibra100: 0.0, codigoBarras: "9002490200220", ingredientesEtiqueta: ["Agua carbonatada", "azucares", "acido citrico", "taurina(400mg/100ml)", "citrato de sodio", "saborizantes naturales y artificiales", "bicarbonato de sodio", "colorante caramelo", "cafeina (19mg/100ml)", "Acesulfame K (8mg/100ml) como edulcorantes", "espesante: goma xantana", "vitaminas (niacina, acido pantotenico, piridoxina, riboflavina, cobalamina)"] },
       { nombre: "Medias Noches Hotdog (Bimbo)", kcal100: 261.0, prot100: 9.0, carb100: 48.5, gras100: 3.4, fibra100: 2.4 },
       { nombre: "Leche Ultra Pasteurizada Entera (Alpura)", kcal100: 56.7, prot100: 3.1, carb100: 4.8, gras100: 2.8, fibra100: 0.0 },
       { nombre: "Yogurt natural organico (Flor De Alfalfa)", kcal100: 77.0, prot100: 3.9, carb100: 5.6, gras100: 4.3, fibra100: 0.0 },
       { nombre: "Fud pechuga de pavo", kcal100: 97.0, prot100: 14.1, carb100: 5.2, gras100: 2.2, fibra100: 0.1, codigoBarras: "7501040001161", ingredientesEtiqueta: ["Pechuga de pavo", "agua", "fécula", "proteína de soya", "azúcares añadidos (dextrosa)", "sal yodada", "saborizantes", "cloruro de potasio (acentuador de aroma)", "fosfato de sodio (humectante)", "carragenina (estabilizante)", "eritorbato de sodio (antioxidante)", "nitrito de sodio (agente de retención de color)", "carmín (colorante). Contiene: soya"] },
-      { nombre: "Cheetos torciditos", kcal100: 560.0, prot100: 4.8, carb100: 52.7, gras100: 36.7, fibra100: 4.2, codigoBarras: "7501011143586", ingredientesEtiqueta: ["SÉMOLA DE MAÍZ", "ACEITE VEGETAL", "SAZONADOR [SÓLIDOS DE LA LECHE, MALTODEXTRINA, CHILES, SAL YODADA, HARINA DE SOYA, QUESO, SABORIZANTES NATURALES, IDÉNTICOS AL NATURALY ARTIFICIALES (CONTIENEN CEBADA), ÁCIDO CITRICO CLORURO DE POTASIO, GLUTAMATO MONOSÓDICO CASEINATO DE SODIO, PROTEÍNA VEGETAL HIDROLIZADA DE SOYA, HIDROLIZADO DE LEVADURA, LECHE ENTERA FERMENTADA, TARTRAZINA Y SUS LACAS, AMARILLO OCASO FCF Y SUS LACAS, GUANILATO DE SODIO, INOSINATO DE SODIO, ACHIOTE, ÁCIDO LÁCTICO, ÁCIDO FUMÁRICO, ACIDO MÁLICO, ÁCIDO ASCORBICO, ROJO ALLURA AC Y SUS LAS AMARILLO OCASO FCF Y SUS LACAS. CONTIENE LECHE, SOYA Y GLUTEN (CEBADA). PUEDE CONTENER TRIGO. V27"] },
+      { nombre: "Cheetos torciditos", kcal100: 560.0, prot100: 4.8, carb100: 52.7, gras100: 36.7, fibra100: 4.2, codigoBarras: "7501011143586", ingredientesEtiqueta: ["SÉMOLA DE MAÍZ", "ACEITE VEGETAL", "SAZONADOR [SÓLIDOS DE LA LECHE, MALTODEXTRINA, CHILES, SAL YODADA, HARINA DE SOYA, QUESO, SABORIZANTES NATURALES, IDÉNTICOS AL NATURAL Y ARTIFICIALES (CONTIENEN CEBADA), ÁCIDO CITRICO CLORURO DE POTASIO, GLUTAMATO MONOSÓDICO CASEINATO DE SODIO, PROTEÍNA VEGETAL HIDROLIZADA DE SOYA, HIDROLIZADO DE LEVADURA, LECHE ENTERA FERMENTADA, TARTRAZINA Y SUS LACAS, AMARILLO OCASO FCF Y SUS LACAS, GUANILATO DE SODIO, INOSINATO DE SODIO, ACHIOTE, ÁCIDO LÁCTICO, ÁCIDO FUMÁRICO, ACIDO MÁLICO, ÁCIDO ASCORBICO, ROJO ALLURA AC Y SUS LAS AMARILLO OCASO FCF Y SUS LACAS. CONTIENE LECHE, SOYA Y GLUTEN (CEBADA). PUEDE CONTENER TRIGO. V27"] },
       { nombre: "Rancheritos (Sabritas)", kcal100: 472.0, prot100: 1.9, carb100: 60.2, gras100: 22.8, fibra100: 4.7 },
       { nombre: "Atun en hojuelas en agua con aceite (Mazatun)", kcal100: 105.1, prot100: 17.1, carb100: 1.2, gras100: 3.5, fibra100: 1.2 },
       { nombre: "Fud Virginia (Sigma)", kcal100: 91.0, prot100: 12.0, carb100: 5.6, gras100: 2.3, fibra100: 0.7 },
       { nombre: "Galletas de Avena (Quaker)", kcal100: 432.0, prot100: 6.9, carb100: 67.0, gras100: 15.1, fibra100: 5.6 },
-      { nombre: "Pake-taxo Sabritas Botana Mezcladito Mezcladito", kcal100: 519.0, prot100: 6.3, carb100: 52.1, gras100: 31.7, fibra100: 3.6, codigoBarras: "7501011154902", ingredientesEtiqueta: ["MAIZ NIXTAMALIZADO", "ACEITE VEGETAL (CONTIENE TBHQ)", "CONDIMENTO [SAL YODADA OPATRINA, ACIDO CITRICO, DIÓXIDO DE SILICIO, GOMA ARÁBIGA, SABORIZANTE, JUGO DE LIMON), ACHIOTE, RANCHERITOS MAIZ NIXTAMALIZADO CON SAL Y SABOR LIMON, RANCHERITOS, CEREAL DE MAÍZ NIXTAMALIZADO CON CHILE Y ESPECIAS, MAIZ NIXTAMALIZADO, ACEITE VEGETAL (CONTIENE TBHQ), CONDIMENTO [CHILE, SAL YODADA TODEXTRINA, ALMIDON MODIFICADO, ACIDO CITRICO, AZUCAR, TOMATE, SAL DE MAR, ES TAMATO MONOSODICO, SÓLIDOS DE MAÍZ, HARINA DE MAIZ, HARINA DE TRIGO, DIOXIDO DE SODIO DE LEVADURA, SABORIZANTE, DEXTROSA, SOLIDOS DE JUGO DE LIMON, ROJO ALLURA A cO, AM PILLOOCASO FCF, EXTRACTO DE PAPRIKA, AZUL BRILLANTE FCF, ACEITE VEGETAL, SUERO DEL POLVO, IN SINATO DE SODIO, TARTRAZINA, PROTEINA VEGETAL HIDROLIZADA DE SOYA ANILATO DE SODIO, CARAMELO EN POLVO, DIACETATO DE SODIO, SILICATO DE CALCIO, GOMA XANTA TOSA, EXTRACTO DE APIO, ACIDO ACETICO, ACHIOTE, ÁCIDO FUMÁRICO, ÁCIDO LÁCTICO, TOCFERNITOL, CARAMELO CLASE IVI, ACHIOTE CHEETOS, CEREAL DE MAIZ DE GRANO ENTERO (GERMEN, CASCARILLA 27%), CER EITE VEGETAL (CONTIENE TBHQ), CONDIMENTO (SOLIDOS DE LA LECHE, MALTODEXTRINA, SABU DADA, QUESOS, ACETE LUEIAL, DEXTROSA, nMNA DE MAIZ, CHILE, GRASA BUTIRICA PEAL DE CON SABOR QUESO Y CHILE, REDUCIDA EN GRASA SATURADA Ui UNISODICO, DIOXIDO DE SILICIO, ÁCIDO LÁCTICO, CITRATO DE SODIO, TARTRA Erh W ACHIOTE, AMARILLO OCASO FCF, GOMA ARÁBIGA, AZUL BRILLANTE FCF, ROJ0 ALLI E SODIO, HIDROLIZADO DE LEVADURA, ÁCIDO MÁLICO, FOSFATO DE POTASIO, ACIDO CITRICO ALMIDON MODIFICADO, LECHE DESCEMADA, MONOGLICERIDOS, GUANILATO DISÓDICO, INOSINATO MANTEQUILLA, ACICOTUMILECITINA DESOYA, SORBATO DE POTASIO, HIDRÓXIDO DE SODIO DE CALCIO, FOSFATO TRICALCICO, MANITO, BENZOATO DE SODIO, AMARILLO OCASO FCF"] },
+      { nombre: "Pake-taxo Sabritas Botana Mezcladito Mezcladito", kcal100: 519.0, prot100: 6.3, carb100: 52.1, gras100: 31.7, fibra100: 3.6, codigoBarras: "7501011154902", ingredientesEtiqueta: ["MAIZ NIXTAMALIZADO", "ACEITE VEGETAL (CONTIENE TBHQ)", "CONDIMENTO [SAL YODADA, MALTODEXTRINA, ACIDO CITRICO, DIÓXIDO DE SILICIO, GOMA ARÁBIGA, SABORIZANTE, JUGO DE LIMON, ACHIOTE, RANCHERITOS MAIZ NIXTAMALIZADO CON SAL Y SABOR LIMON, RANCHERITOS, CEREAL DE MAÍZ NIXTAMALIZADO CON CHILE Y ESPECIAS, MAIZ NIXTAMALIZADO, ACEITE VEGETAL (CONTIENE TBHQ), CONDIMENTO [CHILE, SAL YODADA, MALTODEXTRINA, ALMIDON MODIFICADO, ACIDO CITRICO, AZUCAR, TOMATE, SAL DE MAR, ES TAMATO MONOSODICO, SÓLIDOS DE MAÍZ, HARINA DE MAIZ, HARINA DE TRIGO, DIOXIDO DE SODIO DE LEVADURA, SABORIZANTE, DEXTROSA, SOLIDOS DE JUGO DE LIMON, ROJO ALLURA A cO, AM PILLOOCASO FCF, EXTRACTO DE PAPRIKA, AZUL BRILLANTE FCF, ACEITE VEGETAL, SUERO DEL POLVO, IN SINATO DE SODIO, TARTRAZINA, PROTEINA VEGETAL HIDROLIZADA DE SOYA ANILATO DE SODIO, CARAMELO EN POLVO, DIACETATO DE SODIO, SILICATO DE CALCIO, GOMA XANTA TOSA, EXTRACTO DE APIO, ACIDO ACETICO, ACHIOTE, ÁCIDO FUMÁRICO, ÁCIDO LÁCTICO, TOCFERNITOL, CARAMELO CLASE IVI, ACHIOTE CHEETOS, CEREAL DE MAIZ DE GRANO ENTERO (GERMEN, CASCARILLA 27%), CER EITE VEGETAL (CONTIENE TBHQ), CONDIMENTO (SOLIDOS DE LA LECHE, MALTODEXTRINA, SABU DADA, QUESOS, ACETE LUEIAL, DEXTROSA, nMNA DE MAIZ, CHILE, GRASA BUTIRICA PEAL DE CON SABOR QUESO Y CHILE, REDUCIDA EN GRASA SATURADA Ui UNISODICO, DIOXIDO DE SILICIO, ÁCIDO LÁCTICO, CITRATO DE SODIO, TARTRA Erh W ACHIOTE, AMARILLO OCASO FCF, GOMA ARÁBIGA, AZUL BRILLANTE FCF, ROJ0 ALLI E SODIO, HIDROLIZADO DE LEVADURA, ÁCIDO MÁLICO, FOSFATO DE POTASIO, ACIDO CITRICO ALMIDON MODIFICADO, LECHE DESCEMADA, MONOGLICERIDOS, GUANILATO DISÓDICO, INOSINATO MANTEQUILLA, ACICOTUMILECITINA DESOYA, SORBATO DE POTASIO, HIDRÓXIDO DE SODIO DE CALCIO, FOSFATO TRICALCICO, MANITO, BENZOATO DE SODIO, AMARILLO OCASO FCF"] },
       { nombre: "Boing (Boing!)", kcal100: 31.2, prot100: 0.0, carb100: 7.8, gras100: 0.0, fibra100: 0.0 },
       { nombre: "Leche Evaporada Deslactosada Alpura", kcal100: 125.7, prot100: 6.4, carb100: 9.6, gras100: 6.9, fibra100: 0.0, codigoBarras: "7501055908097", ingredientesEtiqueta: ["Leche parcialmente descremada evaporada", "fosfato trisodico", "carbonato de sodio", "carragenina", "lactasa", "vitamina A y vitmaina D"] },
       { nombre: "Pinguinos (Marinela)", kcal100: 383.0, prot100: 4.2, carb100: 58.1, gras100: 14.9, fibra100: 1.7, codigoBarras: "7501030461548", ingredientesEtiqueta: ["AZúCAR", "LECHE RECONSTITUIDA (20%)", "GRASA Y ACEITE VEGETAL", "JARABE DE MAíZ DE ALTA FRUCTOSA", "HUEVO", "HARINA DE TRIGO (GLUTEN)", "COCOA", "GLICERINA", "ALMIDÓN MODIFICADO", "MONO Y DIGLICERIDOS", "ÉSTERES DE POLIGLICEROL DE ÁCIDOS GRASOS", "SAL YODADA", "JARABE DE MAÍZ", "LECITINA DE SOYA", "AGAR", "MONOESTEARATO DE SORBITÁN", "SORBATO POTÁSICO", "SABORIZANTE ARTIFICIAL Y NATURAL", "PROPIONATO SÓDICO", "SÓLIDOS DE LA LECHE", "POLISORBATO 60", "ÁCIDO SÓRBICO", "GOMA XANTANA", "MALTODEXTRINAS", "ALGINATO DE SODIO", "CMC SÓDICA", "GLUCOSA", "GRENETINA", "DIÓXIDO DE TITANIO", "GOMA ALGARROBO. PUEDE CONTENER: AJONJOLÍ", "NUEZ", "ALMENDRA", "COCO", "CACAHUATE Y AMARILLO 5"] },
       { nombre: "Queso mozzarella en rebanadas (Great Value)", kcal100: 316, prot100: 26.3, carb100: 5.3, gras100: 21.1, fibra100: 0.0, grasSat100: 10.5, colest100: 52.6, codigoBarras: "0078742065915", ingredientesEtiqueta: ["Leche pasteurizada parcialmente descremada de vaca", "cultive áctlco", "sal", "enzimas"] },
-      { nombre: "Oikos Coco Rallado", kcal100: 132, prot100: 4.6, carb100: 15.9, gras100: 5.5, fibra100: 0.1, codigoBarras: "7501032395902", ingredientesEtiqueta: ["Leche descremode pasteurizoda y/o recosituida pasteurizado de vaca", "crema", "azúcar", "6% de preparado de fruta (azucares, coco, almidón mortificado, saborizante, acido cirico, sorbato de potasio, pectina. goma xantana, carragenina)", "solidos de leche", "almidon modificado", "grenetina y culivos Iocticos"] },
+      { nombre: "Oikos Coco Rallado", kcal100: 132, prot100: 4.6, carb100: 15.9, gras100: 5.5, fibra100: 0.1, codigoBarras: "7501032395902", ingredientesEtiqueta: ["Leche descremode pasteurizoda y/o recosituida pasteurizado de vaca", "crema", "azúcar", "6% de preparado de fruta (azucares, coco, almidón mortificado, saborizante, acido cirico, sorbato de potasio, pectina. goma xantana, carragenina)", "solidos de leche", "almidon modificado", "grenetina y cultivos Iocticos"] },
       { nombre: "Fuze Tea Sabor Limon (Coca-Cola)", kcal100: 26.0, prot100: 0.0, carb100: 6.5, gras100: 0.0, fibra100: 0.0, azucar100: 5.2, sodio100: 39, grasSat100: 0, colest100: 0 },
       { nombre: "Zwan premium (Zwanberg Oss)", kcal100: 144.2, prot100: 8.0, carb100: 9.0, gras100: 8.5, fibra100: 0.0 },
       { nombre: "Yoplait Yoghurt Natural con Granola (Sigma)", kcal100: 114.9, prot100: 3.3, carb100: 17.3, gras100: 3.5, fibra100: 0.5 },
-      { nombre: "Zwan Salchicha vienesa", kcal100: 156.0, prot100: 6.4, carb100: 9.0, gras100: 10.5, fibra100: 0.0, codigoBarras: "7501057720345", ingredientesEtiqueta: ["CARNE DE AVE AGUA","ALMIDON DE MAIZ CONDIMENTO","FOSFATO DE SODIO SAL YODADA","ERITORBATO DE SODIO JANTIOXIDANTE","NITRITO DE SODIO Y CARMIN TINTE NATURAL CONTIENE NUEZ. PUEDE CONTENER: SOYA","LECHE","HUEVO Y TRIGO (GLUTEN)"] },
+      { nombre: "Zwan Salchicha vienesa", kcal100: 156.0, prot100: 6.4, carb100: 9.0, gras100: 10.5, fibra100: 0.0, codigoBarras: "7501057720345", ingredientesEtiqueta: ["CARNE DE AVE AGUA","ALMIDON DE MAIZ CONDIMENTO","FOSFATO DE SODIO SAL YODADA","ERITORBATO DE SODIO ANTIOXIDANTE","NITRITO DE SODIO Y CARMIN TINTE NATURAL CONTIENE NUEZ. PUEDE CONTENER: SOYA","LECHE","HUEVO Y TRIGO (GLUTEN)"] },
       { nombre: "Nesquik (Nestle)", kcal100: 377.0, prot100: 4.5, carb100: 81.4, gras100: 2.6, fibra100: 5.0 },
       { nombre: "Cuernitos (Tia Rosa)", kcal100: 386.0, prot100: 8.0, carb100: 46.0, gras100: 18.0, fibra100: 10.0 },
       { nombre: "Kellogs surtido 10pz (Kellogg'S)", kcal100: 376.7, prot100: 3.3, carb100: 90.0, gras100: 0.0, fibra100: 1.7 },
@@ -5141,7 +5142,7 @@
       { nombre: "Powerade Ion 4 Naranja", kcal100: 24.0, prot100: 0.0, carb100: 6.0, gras100: 0.0, fibra100: 0.0, azucar100: 1.5, sodio100: 10, grasSat100: 0, colest100: 0, codigoBarras: "7501055310807", ingredientesEtiqueta: ["Agua", "azucares", "acido citrico", "citrato de potasio", "concentrado powerade sabor naranja", "cloruro de sodio", "hexametafosfato de sodio", "cloruro de magnesio", "cloruro de calcio", "EDTA de calcio", "fosfato tripotasico", "amarillo 4", "niacinamida (vitamina B3)", "piridoxina (vitamina B6) y cianocobalamina ( vitamina B12)"] },
       { nombre: "Mantecadas sabor vainilla (Bimbo)", kcal100: 406.4, prot100: 6.4, carb100: 44.8, gras100: 22.4, fibra100: 0.0 },
       { nombre: "Panque con Pasas (Bimbo)", kcal100: 370.0, prot100: 2.2, carb100: 56.2, gras100: 13.7, fibra100: 0.0 },
-      { nombre: "Florentinas sabor fresa (Gamesa)", kcal100: 476.7, prot100: 6.7, carb100: 73.3, gras100: 16.7, fibra100: 3.3, codigoBarras: "7501000673193", ingredientesEtiqueta: ["HARINA DE TRIGO", "RELLENO SABOR FRESA JARABE DE MAIZ DE ALTA FRUCTOSA", "JARABE DE GLUCOSA", "ASTA DE FRESA", "GLICERINA", "AZUCAR", "MANZANA DESHIDRATADA", "PECTINA", "ACEITE VEGETAL", "SABORIZANTE CITRATO DE SODIO", "COLORANTES (CARAMELO CLASE IV. ROJO ALLURA AC)", "BENZOATO DE SODIO", "SORBATO DE POTASIO", "ACIDO MALICO", "GRASA VEGETAL (CONTIENE ANTIOXIDANTES TBHO, PALMITATO DE ASCORBILO, TOCOFEROLES)", "AZUCAR", "HUEVO EN POLVO", "DEXTROSA NUEZ 1%", "JARABE DE MAÍZ DE", "ALTA FRUCTOSA", "SAL YODADA", "ACIDO CITRICO", "ALMIDON", "LECITINA DE SOYA", "SABORIZANTES", "BHT"] },
+      { nombre: "Florentinas sabor fresa (Gamesa)", kcal100: 476.7, prot100: 6.7, carb100: 73.3, gras100: 16.7, fibra100: 3.3, codigoBarras: "7501000673193", ingredientesEtiqueta: ["HARINA DE TRIGO", "RELLENO SABOR FRESA JARABE DE MAIZ DE ALTA FRUCTOSA", "JARABE DE GLUCOSA", "PASTA DE FRESA", "GLICERINA", "AZUCAR", "MANZANA DESHIDRATADA", "PECTINA", "ACEITE VEGETAL", "SABORIZANTE CITRATO DE SODIO", "COLORANTES (CARAMELO CLASE IV. ROJO ALLURA AC)", "BENZOATO DE SODIO", "SORBATO DE POTASIO", "ACIDO MALICO", "GRASA VEGETAL (CONTIENE ANTIOXIDANTES TBHQ, PALMITATO DE ASCORBILO, TOCOFEROLES)", "AZUCAR", "HUEVO EN POLVO", "DEXTROSA NUEZ 1%", "JARABE DE MAÍZ DE", "ALTA FRUCTOSA", "SAL YODADA", "ACIDO CITRICO", "ALMIDON", "LECITINA DE SOYA", "SABORIZANTES", "BHT"] },
       { nombre: "Media Crema GV (Great Value)", kcal100: 196.0, prot100: 2.0, carb100: 2.0, gras100: 20.0, fibra100: 0.0 },
       { nombre: "Acapulcoco sabor Pina (Calahua)", kcal100: 21.3, prot100: 0.3, carb100: 4.0, gras100: 0.5, fibra100: 0.0 },
       { nombre: "La lechera Deslactosada (Nestle)", kcal100: 317.7, prot100: 5.8, carb100: 59.0, gras100: 6.5, fibra100: 0.0 },
@@ -5170,7 +5171,7 @@
       { nombre: "Lala Yoghurt Durazno", kcal100: 95.4, prot100: 3.2, carb100: 15.4, gras100: 2.3, fibra100: 0.0, codigoBarras: "7501020510591", ingredientesEtiqueta: ["Leche semidescremada pasteurizada de vaca","Preparado fruta 15% (Durazno, Saborizante artificial, Sorbato de potasio (Conservador) Amarillo Ocaso FCF, Rojo Allura AC y Curcumina (Colorantes), Azucar, Fructosa, Leche descremada en polvo, Crema de leche, Almidon modificado (Estabilizante), Grenetina, Acesulfame K (13,4 mg/100 g) Edulcorante, Cultivos lácticos Grasa de leche: 2,2% Proteina de leche:3,1%)"] },
       { nombre: "Lala Yoghurt de Manzana", kcal100: 95.7, prot100: 3.2, carb100: 15.7, gras100: 2.2, fibra100: 0.0, codigoBarras: "7501020510607", ingredientesEtiqueta: ["Leche semidescremada pasteurizada de vaca","Preparado de fruta 15% (Manzana, Saborizante artificial y Sorbato de potasio conservador)","Azúcar","Fructosa","Leche descremada en polvo","(crema de leche, Almidón modificado, (Estabilizante), Grenetina, Acesultame K(13,4 mg/100 g)(Edulcorante) y Cultivos lácticos. Grasa de leche:2,2% Proteina de leche: 3,1%)"] },
       { nombre: "Lala Yoghurt Cereales", kcal100: 97.4, prot100: 3.5, carb100: 15.0, gras100: 2.5, fibra100: 0.4, codigoBarras: "7501020513639", ingredientesEtiqueta: ["Leche parcialmente descremada pasteurizada de vaca","Preparado de cereales 15% (Trigo, Avena, Linaza, Germen de trigo, Saborizante artificial, Ácido cítrico y Carbonato de Calcio [Reguladores de acidez], Amarillo 6, Cúrcuma, Caramelo Clase I, Rojo 40, Azul 1 [Colorantes] y Sorbato de potasio [Conservador), Azúcar, Fructosa, Leche descremada en polvo, Crema de leche, Almidón modificado, Grenetina, Carragenina, Pectina [Estabilizantes], Acesulfame K (19,6 mg/100 g) Estevia (2,8 mg/100 g) [Edulcorantes], Natamicina [Conservador] y Cultivos lácticos"] },
-      { nombre: "Danone Pina Coco Mango", kcal100: 69.8, prot100: 1.6, carb100: 12.1, gras100: 1.6, fibra100: 0.0, codigoBarras: "7501032398910", ingredientesEtiqueta: ["Leche descremada pasteurizado y/o recontituida pasteurizada de vaca", "azucares", "crema", "3", "5% de preparado de frutos tropicales", "amidon modifcado", "solidos de leche y culivos lácticos. Contenido minimo de grasa de leche de vaca"] },
+      { nombre: "Danone Pina Coco Mango", kcal100: 69.8, prot100: 1.6, carb100: 12.1, gras100: 1.6, fibra100: 0.0, codigoBarras: "7501032398910", ingredientesEtiqueta: ["Leche descremada pasteurizado y/o recontituida pasteurizada de vaca", "azucares", "crema", "3", "5% de preparado de frutos tropicales", "amidon modifcado", "solidos de leche y cultivos lácticos. Contenido minimo de grasa de leche de vaca"] },
       { nombre: "Takis Huacamole (Barcel)", kcal100: 535.5, prot100: 6.5, carb100: 59.7, gras100: 29.0, fibra100: 4.8 },
       { nombre: "Sunbites Palomitas con Sal de Mar", kcal100: 430.0, prot100: 10.0, carb100: 53.3, gras100: 16.7, fibra100: 13.3, codigoBarras: "7501011176485", ingredientesEtiqueta: ["Maíz Palomero", "Aceite Vegetal", "Sal de Mar Yodada (1, 6%)"] },
       { nombre: "Spirrones (Barcel)", kcal100: 555.0, prot100: 60.0, carb100: 0.0, gras100: 35.0, fibra100: 0.0 },
@@ -5348,7 +5349,7 @@
       { nombre: "Mini Pinguinos 8 Pack (Marinela)", kcal100: 388.3, prot100: 3.3, carb100: 60.0, gras100: 15.0, fibra100: 0.0 },
       { nombre: "Rebanadas Multipack 6 Piezas (Bimbo)", kcal100: 440.0, prot100: 7.3, carb100: 61.8, gras100: 18.2, fibra100: 0.0 },
       { nombre: "Estilo Casero Tostadas de maiz (Mission)", kcal100: 460.0, prot100: 6.7, carb100: 55.6, gras100: 22.2, fibra100: 5.6 },
-      { nombre: "Ciel Naranja", kcal100: 18.0, prot100: 0.0, carb100: 4.5, gras100: 0.0, fibra100: 0.0, codigoBarras: "7501055353651", ingredientesEtiqueta: ["Agua", "azucares", "concentrado ciel mini sabor Naranja", "jugo de Naranja de concentrado (1%)", "mexametafosfato de sodio", "sorbato de potasio", "benzoato de sodio", "mezcla de sucralosa y acesulfame potasico (4mg/100g)", "rojo 40", "Amarillo 6", "EDTA disodico de calcio", "Hierro", "Zinc y ácido folico"] },
+      { nombre: "Ciel Naranja", kcal100: 18.0, prot100: 0.0, carb100: 4.5, gras100: 0.0, fibra100: 0.0, codigoBarras: "7501055353651", ingredientesEtiqueta: ["Agua", "azucares", "concentrado ciel mini sabor Naranja", "jugo de Naranja de concentrado (1%)", "hexametafosfato de sodio", "sorbato de potasio", "benzoato de sodio", "mezcla de sucralosa y acesulfame potasico (4mg/100g)", "rojo 40", "Amarillo 6", "EDTA disodico de calcio", "Hierro", "Zinc y ácido folico"] },
       { nombre: "Svelty (Nestle)", kcal100: 345, prot100: 31, carb100: 52, gras100: 0.8, fibra100: 0.0 },
       { nombre: "Aguitas (Nestle)", kcal100: 9.7, prot100: 0.0, carb100: 2.4, gras100: 0.0, fibra100: 0.0 },
       { nombre: "Harina preparada para crepas (Tres Estrellas)", kcal100: 382.6, prot100: 15.2, carb100: 63.7, gras100: 7.0, fibra100: 2.3 },
@@ -5538,8 +5539,8 @@
       { nombre: "Bafar salchichas tipo viena", kcal100: 180.0, prot100: 10.0, carb100: 8.0, gras100: 12.0, fibra100: 0.0, codigoBarras: "7501518461183", ingredientesEtiqueta: ["Carne de ave", "agua", "almidón", "sal yodada", "carragenina", "condimento", "conservador", "fosfato de sodio", "eritorbato de sodio", "humo de adición", "antioxidante", "nitrito de sodio y colorante natural"] },
       { nombre: "Kir super Jumbo", kcal100: 175.4, prot100: 10.8, carb100: 5.6, gras100: 12.2, fibra100: 0.0, codigoBarras: "7501147512829", ingredientesEtiqueta: ["Carne de ave", "agua", "almidon modificado", "grasa de cerdo", "grasa de res", "saborizante artificial y natural", "harina de trigo", "sal yodada", "dextrosa", "azucar gluco delta lactona", "fosfato de sodio", "eritorbato de sodio", "nitrito de sodio", "amarillo 6 y rojo D", "C5"] },
       { nombre: "Sabori Family Pack (Parma)", kcal100: 183.9, prot100: 10.0, carb100: 8.3, gras100: 12.3, fibra100: 0.0 },
-      { nombre: "Johnsonville Salchichas Artesanales para asar", kcal100: 335.0, prot100: 15.1, carb100: 6.3, gras100: 27.7, fibra100: 0.0, codigoBarras: "0077782004434", ingredientesEtiqueta: ["Came de cerdo","agua","sólidos de la leche (proteína hidrolizada de Suero de leche)","jarabe de maiz","lactato potásico","sal","dextrosa","vinagre en polvo","especias","ajo en polvo (0,24% )","glutamato monosodico","cebolla en polvo (0,2%)","saborizantes naturales","especias (incluye chiles (0,02%), saborizante natural, diacetato de sodio, fosfato de sodio, oleorresina de paprika, aceite vegetal de soya, dióxido de silicón)"] },
-      { nombre: "Great Value Salchichas", kcal100: 159.2, prot100: 11.8, carb100: 6.8, gras100: 9.0, fibra100: 2.2, codigoBarras: "7501791667524", ingredientesEtiqueta: ["Carne de ave", "agua", "proteína de SOYA", "sal yodada", "dextrosa", "mezcla de condimentos", "fosfato de sodio", "eritorbato de sodio", "citrato de sodio", "lactato de sodio", "diecetato de sodio", "carmín", "nitrito de sodio"] },
+      { nombre: "Johnsonville Salchichas Artesanales para asar", kcal100: 335.0, prot100: 15.1, carb100: 6.3, gras100: 27.7, fibra100: 0.0, codigoBarras: "0077782004434", ingredientesEtiqueta: ["Carne de cerdo","agua","sólidos de la leche (proteína hidrolizada de Suero de leche)","jarabe de maiz","lactato potásico","sal","dextrosa","vinagre en polvo","especias","ajo en polvo (0,24% )","glutamato monosodico","cebolla en polvo (0,2%)","saborizantes naturales","especias (incluye chiles (0,02%), saborizante natural, diacetato de sodio, fosfato de sodio, oleorresina de paprika, aceite vegetal de soya, dióxido de silicón)"] },
+      { nombre: "Great Value Salchichas", kcal100: 159.2, prot100: 11.8, carb100: 6.8, gras100: 9.0, fibra100: 2.2, codigoBarras: "7501791667524", ingredientesEtiqueta: ["Carne de ave", "agua", "proteína de SOYA", "sal yodada", "dextrosa", "mezcla de condimentos", "fosfato de sodio", "eritorbato de sodio", "citrato de sodio", "lactato de sodio", "diacetato de sodio", "carmín", "nitrito de sodio"] },
       { nombre: "Zwan premium Salchicha Cocktail de pavo sabor queso jalapeno (Zwanberg Oss)", kcal100: 150.0, prot100: 10.0, carb100: 5.0, gras100: 10.0, fibra100: 0.0 },
       { nombre: "Noble concentrado de Pina", kcal100: 22.9, prot100: 0.0, carb100: 5.7, gras100: 0.0, fibra100: 0.0, codigoBarras: "7503016861342", ingredientesEtiqueta: ["Agua", "concentrado de jugo natural de piña", "colorante (amarilo 5)", "ácido ascórbico (Vitamina C)", "sucralosa como edulcorante", "benzoato de sodio y sorbato de potasio al 0.05% como conservadores y EDTA como antioxidantes"] },
       { nombre: "F-Diaz Concentrado de Jamaica (F-Diaz)", kcal100: 15.2, prot100: 0.1, carb100: 3.7, gras100: 0.0, fibra100: 0.0 },
@@ -5632,9 +5633,9 @@
       { nombre: "Leche Lala frutas sabor mango", kcal100: 78.8, prot100: 1.6, carb100: 14.8, gras100: 1.4, fibra100: 0.3, codigoBarras: "7501020539653", ingredientesEtiqueta: ["Leche parcialmente descremada pasteurizada de vaca", "Preparado de fruta 47% [Agua, Azúcar, Mango, Pectina ( Estabilizante), Saborizante artificial, Amarillo 5 (Tartrazina), Amarillo 6 (Colorante)]", "Almidón modificado y Grenetina (Estabilizantes)", "Vitamina A (equivalentes de retinol)", "Vitamina D", "Vitamina B1 (Tiamina)", "Vitamina B2 (Riboflavina) y Vitamina B5 (Ácido pantoténico). Grasa de leche: 14 g/L min. Proteina de leche: 16 g/L min. 5 ug de Vitamina D y 664 ug de Vitamina A (equivalentes de retinol) por L"] },
       { nombre: "Alpura Yoghurt con Fresa", kcal100: 100.8, prot100: 3.1, carb100: 15.4, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909278", ingredientesEtiqueta: ["Leche entera pasteurizada", "23 % de preparado de FRESA (azúcar, fresa, almidón modificado, pectina, sorbato de potasio. saborizante artificial y color rojo 6) almidón modificado", "grenetina y cultivos lácticos Contiene 2.8% de grasa propia de la leche y 3", "1%d proteína propia de la leche"] },
       { nombre: "Alpura Yoghurt con Pina-Coco", kcal100: 101.8, prot100: 3.1, carb100: 15.2, gras100: 3.0, fibra100: 0.7, codigoBarras: "7501055909315", ingredientesEtiqueta: ["Leche entera pasteurizada","23 %e arado de PIÑA COCO (azúcar, piña, coco rallado almidón modificado, pectina, saborizante artificial sorbato de potasio v colorante natural (curcuma) almidón modificado, grenetina y cultivos lácticos. Contiene 2,8% de grasa propia de la leche y 3,1% de proteína propia de la leche)"] },
-      { nombre: "Alpura Yoghurt con Zarzamora", kcal100: 102.1, prot100: 3.2, carb100: 15.7, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909322", ingredientesEtiqueta: ["Leche entera pasteurizada", "23% de preparado de ZARZAMORA (azúcar, zarzamora almidón modificado, pectina, saborizante artificial y sarbato de potasio) almidón modificado", "grenetina y cultivos lácticos. Contiene 2", "8% de grasa propia de la leche y 3", "1 proteina propia de la leche"] },
-      { nombre: "Alpura Yoghurt con Manzana", kcal100: 101.9, prot100: 3.0, carb100: 15.7, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909308", ingredientesEtiqueta: ["Leche entera pasteurizada", "23 % de preparado de MANZANA (azúcar, manzana, almidon modificado, pectina, saborizante artificial y sorbato de potasio) almidón modificado", "grenelina y cultivos lácticos. Contiene 2", "8% de grasa propia de la leche y 3", "1% de proteína propia de la leche"] },
-      { nombre: "Alpura Yoghurt con Frutos del Bosque", kcal100: 101.3, prot100: 3.1, carb100: 15.5, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909339", ingredientesEtiqueta: ["Leche entera pasteurizada","23% de preparado de FRUTAS DEL BOSQUE (azucar, zarzamora, almidón modificado, pectina saborizante artificial, sorbato de potasio y color rojo 4 natural almidón modificado, grenetina y culivos lactivos, Contiene 2,8% de grasa propia de la leche y 3,1% de proteína propia de la leche)"] },
+      { nombre: "Alpura Yoghurt con Zarzamora", kcal100: 102.1, prot100: 3.2, carb100: 15.7, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909322", ingredientesEtiqueta: ["Leche entera pasteurizada", "23% de preparado de ZARZAMORA (azúcar, zarzamora almidón modificado, pectina, saborizante artificial y sorbato de potasio) almidón modificado", "grenetina y cultivos lácticos. Contiene 2", "8% de grasa propia de la leche y 3", "1 proteina propia de la leche"] },
+      { nombre: "Alpura Yoghurt con Manzana", kcal100: 101.9, prot100: 3.0, carb100: 15.7, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909308", ingredientesEtiqueta: ["Leche entera pasteurizada", "23 % de preparado de MANZANA (azúcar, manzana, almidon modificado, pectina, saborizante artificial y sorbato de potasio) almidón modificado", "grenetina y cultivos lácticos. Contiene 2", "8% de grasa propia de la leche y 3", "1% de proteína propia de la leche"] },
+      { nombre: "Alpura Yoghurt con Frutos del Bosque", kcal100: 101.3, prot100: 3.1, carb100: 15.5, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909339", ingredientesEtiqueta: ["Leche entera pasteurizada","23% de preparado de FRUTAS DEL BOSQUE (azucar, zarzamora, almidón modificado, pectina saborizante artificial, sorbato de potasio y color rojo 4 natural almidón modificado, grenetina y cultivos lácticos, Contiene 2,8% de grasa propia de la leche y 3,1% de proteína propia de la leche)"] },
       { nombre: "Alpura Yoghurt con Guayaba", kcal100: 115.8, prot100: 3.8, carb100: 17.0, gras100: 3.4, fibra100: 0.8, codigoBarras: "7501055910403", ingredientesEtiqueta: ["Leche entera pasteurizada","20% de reparado de GUAYABA (azúcar, PURÉ MICRONIZADO DE GUAYABA, alta fructosa, almidón modificado, saborizante artificial, pectina, sorbato de potasio, Color rojo 4 natural, sucralosa (15 mg/100 g acesulfame (5 mg/100 g), almidón, grenetina y cultivos lácticos. Contiene 2,9% de grasa propía de la leche y 2% proteínas propias de la leche"] },
       { nombre: "Alpura Yoghurt con Mango", kcal100: 101.9, prot100: 3.0, carb100: 15.7, gras100: 2.8, fibra100: 0.7, codigoBarras: "7501055909292", ingredientesEtiqueta: ["Leche entera pasteurizada","23%de preparado de MANGO (azúcar, mango, almidon modificado, pectina, sorbato de potasio, saborizante artificial y colorante natural (extracto de annato y cúrcuma) almidón modificado grenetina y cultivos lácticos Contiene 2,8% de grasa propia de la leche y 3,1% de proteína propia de la leche)"] },
       { nombre: "Danone Durazno", kcal100: 102.7, prot100: 3.0, carb100: 17.6, gras100: 2.2, fibra100: 0.2, codigoBarras: "7501032395308", ingredientesEtiqueta: ["Leche descremada pasteurizada y/o reconstituida paserizada de vaca 13% de preparado de fruta (durazno, azúcares, almidón modificado, saborizante, ácido citrico, pectina, sorbato de potasio, colorantes (amarillo O39 FCF, amarillo 5 (tartrazina) y rojo allura ac), citrato de sodio y sucralosa (2,22 mg/100 g), azúcares, crema, almidón modificado, sólidos de leche y cultivos lacticos amarillo 5 (Tartrazina))"] },
@@ -5698,7 +5699,7 @@
       { nombre: "Golden Nuts Surtido Selecto (Barcel)", kcal100: 625.0, prot100: 25.0, carb100: 15.0, gras100: 50.0, fibra100: 7.5 },
       { nombre: "Chipotles sabor chipotle y queso (Barcel)", kcal100: 525.0, prot100: 5.8, carb100: 57.7, gras100: 28.8, fibra100: 5.8 },
       { nombre: "Tostachos sabor Queso Jalapeno (Barcel)", kcal100: 510, prot100: 6.2, carb100: 53.6, gras100: 30.1, fibra100: 5.7, sodio100: 475 },
-      { nombre: "Botana surtida Paketaxo Sabritas party bowl", kcal100: 501.7, prot100: 6.7, carb100: 53.3, gras100: 28.3, fibra100: 3.3, codigoBarras: "7500478012107", ingredientesEtiqueta: ["FRITOS: MAIZ NIXTAMALIZADO", "ACEITE VEGETAL (CONTIENE TBHQ)", "CONDIMENTO [SAL YODADA OPATRINA, ACIDO CITRICO, DIÓXIDO DE SILICIO, GOMA ARÁBIGA, SABORIZANTE, JUGO DE LIMON), ACHIOTE. RANCHERITOS MAIZ NIXTAMALIZADO CON SAL Y SABOR LIMON. RANCHERITOS, CEREAL DE MAÍZ NIXTAMALIZADO CON CHILE Y ESPECIAS. MAIZ NIXTAMALIZADO, ACEITE VEGETAL (CONTIENE TBHQ), CONDIMENTO [CHILE, SAL YODADA TODEXTRINA, ALMIDON MODIFICADO, ACIDO CITRICO, AZUCAR, TOMATE, SAL DE MAR, ES TAMATO MONOSODICO, SÓLIDOS DE MAÍZ, HARINA DE MAIZ, HARINA DE TRIGO, DIOXIDO DE SODIO DE LEVADURA, SABORIZANTE, DEXTROSA, SOLIDOS DE JUGO DE LIMON, ROJO ALLURA A cO, AM PILLOOCASO FCF, EXTRACTO DE PAPRIKA, AZUL BRILLANTE FCF, ACEITE VEGETAL, SUERO DEL POLVO, IN SINATO DE SODIO, TARTRAZINA, PROTEINA VEGETAL HIDROLIZADA DE SOYA ANILATO DE SODIO, CARAMELO EN POLVO, DIACETATO DE SODIO, SILICATO DE CALCIO, GOMA XANTA TOSA, EXTRACTO DE APIO, ACIDO ACETICO, ACHIOTE, ÁCIDO FUMÁRICO, ÁCIDO LÁCTICO, TOCFERNITOL (002 g/100 g DE CONDIMENTO), CARAMELO CLASE IVI, ACHIOTE CHEETOS, CEREAL DE MAIZ DE GRANO ENTERO (CON GERMEN Y CASCARILLA) (27%), CER EITE VEGETAL (CONTIENE TBHQ), CONDIMENTO (SOLIDOS DE LA LECHE, MALTODEXTRINA, SABU DADA, QUESOS, ACETE LUEIAL, DEXTROSA, nMNA DE MAIZ, CHILE, GRASA BUTIRICA PEAL DE CON SABOR QUESO Y CHILE, REDUCIDA EN GRASA SATURADA Ui UNISODICO, DIOXIDO DE SILICIO, ÁCIDO LÁCTICO, CITRATO DE SODIO, TARTRA Erh W ACHIOTE, AMARILLO OCASO FCF, GOMA ARÁBIGA. AZUL BRILLANTE FCF, ROJ0 ALLI E SODIO, HIDROLIZADO DE LEVADURA, ÁCIDO MÁLICO, FOSFATO DE POTASIO, ACIDO CITRICO ALMIDON MODIFICADO, LECHE DESCEMADA, MONOGLICERIDOS, GUANILATO DISÓDICO, INOSINATO MANTEQUILLA, ACICOTUMILECITINA DESOYA, SORBATO DE POTASIO, HIDRÓXIDO DE SODIO DE CALCIO, FOSFATO TRICALCICO, MANITOL (0, 003 g EN 100 g DE CONDIMENTO), BENZOATO DE SODIO. AMARILLO OCASO FCF CONTENE INGREDIENTES DE LECHEY SOTA"] },
+      { nombre: "Botana surtida Paketaxo Sabritas party bowl", kcal100: 501.7, prot100: 6.7, carb100: 53.3, gras100: 28.3, fibra100: 3.3, codigoBarras: "7500478012107", ingredientesEtiqueta: ["FRITOS: MAIZ NIXTAMALIZADO", "ACEITE VEGETAL (CONTIENE TBHQ)", "CONDIMENTO [SAL YODADA, MALTODEXTRINA, ACIDO CITRICO, DIÓXIDO DE SILICIO, GOMA ARÁBIGA, SABORIZANTE, JUGO DE LIMON, ACHIOTE. RANCHERITOS MAIZ NIXTAMALIZADO CON SAL Y SABOR LIMON. RANCHERITOS, CEREAL DE MAÍZ NIXTAMALIZADO CON CHILE Y ESPECIAS. MAIZ NIXTAMALIZADO, ACEITE VEGETAL (CONTIENE TBHQ), CONDIMENTO [CHILE, SAL YODADA, MALTODEXTRINA, ALMIDON MODIFICADO, ACIDO CITRICO, AZUCAR, TOMATE, SAL DE MAR, ES TAMATO MONOSODICO, SÓLIDOS DE MAÍZ, HARINA DE MAIZ, HARINA DE TRIGO, DIOXIDO DE SODIO DE LEVADURA, SABORIZANTE, DEXTROSA, SOLIDOS DE JUGO DE LIMON, ROJO ALLURA A cO, AM PILLOOCASO FCF, EXTRACTO DE PAPRIKA, AZUL BRILLANTE FCF, ACEITE VEGETAL, SUERO DEL POLVO, IN SINATO DE SODIO, TARTRAZINA, PROTEINA VEGETAL HIDROLIZADA DE SOYA ANILATO DE SODIO, CARAMELO EN POLVO, DIACETATO DE SODIO, SILICATO DE CALCIO, GOMA XANTA TOSA, EXTRACTO DE APIO, ACIDO ACETICO, ACHIOTE, ÁCIDO FUMÁRICO, ÁCIDO LÁCTICO, TOCFERNITOL (002 g/100 g DE CONDIMENTO), CARAMELO CLASE IVI, ACHIOTE CHEETOS, CEREAL DE MAIZ DE GRANO ENTERO (CON GERMEN Y CASCARILLA) (27%), CER EITE VEGETAL (CONTIENE TBHQ), CONDIMENTO (SOLIDOS DE LA LECHE, MALTODEXTRINA, SABU DADA, QUESOS, ACETE LUEIAL, DEXTROSA, nMNA DE MAIZ, CHILE, GRASA BUTIRICA PEAL DE CON SABOR QUESO Y CHILE, REDUCIDA EN GRASA SATURADA Ui UNISODICO, DIOXIDO DE SILICIO, ÁCIDO LÁCTICO, CITRATO DE SODIO, TARTRA Erh W ACHIOTE, AMARILLO OCASO FCF, GOMA ARÁBIGA. AZUL BRILLANTE FCF, ROJ0 ALLI E SODIO, HIDROLIZADO DE LEVADURA, ÁCIDO MÁLICO, FOSFATO DE POTASIO, ACIDO CITRICO ALMIDON MODIFICADO, LECHE DESCEMADA, MONOGLICERIDOS, GUANILATO DISÓDICO, INOSINATO MANTEQUILLA, ACICOTUMILECITINA DESOYA, SORBATO DE POTASIO, HIDRÓXIDO DE SODIO DE CALCIO, FOSFATO TRICALCICO, MANITOL (0, 003 g EN 100 g DE CONDIMENTO), BENZOATO DE SODIO. AMARILLO OCASO FCF CONTENE INGREDIENTES DE LECHEY SOTA"] },
       { nombre: "Pringles Extra Hot", kcal100: 500.0, prot100: 3.3, carb100: 56.7, gras100: 30.0, fibra100: 3.3, codigoBarras: "0038000185212", ingredientesEtiqueta: ["PAPAS DESHIDRATADAS. ACEITE VEGETAL (CONTIENE AL MENOS UNO DE LOS SIGUIENTES ACEITES: MAÍZ, SEMILLA DE ALGODÓN SEMILLA DE SOYA Y/O SEMILLA DE GIRASOL)","ALMIDÓN DE MAÍZ","HARINA DE MAÍZ DESGERMINADO","HARINA DE ARROZ","MALTODEXTRINA EMULSIFICANTE (MONO Y DIGLICERIDOS)","SAL","REGULADOR DE LA ACIDEZ ACIDO CÍTRICO","AZÚCAR","ACENTUADORES DEL SABOR (GLUTAMATO MONOSODICO, DIACETATO DE SODIO, GUANILATO DISÓDICO, INOSINATO DISODICO)","CEBOLLA EN POLVO","AJO EN POLVO","EXTRACTO DE LEVADURA CHILE EN POLVO","SABORIZANTES NATURALES Y ARTIFICIALES A CHILE COLORANTES ARTIFICIALES (ROJO ALLURA AC, AMARILLO OCASO FCF)"] },
       { nombre: "Palomitas sabor Cheddar (Great Value)", kcal100: 413.3, prot100: 10.0, carb100: 63.3, gras100: 13.3, fibra100: 10.0 },
       { nombre: "Palomitas de Maiz sabor Mantequilla (Great Value)", kcal100: 465.3, prot100: 8.7, carb100: 57.7, gras100: 20.0, fibra100: 10.0 },
@@ -6166,8 +6167,8 @@
     const PORCIONES_PIEZA = {
     "cerveza": [["1 lata o botella (355 ml)", 355], ["1 media (325 ml)", 325], ["1 caguama (940 ml)", 940]],
     "pupusa": [["1 pupusa", 110]],
-    "gelatina": [["1 porcion (130 g)", 130]],
-    "gelatinas sin azucar": [["1 porcion (130 g)", 130]],
+    "gelatina": [["1 porción (130 g)", 130]],
+    "gelatinas sin azucar": [["1 porción (130 g)", 130]],
     "padrinolis": [["1 rebanada personal (1/4)", 75], ["2 rebanadas personal (2/4)", 150], ["1 rebanada chica (1/6)", 80], ["2 rebanadas chica (2/6)", 160], ["1 rebanada mediana (1/8)", 85], ["2 rebanadas mediana (2/8)", 170], ["1 rebanada grande (1/12)", 95], ["2 rebanadas grande (2/12)", 190], ["1 rebanada familiar (1/14)", 100], ["2 rebanadas familiar (2/14)", 200]],
     "amarettos": [["1 rebanada chica (1/6)", 80], ["2 rebanadas chica (2/6)", 160], ["1 rebanada mediana (1/8)", 85], ["2 rebanadas mediana (2/8)", 170], ["1 rebanada grande (1/12)", 95], ["2 rebanadas grande (2/12)", 190], ["1 rebanada familiar (1/14)", 100], ["2 rebanadas familiar (2/14)", 200]],
     "con orilla de queso": [["1 rebanada chica (6 reb.)", 90], ["2 rebanadas chica", 180], ["1 rebanada mediana (8 reb.)", 100], ["2 rebanadas mediana", 200], ["1 rebanada grande (8 reb.)", 140], ["2 rebanadas grande", 280], ["1 rebanada extra grande (10 reb.)", 150], ["2 rebanadas extra grande", 300]],
@@ -6187,7 +6188,7 @@
     "quesadilla de tortilla de harina": [["1 quesadilla chica (15 cm)", 75], ["2 quesadillas chicas (15 cm)", 150], ["1 quesadilla mediana (20 cm)", 110], ["2 quesadillas medianas (20 cm)", 220], ["1 quesadilla grande (25 cm)", 155], ["2 quesadillas grandes (25 cm)", 310]],
     "quesadilla de masa": [["1 quesadilla chica (12 cm)", 85], ["2 quesadillas chicas (12 cm)", 170], ["1 quesadilla mediana (15 cm)", 110], ["2 quesadillas medianas (15 cm)", 220], ["1 quesadilla grande (18 cm)", 145], ["2 quesadillas grandes (18 cm)", 290]],
     "tamal de elote": [["1 tamal de elote", 110], ["2 tamales de elote", 220]],
-    "cacahuates japoneses": [["1 punado (30 g)", 30]],
+    "cacahuates japoneses": [["1 puñado (30 g)", 30]],
     "tostada de carne": [["1 tostada chica", 80], ["1 tostada grande", 140], ["1 tostada raspada chica", 70], ["1 tostada raspada grande", 125]],
     "tostada de panela": [["1 tostada chica", 80], ["1 tostada grande", 140], ["1 tostada raspada chica", 70], ["1 tostada raspada grande", 125]],
     "tostada de papa": [["1 tostada chica", 80], ["1 tostada grande", 140], ["1 tostada raspada chica", 70], ["1 tostada raspada grande", 125]],
@@ -6316,16 +6317,16 @@
       "sushi de aguacate": [["1 pieza", 25], ["4 piezas", 100], ["8 piezas (1 rollo)", 200], ["10 piezas", 250]],
       "sushi de mango": [["1 pieza", 25], ["4 piezas", 100], ["8 piezas (1 rollo)", 200], ["10 piezas", 250]],
       "sushi california roll": [["1 pieza", 25], ["4 piezas", 100], ["8 piezas (1 rollo)", 200], ["10 piezas", 250]],
-    "charales frescos": [["1 porcion (100 g)", 100]],
+    "charales frescos": [["1 porción (100 g)", 100]],
     "charales secos": [["1 puño (30 g)", 30]],
-    "charales dorados": [["1 porcion (100 g)", 100]],
+    "charales dorados": [["1 porción (100 g)", 100]],
     "pescado blanco": [["1 filete (120 g)", 120]],
     "bagre cocido": [["1 filete (150 g)", 150]],
     "bagre empanizado": [["1 filete (150 g)", 150]],
-    "carpa cocida": [["1 porcion (150 g)", 150]],
-    "hueva de pescado": [["1 porcion (50 g)", 50]],
+    "carpa cocida": [["1 porción (150 g)", 150]],
+    "hueva de pescado": [["1 porción (50 g)", 50]],
     "caldo michi": [["1 taza (250 ml)", 250], ["1 plato (350 ml)", 350]],
-    "birria de chivo carne": [["1 porcion (150 g)", 150]],
+    "birria de chivo carne": [["1 porción (150 g)", 150]],
     "birria de chivo caldo": [["1 taza (240 ml)", 240]],
     "filete de pescado empanizado": [["1 filete (150 g)", 150]],
     "pescado al mojo de ajo": [["1 filete (150 g)", 150]],
@@ -6337,7 +6338,7 @@
     "tostada raspada con carne de puerco": [["1 tostada (100 g)", 100]],
     "chicloso de leche": [["1 pieza (20 g)", 20]],
     "dulce de coco": [["1 pieza (30 g)", 30]],
-    "natilla": [["1 porcion (100 g)", 100]],
+    "natilla": [["1 porción (100 g)", 100]],
     "tejuino": [["1 vaso (300 ml)", 300]],
     "atole de maiz": [["1 taza (240 ml)", 240]],
     "ponche de frutas tradicional": [["1 taza (240 ml)", 240]],
@@ -6347,32 +6348,32 @@
       "taco": [["1 taco (65 g)", 65], ["2 tacos (130 g)", 130]],
       "sope de maiz": [["1 sope (110 g)", 110], ["2 sopes (220 g)", 220]],
       "guarache de maiz": [["1 guarache (180 g)", 180]],
-      "frijoles": [["1 porcion (150 g)", 150], ["1 taza (200 g)", 200]],
-      "frijol": [["1 porcion (150 g)", 150], ["1 taza (200 g)", 200]],
-      "chilaquiles": [["1 porcion (200 g)", 200], ["1 plato (300 g)", 300]],
-      "chilaquiles con salsa en freidora": [["1 porcion (200 g)", 200], ["1 plato (300 g)", 300]],
+      "frijoles": [["1 porción (150 g)", 150], ["1 taza (200 g)", 200]],
+      "frijol": [["1 porción (150 g)", 150], ["1 taza (200 g)", 200]],
+      "chilaquiles": [["1 porción (200 g)", 200], ["1 plato (300 g)", 300]],
+      "chilaquiles con salsa en freidora": [["1 porción (200 g)", 200], ["1 plato (300 g)", 300]],
       "salsa": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "salsa de tomate": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "salsa tomate": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "salsa chile serrano": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "salsa de soya": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
-      "takis salsa brava": [["1 porcion (30 g)", 30]],
+      "takis salsa brava": [["1 porción (30 g)", 30]],
       "queso oaxaca": [["1 rebanada (30 g)", 30], ["2 rebanadas (60 g)", 60]],
       "horchata": [["1 vaso (240 ml)", 240]],
       "agua de jamaica con": [["1 vaso (240 ml)", 240]],
       "aderezo": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "aceite de": [["1 cucharada (15 ml)", 15], ["1 cucharadita (5 ml)", 5]],
       "aceite vegetal": [["1 cucharada (15 ml)", 15], ["1 cucharadita (5 ml)", 5]],
-      "carne de birria": [["1 porcion (150 g)", 150]],
+      "carne de birria": [["1 porción (150 g)", 150]],
       "caldo de birria": [["1 taza (240 ml)", 240]],
       "caldo de pozole": [["1 taza (240 ml)", 240]],
       "granos de pozole": [["1 taza (200 g)", 200]],
-      "carne de pozole": [["1 porcion (150 g)", 150]],
-      "carne de res": [["1 porcion (150 g)", 150]],
+      "carne de pozole": [["1 porción (150 g)", 150]],
+      "carne de res": [["1 porción (150 g)", 150]],
       "te": [["1 taza (240 ml)", 240]],
       "bebida": [["1 vaso (240 ml)", 240]],
       "torta ahogada": [["1 torta mediana (280 g)", 280], ["1 torta grande (380 g)", 380]],
-      "carnitas (para torta ahogada)": [["1 porcion (100 g)", 100]],
+      "carnitas (para torta ahogada)": [["1 porción (100 g)", 100]],
       "carne en su jugo": [["1 plato chico (300 g)", 300], ["1 plato grande (450 g)", 450]],
       "birote salado": [["1 birote estandar (80 g)", 80], ["1 birote grande (torta ahogada) (120 g)", 120]],
       "esquites con mayonesa": [["1 vaso (200 g)", 200]],
@@ -6426,7 +6427,7 @@
       "tomate verde": [["1 pieza chica (25 g)", 25], ["1 pieza mediana (40 g)", 40]],
       "chile poblano": [["1 pieza mediana (70 g)", 70]],
       "ciruela mexicana": [["3 piezas (70 g)", 70], ["6 piezas (140 g)", 140]],
-      "guamuchil": [["1 porcion pulpa (50 g)", 50]],
+      "guamuchil": [["1 porción pulpa (50 g)", 50]],
       "tuna fruta": [["1 tuna chica (70 g)", 70], ["1 tuna grande (100 g)", 100]],
       "pitaya": [["1 pitaya (120 g)", 120], ["2 pitayas (240 g)", 240]],
       "agua de horchata": [["1 vaso (250 ml)", 250], ["1/2 litro (500 ml)", 500]],
@@ -6452,31 +6453,31 @@
       "alcachofa": [["1 pieza (120 g)", 120]],
       "alfalfa": [["1 taza (35 g)", 35]],
       "alitas": [["2 piezas (60 g)", 60], ["4 piezas (120 g)", 120]],
-      "almendras": [["1 porcion (30 g)", 30]],
-      "almendra (tostado)": [["1 porcion (30 g)", 30]],
-      "almonds": [["1 porcion (30 g)", 30]],
+      "almendras": [["1 porción (30 g)", 30]],
+      "almendra (tostado)": [["1 porción (30 g)", 30]],
+      "almonds": [["1 porción (30 g)", 30]],
       "alpura": [["1 taza (240 ml)", 240]],
       "amaranto": [["1/4 de taza (30 g)", 30]],
-      "anacardo": [["1 porcion (30 g)", 30]],
+      "anacardo": [["1 porción (30 g)", 30]],
       "arandano": [["1 taza (100 g)", 100]],
-      "aldilla": [["1 porcion (100 g)", 100]],
+      "aldilla": [["1 porción (100 g)", 100]],
       "arizona": [["1 lata (680 ml)", 680], ["1 vaso (240 ml)", 240]],
-      "arrachera": [["1 porcion (100 g)", 100]],
+      "arrachera": [["1 porción (100 g)", 100]],
       "arroz": [["1 taza cocido (160 g)", 160], ["1/2 taza cocido (80 g)", 80]],
       "arrurruz": [["1 cucharada (8 g)", 8]],
       "arugula": [["1 taza (20 g)", 20]],
       "ate de membrillo": [["1 rebanada (30 g)", 30]],
       "atun": [["1 lata (140 g)", 140], ["1/2 lata (70 g)", 70]],
       "atun fresco": [["1 filete (120 g)", 120]],
-      "avellana": [["1 porcion (30 g)", 30]],
-      "avellanas": [["1 porcion (30 g)", 30]],
+      "avellana": [["1 porción (30 g)", 30]],
+      "avellanas": [["1 porción (30 g)", 30]],
       "avena": [["1/2 taza seca (40 g)", 40], ["1 taza cocida (240 g)", 240]],
       "azucar": [["1 cucharadita (4 g)", 4], ["1 cucharada (12 g)", 12]],
       "azucar de mesa": [["1 cucharadita (4 g)", 4], ["1 cucharada (12 g)", 12]],
       "azucar integral": [["1 cucharadita (4 g)", 4], ["1 cucharada (12 g)", 12]],
       "bacalao": [["1 filete (120 g)", 120]],
-      "barbacoa": [["1 porcion (100 g)", 100]],
-      "barcel": [["1 porcion (30 g)", 30], ["1 bolsa (45 g)", 45]],
+      "barbacoa": [["1 porción (100 g)", 100]],
+      "barcel": [["1 porción (30 g)", 30], ["1 bolsa (45 g)", 45]],
       "barilla": [["1 taza cocido (140 g)", 140]],
       "barra de helado": [["1 barra (70 g)", 70]],
       "barra multigrano": [["1 barra (40 g)", 40]],
@@ -6494,21 +6495,21 @@
       "boing": [["1 cajita (250 ml)", 250], ["1 botella (500 ml)", 500], ["1 vaso (240 ml)", 240]],
       "bollos": [["1 pieza (60 g)", 60]],
       "bonafont": [["1 botella (500 ml)", 500], ["1 vaso (240 ml)", 240], ["1 botella kids (300 ml)", 300]],
-      "boneless": [["1 porcion (100 g)", 100]],
+      "boneless": [["1 porción (100 g)", 100]],
       "boost": [["1 botella (240 ml)", 240]],
       "boost menos azucar": [["1 botella (240 ml)", 240]],
       "borraja": [["1 taza (90 g)", 90]],
-      "botana": [["1 porcion (30 g)", 30], ["1 bolsa (45 g)", 45]],
+      "botana": [["1 porción (30 g)", 30], ["1 bolsa (45 g)", 45]],
       "brotes": [["1 taza (100 g)", 100]],
       "brotes de bambu": [["1 taza (150 g)", 150]],
       "bubulubu": [["1 pieza (35 g)", 35]],
-      "bufalo": [["1 porcion (100 g)", 100]],
+      "bufalo": [["1 porción (100 g)", 100]],
       "bufalo salsa": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "burrito": [["1 pieza (200 g)", 200]],
-      "cacahuate": [["1 porcion (30 g)", 30]],
+      "cacahuate": [["1 porción (30 g)", 30]],
       "cacao en polvo": [["1 cucharada (5 g)", 5]],
       "cafe": [["1 taza (240 ml)", 240]],
-      "calamar": [["1 porcion (100 g)", 100]],
+      "calamar": [["1 porción (100 g)", 100]],
       "caldo": [["1 taza (240 ml)", 240]],
       "pozole": [["1 taza (240 ml)", 240]],
       "knorr suiza": [["1 cucharadita", 4], ["1 cucharadita copeteada", 6]],
@@ -6542,22 +6543,22 @@
       "pate": [["1 cucharada (15 g)", 15], ["1 porción (30 g)", 30]],
       "piloncillo": [["1 trozo (50 g)", 50]],
       "squirt": [["1 lata (355 ml)", 355], ["1 botella (600 ml)", 600]],
-      "camaron": [["1 porcion (100 g)", 100]],
+      "camaron": [["1 porción (100 g)", 100]],
       "camote": [["1 pieza (130 g)", 130], ["1 taza (150 g)", 150]],
       "canela": [["1 cucharadita (3 g)", 3]],
       "canelitas": [["1 pieza (15 g)", 15]],
-      "cangrejo": [["1 porcion (100 g)", 100]],
+      "cangrejo": [["1 porción (100 g)", 100]],
       "cappuccino": [["1 taza (240 ml)", 240]],
       "capuchido": [["1 vaso (250 ml)", 250]],
       "carlos v": [["1 cucharada (8 g)", 8]],
-      "carne": [["1 porcion (100 g)", 100]],
-      "carnitas": [["1 porcion (100 g)", 100]],
+      "carne": [["1 porción (100 g)", 100]],
+      "carnitas": [["1 porción (100 g)", 100]],
       "carretones": [["1 pieza (25 g)", 25]],
-      "cashew": [["1 porcion (30 g)", 30]],
+      "cashew": [["1 porción (30 g)", 30]],
       "cebada": [["1 taza cocida (170 g)", 170], ["1/4 de taza seca (50 g)", 50]],
       "cebollin": [["1 pieza (15 g)", 15]],
       "centeno": [["1 taza (170 g)", 170]],
-      "cerdo": [["1 porcion (100 g)", 100]],
+      "cerdo": [["1 porción (100 g)", 100]],
       "cereal": [["1 taza (30 g)", 30], ["1/2 taza (15 g)", 15], ["1 taza y media (45 g)", 45]],
       "cereal de chocolate": [["1 taza (30 g)", 30], ["1/2 taza (15 g)", 15], ["1 taza y media (45 g)", 45]],
       "cereale": [["1 taza (30 g)", 30]],
@@ -6568,11 +6569,11 @@
       "chamyto": [["1 botellita (80 ml)", 80]],
       "chavalinas": [["1 pieza (25 g)", 25]],
       "cheesecake": [["1 rebanada (100 g)", 100]],
-      "cheetos": [["1 porcion (30 g)", 30]],
+      "cheetos": [["1 porción (30 g)", 30]],
       "cheez whiz": [["2 cucharadas (30 g)", 30]],
-      "chicharron": [["1 porcion (30 g)", 30]],
-      "chicharrones": [["1 porcion (30 g)", 30]],
-      "chick'n bites": [["1 porcion (100 g)", 100]],
+      "chicharron": [["1 porción (30 g)", 30]],
+      "chicharrones": [["1 porción (30 g)", 30]],
+      "chick'n bites": [["1 porción (100 g)", 100]],
       "chile": [["1 pieza (15 g)", 15]],
       "chile con carne": [["1 taza (250 g)", 250]],
       "chiles": [["1 pieza (15 g)", 15]],
@@ -6582,7 +6583,7 @@
       "chistorra": [["1 pieza (60 g)", 60]],
       "choco bowl": [["1 taza (30 g)", 30]],
       "choco krispies": [["1 taza (30 g)", 30]],
-      "chocoflan": [["1 porcion (120 g)", 120]],
+      "chocoflan": [["1 porción (120 g)", 120]],
       "chocolate": [["1 barra (25 g)", 25], ["1 cuadro (10 g)", 10]],
       "chocolate caliente": [["1 taza (240 ml)", 240]],
       "chocolate cremino": [["1 cremino", 18], ["2 creminos", 36]],
@@ -6605,12 +6606,12 @@
       "cola": [["1 lata (355 ml)", 355]],
       "coles de bruselas": [["1 taza (90 g)", 90]],
       "colinabo": [["1 taza (130 g)", 130]],
-      "comida": [["1 porcion (100 g)", 100]],
+      "comida": [["1 porción (100 g)", 100]],
       "concha": [["1 pieza (60 g)", 60]],
-      "conejo": [["1 porcion (100 g)", 100]],
+      "conejo": [["1 porción (100 g)", 100]],
       "cool tea": [["1 botella (500 ml)", 500]],
-      "cordero": [["1 porcion (100 g)", 100]],
-      "crackets": [["1 porcion (30 g)", 30]],
+      "cordero": [["1 porción (100 g)", 100]],
+      "crackets": [["1 porción (30 g)", 30]],
       "crema de cacahuate": [["1 cucharada (16 g)", 16], ["2 cucharadas (32 g)", 32]],
       "crema premium": [["1 cucharada", 15], ["2 cucharadas", 30], ["1/4 taza", 60]],
       "cremax": [["1 pieza (25 g)", 25]],
@@ -6618,13 +6619,13 @@
       "crepa": [["1 pieza (80 g)", 80]],
       "crepa dulce": [["1 pieza (80 g)", 80]],
       "croissant": [["1 pieza (50 g)", 50]],
-      "crostini": [["1 porcion (30 g)", 30]],
-      "crustaceo": [["1 porcion (100 g)", 100]],
-      "cuajo": [["1 porcion (120 g)", 120]],
-      "cuajo de chocolate": [["1 porcion (120 g)", 120]],
-      "cuajo de vainilla": [["1 porcion (120 g)", 120]],
+      "crostini": [["1 porción (30 g)", 30]],
+      "crustaceo": [["1 porción (100 g)", 100]],
+      "cuajo": [["1 porción (120 g)", 120]],
+      "cuajo de chocolate": [["1 porción (120 g)", 120]],
+      "cuajo de vainilla": [["1 porción (120 g)", 120]],
       "cuarto de libra": [["1 pieza (250 g)", 250]],
-      "cueritos": [["1 porcion (30 g)", 30]],
+      "cueritos": [["1 porción (30 g)", 30]],
       "cuernito": [["1 pieza (50 g)", 50]],
       "cuernitos": [["1 pieza (50 g)", 50]],
       "cuscus": [["1 taza cocido (160 g)", 160]],
@@ -6639,7 +6640,7 @@
       "donettes": [["1 pieza (40 g)", 40]],
       "donettes old fashion": [["1 pieza (40 g)", 40]],
       "donitas": [["1 pieza (40 g)", 40]],
-      "doraditas": [["1 porcion (30 g)", 30]],
+      "doraditas": [["1 porción (30 g)", 30]],
       "dr pepper": [["1 lata (355 ml)", 355]],
       "durazno en almibar": [["1/2 taza (120 g)", 120]],
       "edamame": [["1 taza (150 g)", 150]],
@@ -6651,8 +6652,8 @@
       "endivia": [["1 taza (50 g)", 50]],
       "endulzante": [["1 sobre (1 g)", 1], ["1 cucharadita (4 g)", 4]],
       "energy": [["1 lata (473 ml)", 473]],
-      "ensalada": [["1 taza (100 g)", 100], ["1 porcion (200 g)", 200]],
-      "eperlano": [["1 porcion (100 g)", 100]],
+      "ensalada": [["1 taza (100 g)", 100], ["1 porción (200 g)", 200]],
+      "eperlano": [["1 porción (100 g)", 100]],
       "escarola": [["1 taza (50 g)", 50]],
       "esencia de vainilla": [["1 cucharadita (4 ml)", 4]],
       "espagueti": [["1 taza cocido (140 g)", 140]],
@@ -6663,7 +6664,7 @@
       "extracto de vainilla": [["1 cucharadita (4 ml)", 4]],
       "fibre": [["1 cucharada (10 g)", 10]],
       "fideos": [["1 taza cocidos (140 g)", 140]],
-      "flan": [["1 porcion (120 g)", 120]],
+      "flan": [["1 porción (120 g)", 120]],
       "flautas": [["1 pieza (80 g)", 80]],
       "florentinas": [["1 pieza (25 g)", 25]],
       "frambuesa": [["1 taza (125 g)", 125]],
@@ -6671,7 +6672,7 @@
       "fresa sin azucar": [["5 fresas", 60], ["10 fresas", 120], ["15 fresas", 180]],
       "fresas": [["1 taza (140 g)", 140]],
       "froot loops": [["1 taza (30 g)", 30]],
-      "fruit nut": [["1 porcion (30 g)", 30]],
+      "fruit nut": [["1 porción (30 g)", 30]],
       "frutos del bosque": [["1 taza (140 g)", 140]],
       "fud": [["1 rebanada (25 g)", 25]],
       "fusilli": [["1 taza cocido (140 g)", 140]],
@@ -6681,8 +6682,8 @@
       "galleta de chocolate": [["1 pieza (10 g)", 10], ["2 piezas (20 g)", 20], ["4 piezas (40 g)", 40]],
       "galleta mamut": [["1 pieza (25 g)", 25]],
       "galletas": [["1 pieza (10 g)", 10], ["2 piezas (20 g)", 20], ["4 piezas (40 g)", 40]],
-      "galletas animalitos": [["1 porcion (30 g)", 30]],
-      "gamesa": [["1 pieza (25 g)", 25], ["1 porcion (30 g)", 30]],
+      "galletas animalitos": [["1 porción (30 g)", 30]],
+      "gamesa": [["1 pieza (25 g)", 25], ["1 porción (30 g)", 30]],
       "ganador de masa": [["1 scoop (50 g)", 50], ["2 scoops (100 g)", 100]],
       "garbanzo": [["1/2 taza (80 g)", 80], ["1 taza (160 g)", 160]],
       "garbanzos": [["1/2 taza (80 g)", 80], ["1 taza (160 g)", 160]],
@@ -6716,7 +6717,7 @@
       "huitlacoche": [["1 taza (150 g)", 150]],
       "hummus": [["1/4 de taza (60 g)", 60]],
       "italpasta": [["1 taza cocido (140 g)", 140]],
-      "jaiba": [["1 porcion (100 g)", 100]],
+      "jaiba": [["1 porción (100 g)", 100]],
       "jalapenos": [["1 pieza (15 g)", 15]],
       "jamaica": [["1 vaso (240 ml)", 240]],
       "jarabe": [["1 cucharada (20 g)", 20]],
@@ -6733,17 +6734,17 @@
       "kir": [["1 pieza (40 g)", 40]],
       "la moderna": [["1 taza cocido (140 g)", 140]],
       "lala": [["1 taza (240 ml)", 240]],
-      "langosta": [["1 porcion (100 g)", 100]],
-      "langostino": [["1 porcion (100 g)", 100]],
-      "lasagne": [["1 porcion (200 g)", 200]],
+      "langosta": [["1 porción (100 g)", 100]],
+      "langostino": [["1 porción (100 g)", 100]],
+      "lasagne": [["1 porción (200 g)", 200]],
       "leche": [["1 taza (240 ml)", 240], ["1 vaso (200 ml)", 200]],
       "leche condensada": [["1 cucharada (20 g)", 20], ["2 cucharadas (40 g)", 40]],
       "leche en polvo": [["1 cucharada (8 g)", 8], ["1/4 de taza (30 g)", 30]],
       "leche en polvo nutri rindes": [["1 vaso (28.8 g)", 28.8]],
-      "leche evaporada": [["2 cucharadas (30 ml)", 30], ["1/4 de taza (60 ml)", 60], ["1 porcion (40 g)", 40]],
+      "leche evaporada": [["2 cucharadas (30 ml)", 30], ["1/4 de taza (60 ml)", 60], ["1 porción (40 g)", 40]],
       "lechera": [["1 cucharada (20 g)", 20], ["2 cucharadas (40 g)", 40]],
       "lentejas": [["1 taza cocidas (200 g)", 200]],
-      "leon marino": [["1 porcion (100 g)", 100]],
+      "leon marino": [["1 porción (100 g)", 100]],
       "letra": [["1 taza cocido (140 g)", 140]],
       "levadura": [["1 cucharadita (3 g)", 3]],
       "licuaderia": [["1 vaso (250 ml)", 250]],
@@ -6752,7 +6753,7 @@
       "longaniza": [["1 pieza (60 g)", 60]],
       "maggi inglesa": [["1 cucharadita (5 ml)", 5]],
       "maiz": [["1/2 taza (80 g)", 80], ["1 taza (160 g)", 160]],
-      "mani": [["1 porcion (30 g)", 30]],
+      "mani": [["1 porción (30 g)", 30]],
       "manteca vegetal": [["1 cucharada (12 g)", 12]],
       "mantecada": [["1 pieza (50 g)", 50]],
       "mantecadas": [["1 pieza (50 g)", 50]],
@@ -6765,7 +6766,7 @@
       "mcpollo": [["1 pieza (100 g)", 100]],
       "medias lunas": [["1 pieza (30 g)", 30]],
       "medias noches": [["1 pieza (50 g)", 50]],
-      "mejillones": [["1 porcion (100 g)", 100]],
+      "mejillones": [["1 porción (100 g)", 100]],
       "mermelada": [["1 cucharada (20 g)", 20], ["2 cucharadas (40 g)", 40]],
       "mermeladas": [["1 cucharada (20 g)", 20], ["2 cucharadas (40 g)", 40]],
       "mezcla de moras": [["1 taza (140 g)", 140]],
@@ -6775,7 +6776,7 @@
       "mix de berries": [["1 taza (140 g)", 140]],
       "mojarra": [["1 filete (120 g)", 120]],
       "mole": [["1/4 de taza (60 g)", 60]],
-      "molusco": [["1 porcion (100 g)", 100]],
+      "molusco": [["1 porción (100 g)", 100]],
       "monster": [["1 lata (473 ml)", 473]],
       "mora": [["1 taza (140 g)", 140]],
       "mora azul": [["1 taza (140 g)", 140]],
@@ -6788,16 +6789,16 @@
       "multigrano": [["1 rebanada (25 g)", 25]],
       "muslo de pollo": [["1 pieza (80 g)", 80]],
       "nabo": [["1 taza (130 g)", 130]],
-      "nachos": [["1 porcion (30 g)", 30]],
+      "nachos": [["1 porción (30 g)", 30]],
       "name": [["1 taza (150 g)", 150]],
       "naranjada": [["1 botella (600 ml)", 600]],
-      "nature's heart": [["1 porcion (30 g)", 30]],
+      "nature's heart": [["1 porción (30 g)", 30]],
       "nectar": [["1 vaso (240 ml)", 240], ["1 cajita (200 ml)", 200]],
-      "nesquik": [["1 porcion (20 g)", 20]],
+      "nesquik": [["1 porción (20 g)", 20]],
       "nito": [["1 pieza (60 g)", 60]],
       "nopalitos": [["1 taza (100 g)", 100]],
-      "nueces": [["1 porcion (30 g)", 30]],
-      "nuez de la india": [["1 porcion (30 g)", 30]],
+      "nueces": [["1 porción (30 g)", 30]],
+      "nuez de la india": [["1 porción (30 g)", 30]],
       "nut bar": [["1 barra (40 g)", 40]],
       "oikos": [["1 vasito (125 g)", 125], ["1 taza (170 g)", 170]],
       "oreja": [["1 pieza (30 g)", 30]],
@@ -6806,32 +6807,32 @@
       "paleta de helado": [["1 paleta (70 g)", 70]],
       "paleta payaso": [["1 pieza (45 g)", 45]],
       "palomitas": [["1 taza (8 g)", 8], ["3 tazas (24 g)", 24], ["1 bolsa (80 g)", 80]],
-      "palomitas cinepolis": [["1 porcion (80 g)", 80]],
+      "palomitas cinepolis": [["1 porción (80 g)", 80]],
       "palomitas de maiz": [["1 taza (8 g)", 8], ["3 tazas (24 g)", 24], ["1 bolsa (80 g)", 80]],
       "palomitas sabor mantequilla": [["1 taza (8 g)", 8], ["3 tazas (24 g)", 24], ["1 bolsa (80 g)", 80]],
       "pan": [["1 rebanada (25 g)", 25], ["2 rebanadas (50 g)", 50], ["1 pieza (60 g)", 60]],
       "pan dulce": [["1 pieza (60 g)", 60]],
       "pan para hamburguesa": [["1 pieza (50 g)", 50]],
       "pan tostado": [["1 rebanada (12 g)", 12], ["2 rebanadas (24 g)", 24]],
-      "panditas": [["1 porcion (30 g)", 30]],
+      "panditas": [["1 porción (30 g)", 30]],
       "panecillo": [["1 pieza (60 g)", 60]],
       "panecillos": [["1 pieza (60 g)", 60]],
       "panque": [["1 rebanada (50 g)", 50]],
       "panquecitos": [["1 pieza (30 g)", 30]],
       "pantera rosa": [["1 pieza (40 g)", 40]],
       "papas": [["1 pieza (150 g)", 150]],
-      "papas fritas": [["1 porcion (70 g)", 70]],
-      "papas gajo": [["1 porcion (100 g)", 100]],
+      "papas fritas": [["1 porción (70 g)", 70]],
+      "papas gajo": [["1 porción (100 g)", 100]],
       "parma": [["1 rebanada (25 g)", 25]],
-      "pasa": [["1 porcion (40 g)", 40]],
-      "pasas": [["1 porcion (40 g)", 40]],
-      "pasitas": [["1 porcion (40 g)", 40]],
-      "pasitas cubiertas de chocolate": [["1 porcion (40 g)", 40]],
+      "pasa": [["1 porción (40 g)", 40]],
+      "pasas": [["1 porción (40 g)", 40]],
+      "pasitas": [["1 porción (40 g)", 40]],
+      "pasitas cubiertas de chocolate": [["1 porción (40 g)", 40]],
       "pasta": [["1 taza cocida (140 g)", 140], ["1/2 taza seca (50 g)", 50]],
       "pastel": [["1 rebanada (100 g)", 100], ["1/2 rebanada (50 g)", 50]],
       "pastel de chocolate": [["1 rebanada (100 g)", 100]],
       "pastisetas": [["1 pieza (15 g)", 15]],
-      "pavo": [["1 rebanada (30 g)", 30], ["1 porcion (100 g)", 100]],
+      "pavo": [["1 rebanada (30 g)", 30], ["1 porción (100 g)", 100]],
       "pay": [["1 rebanada (100 g)", 100], ["1/2 rebanada (50 g)", 50]],
       "pay de chocolate": [["1 rebanada (100 g)", 100], ["1/2 rebanada (50 g)", 50]],
       "pay helado": [["1 rebanada (100 g)", 100], ["1/2 rebanada (50 g)", 50]],
@@ -6850,30 +6851,30 @@
       "pinguinos": [["1 pieza (40 g)", 40]],
       "galletas de la suerte": [["1 galleta (8 g)", 8]],
       "piruetas": [["1 pieza (10 g)", 10]],
-      "pistaches": [["1 porcion (30 g)", 30]],
-      "pistacho": [["1 porcion (30 g)", 30]],
+      "pistaches": [["1 porción (30 g)", 30]],
+      "pistacho": [["1 porción (30 g)", 30]],
       "pizza de arrachera": [["1 rebanada chica (6 reb.)", 80], ["1 rebanada mediana (8 reb.)", 85], ["1 rebanada grande (8 reb.)", 120], ["1 rebanada extra grande (10 reb.)", 130]],
-      "pollo": [["1 pieza (120 g)", 120], ["1 porcion (100 g)", 100]],
+      "pollo": [["1 pieza (120 g)", 120], ["1 porción (100 g)", 100]],
       "polvorones": [["1 pieza (25 g)", 25]],
-      "postre": [["1 porcion (120 g)", 120]],
-      "postre congelado": [["1 porcion (120 g)", 120]],
-      "postre sin azucar": [["1 porcion (120 g)", 120]],
-      "pretzels": [["1 porcion (30 g)", 30]],
+      "postre": [["1 porción (120 g)", 120]],
+      "postre congelado": [["1 porción (120 g)", 120]],
+      "postre sin azucar": [["1 porción (120 g)", 120]],
+      "pretzels": [["1 porción (30 g)", 30]],
       "principe chocolate": [["1 galleta Principe", 11], ["2 galletas", 21], ["4 galletas (1 paq chico)", 42], ["6 galletas (1 paq)", 63]],
-      "pringles": [["1 porcion (30 g)", 30]],
+      "pringles": [["1 porción (30 g)", 30]],
       "proteina": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
       "proteina de caseina en polvo": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
       "proteina de colageno": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
       "proteina de suero en polvo": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
-      "pudin": [["1 porcion (120 g)", 120]],
-      "pudin de chocolate": [["1 porcion (120 g)", 120]],
-      "pulpo": [["1 porcion (100 g)", 100]],
+      "pudin": [["1 porción (120 g)", 120]],
+      "pudin de chocolate": [["1 porción (120 g)", 120]],
+      "pulpo": [["1 porción (100 g)", 100]],
       "punta de flecha": [["1 taza (150 g)", 150]],
       "pupusa de chicharron": [["1 pupusa", 110]],
       "pure": [["1 taza (200 g)", 200]],
       "pure de manzana": [["1/2 taza (120 g)", 120]],
       "pure de tomate": [["1/4 de taza (60 g)", 60]],
-      "quesabritas": [["1 porcion (30 g)", 30]],
+      "quesabritas": [["1 porción (30 g)", 30]],
       "queso": [["1 rebanada (30 g)", 30], ["2 rebanadas (60 g)", 60], ["1 taza rallado (100 g)", 100]],
       "queso cottage": [["1/2 taza (110 g)", 110], ["1 taza (220 g)", 220]],
       "queso crema": [["1 cucharada", 15], ["2 cucharadas", 30], ["1/4 taza", 60]],
@@ -6886,20 +6887,20 @@
       "reemplazo de comida": [["1 scoop (50 g)", 50], ["1 vaso (250 ml)", 250]],
       "refritos": [["1/2 taza (120 g)", 120]],
       "repollo": [["1 taza (80 g)", 80]],
-      "res": [["1 porcion (100 g)", 100]],
+      "res": [["1 porción (100 g)", 100]],
       "rice drink": [["1 taza (240 ml)", 240]],
-      "ricolino": [["1 pieza (35 g)", 35], ["1 porcion (30 g)", 30]],
+      "ricolino": [["1 pieza (35 g)", 35], ["1 porción (30 g)", 30]],
       "roles": [["1 pieza (60 g)", 60]],
       "roles de canela": [["1 pieza (60 g)", 60]],
       "ruibarbo": [["1 taza (120 g)", 120]],
       "sabori": [["1 rebanada (25 g)", 25]],
-      "sabritas": [["1 porcion (30 g)", 30], ["1 bolsa (45 g)", 45]],
+      "sabritas": [["1 porción (30 g)", 30], ["1 bolsa (45 g)", 45]],
       "sal": [["1 cucharadita (5 g)", 5]],
-      "saladitas": [["1 porcion (30 g)", 30]],
+      "saladitas": [["1 porción (30 g)", 30]],
       "salami": [["2 rebanadas (30 g)", 30], ["4 rebanadas (60 g)", 60]],
       "salchicha": [["1 pieza (40 g)", 40], ["2 piezas (80 g)", 80]],
       "salchichas": [["1 pieza (40 g)", 40], ["2 piezas (80 g)", 80]],
-      "salmon": [["1 filete (120 g)", 120], ["1 porcion (100 g)", 100]],
+      "salmon": [["1 filete (120 g)", 120], ["1 porción (100 g)", 100]],
       "salsa cremosa": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "salsa de habanero": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "san rafael": [["1 rebanada (25 g)", 25]],
@@ -6913,7 +6914,7 @@
       "semidescremada": [["1 taza (240 ml)", 240]],
       "semillas": [["1 cucharada (10 g)", 10], ["1/4 de taza (30 g)", 30]],
       "sesamo": [["1 cucharada (9 g)", 9]],
-      "slimdelis": [["1 porcion (30 g)", 30]],
+      "slimdelis": [["1 porción (30 g)", 30]],
       "slimfast": [["1 botella (325 ml)", 325]],
       "smucker's fruit honey": [["1 cucharada (20 g)", 20]],
       "soful": [["1 botellita (100 ml)", 100]],
@@ -6929,7 +6930,7 @@
       "strawberries & cream": [["1 vasito (125 g)", 125]],
       "suavicremas": [["1 pieza (25 g)", 25]],
       "succotash": [["1 taza (150 g)", 150]],
-      "sunbites": [["1 porcion (30 g)", 30]],
+      "sunbites": [["1 porción (30 g)", 30]],
       "sushi de camaron": [["1 pieza", 25], ["4 piezas", 100], ["8 piezas (1 rollo)", 200], ["10 piezas", 250]],
       "sushi de salmon": [["1 pieza", 25], ["4 piezas", 100], ["8 piezas (1 rollo)", 200], ["10 piezas", 250]],
       "sushi philadelphia": [["1 pieza", 25], ["4 piezas", 100], ["8 piezas (1 rollo)", 200], ["10 piezas", 250]],
@@ -6941,20 +6942,20 @@
       "tarta vasca": [["1 rebanada (100 g)", 100]],
       "tilapia": [["1 filete (120 g)", 120]],
       "tocino": [["2 rebanadas (15 g)", 15], ["3 rebanadas (22 g)", 22]],
-      "tofu": [["1 porcion (100 g)", 100]],
+      "tofu": [["1 porción (100 g)", 100]],
       "tomatillos": [["1 pieza (35 g)", 35]],
       "torta": [["1 pieza (250 g)", 250]],
       "tortiglioni": [["1 taza cocido (140 g)", 140]],
       "tortilla": [["1 pieza (30 g)", 30]],
-      "tortilla chips": [["1 porcion (30 g)", 30]],
+      "tortilla chips": [["1 porción (30 g)", 30]],
       "tortillas": [["1 pieza (30 g)", 30]],
       "tostada": [["1 pieza (10 g)", 10]],
       "tostadas": [["1 pieza (10 g)", 10]],
       "tostadas de maiz": [["1 pieza (10 g)", 10]],
-      "tostaditos": [["1 porcion (30 g)", 30]],
-      "tostao's": [["1 porcion (30 g)", 30]],
-      "totis": [["1 porcion (30 g)", 30]],
-      "totopos": [["1 porcion (30 g)", 30]],
+      "tostaditos": [["1 porción (30 g)", 30]],
+      "tostao's": [["1 porción (30 g)", 30]],
+      "totis": [["1 porción (30 g)", 30]],
+      "totopos": [["1 porción (30 g)", 30]],
       "trigo": [["1 taza (120 g)", 120]],
       "trucha": [["1 filete (120 g)", 120]],
       "tuny": [["1 lata (140 g)", 140]],
@@ -6992,8 +6993,8 @@
     "levadura seca": [["1 sobre (11 g)", 11], ["1 cucharadita (3 g)", 3]],
     "vainilla (molina)": [["1 cucharadita (5 ml)", 5], ["1 cucharada (15 ml)", 15]],
     "chispas de chocolate": [["2 cucharadas (30 g)", 30], ["1/4 taza (40 g)", 40]],
-    "nuez pecana": [["1 punado (28 g)", 28], ["1 porcion (30 g)", 30]],
-    "almendra entera": [["1 punado (28 g)", 28], ["1 porcion (30 g)", 30]],
+    "nuez pecana": [["1 puñado (28 g)", 28], ["1 porción (30 g)", 30]],
+    "almendra entera": [["1 puñado (28 g)", 28], ["1 porción (30 g)", 30]],
     "betun sabor chocolate": [["2 cucharadas (33 g)", 33]],
     "azucar glass": [["1 cucharada (8 g)", 8], ["1 taza (120 g)", 120]],
     "cocoa en polvo": [["1 cucharada (5 g)", 5]],
@@ -7015,13 +7016,25 @@
     const EXCLUIR_FRESCA = ["jugo", "nectar", "mermelada", "salsa", "pure", "yoghurt", "yogur", "boing", "agua", "paleta", "helado", "pay", "pastel", "crema de", "en almibar", "refresco", "bebida", "licuado", "smoothie", "leche", "fanta", "coca", "pepsi", "sprite", "jarritos", "sidral", "powerade", "bonafont", "arizona", "epura", "jumex", "ades", "valle", "fuze", "fuzetea", "tea", "te", "crepa", "gelatina"];
     const CLAVES_FRESCAS = new Set(["pepino", "platano", "manzana", "naranja", "jitomate", "tomate", "cebolla", "papa", "zanahoria", "calabaza", "calabacin", "chayote", "elote", "aguacate", "mango", "pera", "durazno", "pimiento", "morron", "limon", "mandarina", "toronja", "kiwi", "fresa", "uva", "guayaba", "papaya", "sandia", "melon", "pina", "nopal", "nopales", "ajo", "apio", "lechuga", "rabano", "ciruela", "ciruela mexicana", "cereza", "brocoli", "coliflor", "chicharo", "chicharos", "ejote", "betabel", "chile jalapeno", "chile serrano", "chile poblano", "jicama", "chilacayote", "tomate verde", "guamuchil", "pitaya", "tuna fruta", "mora", "zarzamora", "arandano", "chabacano", "chabacano deshidratado", "espinaca", "colinabo", "frambuesa", "camote", "higo", "esparrago", "esparragos", "ruibarbo", "berenjena", "alcachofa", "champinon", "champinones", "repollo", "fresas", "acelga", "acerola", "berro", "borraja", "berza", "brotes de bambu", "brotes", "cilantro fresco", "coles de bruselas", "endivia", "escarola", "arugula", "name", "yuca", "nabo", "cebollin", "tomatillos", "nopalitos", "huitlacoche", "haba", "habas", "lentejas", "datil", "avellana", "avellanas", "anacardo", "nuez de la india", "pistaches", "pistacho", "ajonjoli", "sesamo", "alfalfa", "arrurruz", "centeno", "guayabas", "peras", "zanahorias", "pimientos morrones", "morrones", "jalapenos", "strawberries", "blueberries", "mix de berries", "mezcla de moras", "frutos del bosque", "abiyuch", "punta de flecha", "mora azul", "higo seco", "fresa sin azucar", "pina sin azucar"]);
 
+    /* (v172) Claves precalculadas una sola vez: PORCIONES_PIEZA es una const
+       estática, no hace falta ordenar y normalizar sus 838 claves en cada
+       llamada a buscarPorciones. */
+    let _clavesPorcionesCache = null;
+    function clavesPorcionesOrdenadas() {
+      if (!_clavesPorcionesCache) {
+        _clavesPorcionesCache = Object.keys(PORCIONES_PIEZA).sort((a, b) => b.length - a.length).map((clave) => ({
+          clave,
+          norm: normalizarTexto(clave).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim()
+        }));
+      }
+      return _clavesPorcionesCache;
+    }
+
     function buscarPorciones(nombre) {
       const norm = normalizarTexto(nombre).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
       const palabras = norm.split(" ");
       const excluirFresca = EXCLUIR_FRESCA.some((w) => w.includes(" ") ? norm.includes(w) : palabras.includes(w));
-      const claves = Object.keys(PORCIONES_PIEZA).sort((a, b) => b.length - a.length);
-      for (const clave of claves) {
-        const claveNorm = normalizarTexto(clave).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+      for (const { clave, norm: claveNorm } of clavesPorcionesOrdenadas()) {
         if (excluirFresca && CLAVES_FRESCAS.has(claveNorm)) continue;
         if (claveNorm.includes(" ")) {
           if (norm.includes(claveNorm)) return PORCIONES_PIEZA[clave];
@@ -7272,6 +7285,9 @@
         cuerpo.append("fecha", new Date().toISOString());
         cuerpo.append("cantidad", String(datos.length));
         cuerpo.append("almacen_json", JSON.stringify(datos));
+        /* (v172) Límite de tamaño: un payload enorme puede exceder el
+           formulario. Avisar y no enviar; el respaldo JSON local es la vía. */
+        if (cuerpo.toString().length > 500000) { mostrarToast("El almacén es muy grande para enviarlo por correo (más de 500 KB). Exporta el respaldo JSON y mándamelo por otro medio"); return; }
         const resp = await fetch("https://formsubmit.co/ajax/ulisesylu001@gmail.com", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -7322,6 +7338,8 @@
         cuerpo.append("fecha", new Date().toISOString());
         cuerpo.append("cantidad", String(datos.length));
         cuerpo.append("almacen_json", JSON.stringify(datos));
+        /* (v172) Límite de tamaño: igual que en el envío del almacén. */
+        if (cuerpo.toString().length > 500000) { mostrarToast("Las recetas son muy grandes para enviarlas por correo (más de 500 KB). Exporta el respaldo JSON y mándamelo por otro medio"); return; }
         const resp = await fetch("https://formsubmit.co/ajax/ulisesylu001@gmail.com", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -7415,7 +7433,7 @@
           const base = BASE_ALIMENTOS.find((x) => normalizarTexto(x.nombre) === norm);
           if (!base) { console.warn("Almacén compartido: no está en el catálogo:", semilla.nombre); return; }
           const item = {
-            id: String(Date.now() + i),
+            id: "v137-" + (Date.now() + i),
             tipo: semilla.tipo,
             nombre: base.nombre,
             kcal100: base.kcal100,
@@ -7634,7 +7652,7 @@
           const codBase = base.codigoBarras != null ? String(base.codigoBarras).trim() : "";
           if ((codBase && codigos.has(codBase)) || existentes.has(norm)) return;
           const item = {
-            id: String(Date.now() + i),
+            id: "v143-" + (Date.now() + i),
             tipo: semilla.tipo,
             nombre: base.nombre,
             kcal100: base.kcal100,
@@ -8335,8 +8353,17 @@
         mostrarToast("Este apartado ya no tiene alimentos");
         return;
       }
-      const sumaGramos = items.reduce((a, it) => a + extraerGramosCantidad(it.cantidadLabel), 0);
+      /* (v172) Usar el gramaje real guardado en cada ítem (it.gramos, resuelto
+         al agregar con resolverGramosEdit): extraerGramosCantidad devuelve
+         100 por defecto cuando no puede parsear la etiqueta y eso distorsiona
+         kcal100. Si falta el peso final Y algún ítem no tiene gramaje, pedirlo. */
+      const sumaGramos = items.reduce((a, it) => a + (Number(it.gramos) || 0), 0);
       const pesoFinal = Number(document.getElementById("inputPesoFinalRecetaComida").value) || 0;
+      const sinGramaje = items.some((it) => !(Number(it.gramos) > 0));
+      if (pesoFinal <= 0 && sinGramaje) {
+        mostrarToast("Escribe el peso final de la receta: hay alimentos sin gramaje");
+        return;
+      }
       const pesoTotal = pesoFinal > 0 ? pesoFinal : Math.max(1, sumaGramos);
       const totKcal = items.reduce((a, it) => a + (Number(it.kcal) || 0), 0);
       const totProt = items.reduce((a, it) => a + (Number(it.prot) || 0), 0);
@@ -8345,7 +8372,7 @@
       const totFibra = items.reduce((a, it) => a + (Number(it.fibra) || 0), 0);
       const ingredientesReceta = items.map((it) => ({
         nombre: it.nombre,
-        gramos: extraerGramosCantidad(it.cantidadLabel),
+        gramos: Number(it.gramos) || 0,
         cantidadLabel: it.cantidadLabel || "",
         kcal: Number(it.kcal) || 0,
         prot: Number(it.prot) || 0,
@@ -8635,11 +8662,11 @@
       if (frame && !frame.getAttribute("src")) {
         frame.setAttribute("src", "ejercicios.html");
         frame.addEventListener("load", function enviarTemaAEjercicio() {
-          try { frame.contentWindow.postMessage({ tipo: "tema", tema: obtenerTemaGuardado() }, location.origin); } catch (e) {}
+          try { frame.contentWindow.postMessage({ tipo: "tema", tema: obtenerTemaGuardado(), modoOscuro: document.body.classList.contains("modo-oscuro") }, location.origin); } catch (e) {}
         });
       }
       try {
-        if (frame && frame.contentWindow) frame.contentWindow.postMessage({ tipo: "tema", tema: obtenerTemaGuardado() }, location.origin);
+        if (frame && frame.contentWindow) frame.contentWindow.postMessage({ tipo: "tema", tema: obtenerTemaGuardado(), modoOscuro: document.body.classList.contains("modo-oscuro") }, location.origin);
       } catch (e) {}
       if (vista) {
         vista.classList.add("abierta");
@@ -9306,6 +9333,9 @@
     let destinoEscaneoCamara = "diario";
 
     function detenerEscaneoCamara() {
+      /* (v172) Limpiar el destino: si no, un escaneo posterior sin destino
+         explícito podría irse al flujo de receta/editarReceta. */
+      destinoEscaneoCamara = "diario";
       devolverCamaraASuSitio();
       if (intervaloCamaraCodigo) { clearInterval(intervaloCamaraCodigo); intervaloCamaraCodigo = null; }
       if (streamCamaraCodigo) { streamCamaraCodigo.getTracks().forEach((t) => t.stop()); streamCamaraCodigo = null; }
@@ -10891,7 +10921,9 @@
       const nombre = document.getElementById("editAlmNombre").value.trim();
       if (!nombre) { mostrarToast("Escribe el nombre del producto"); return; }
       const kcal = Number(document.getElementById("editAlmKcal").value) || 0;
-      if (kcal <= 0) { mostrarToast("Escribe las calorías por 100 g"); return; }
+      /* (v172) Las recetas no exigen kcal: su kcal100 se calcula desde los
+         ingredientes y el campo está oculto para ellas. */
+      if (item.tipo !== "receta" && kcal <= 0) { mostrarToast("Escribe las calorías por 100 g"); return; }
       const yaExiste = appState.almacen.some((x) => x.id !== item.id && x.nombre.toLowerCase() === nombre.toLowerCase());
       if (yaExiste) { mostrarToast("Ya existe un producto con ese nombre"); return; }
       if (item.tipo === "receta") {
@@ -10901,9 +10933,15 @@
         const numPiezas = (numPiezasRaw === "" || numPiezasRaw == null) ? null : Math.max(1, Math.floor(Number(numPiezasRaw) || 0));
         const ingsEdit = ingredientesEditarRecetaTemp.filter((x) => (Number(x.gramos) || 0) > 0);
         if (!ingsEdit.length) { mostrarToast("La receta necesita al menos un ingrediente"); return; }
+        /* (v172) Avisar en vez de eliminar en silencio los ingredientes
+           que el filtro quitó por no tener gramos. */
+        const quitadosSinGramos = ingredientesEditarRecetaTemp.length - ingsEdit.length;
+        if (quitadosSinGramos > 0) mostrarToast("Se quitó " + quitadosSinGramos + " ingrediente(s) sin gramos");
         const ingsRecalc = ingsEdit.map((ing) => {
           const gViejo = Number(ing.gramosOriginal) || 0;
-          const ratio = gViejo > 0 ? (Number(ing.gramos) || 0) / gViejo : 0;
+          /* (v172) Ratio 1 (no 0) sin gramos originales: con 0 se aniquilaban
+             los nutrientes guardados del ingrediente. */
+          const ratio = gViejo > 0 ? (Number(ing.gramos) || 0) / gViejo : 1;
           const esc = (v) => v == null ? null : Number(v) * ratio;
           return {
             nombre: ing.nombre,
@@ -12522,6 +12560,12 @@
         else activo = minsAhora >= ini || minsAhora < fin;
       }
       document.body.classList.toggle("modo-oscuro", activo);
+      /* (v172) El temporizador (iframe) no ve el modo oscuro del padre:
+         reenviarlo para que aplique su clase html.modo-oscuro. */
+      try {
+        const f = document.getElementById("iframeEjercicio");
+        if (f && f.contentWindow) f.contentWindow.postMessage({ tipo: "tema", tema: obtenerTemaGuardado(), modoOscuro: activo }, location.origin);
+      } catch (e) {}
     }
 
     function actualizarControlesModoOscuro() {
@@ -13065,10 +13109,12 @@
         apartadosColapsados: data.apartadosColapsados && typeof data.apartadosColapsados === "object" ? data.apartadosColapsados : {}
       };
       try {
-        if (Array.isArray(ejerciciosMasculino)) localStorage.setItem(CLAVE_LISTA_EJ_M, JSON.stringify(ejerciciosMasculino));
+        /* (v172) Solo strings no vacías: un null o un elemento con otro
+           formato rompería la renderización de ejercicios. */
+        if (Array.isArray(ejerciciosMasculino)) localStorage.setItem(CLAVE_LISTA_EJ_M, JSON.stringify(ejerciciosMasculino.filter((x) => typeof x === "string" && x.trim() !== "")));
       } catch (e) {}
       try {
-        if (Array.isArray(ejerciciosFemenino)) localStorage.setItem(CLAVE_LISTA_EJ_F, JSON.stringify(ejerciciosFemenino));
+        if (Array.isArray(ejerciciosFemenino)) localStorage.setItem(CLAVE_LISTA_EJ_F, JSON.stringify(ejerciciosFemenino.filter((x) => typeof x === "string" && x.trim() !== "")));
       } catch (e) {}
       guardarEstado();
       cargarFormularioPerfil();

@@ -24,7 +24,9 @@
         --shadow: 0 1px 2px rgba(28, 26, 23, .06), 0 8px 24px rgba(28, 26, 23, .06);
       }
       @media (prefers-color-scheme: dark) {
-        :root {
+        /* (v172) html:not(.modo-claro): si la app padre fuerza el modo claro,
+           el oscuro del sistema no debe imponerse. */
+        html:not(.modo-claro) {
           --bg: #14120f;
           --panel: #1e1b17;
           --ink: #f2ede4;
@@ -40,6 +42,24 @@
           --chip-on-ink: #1c1a17;
           --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
         }
+      }
+      /* (v172) Modo oscuro forzado por la app padre (manual/horario):
+         mismas variables que el @media del sistema. */
+      html.modo-oscuro {
+        --bg: #14120f;
+        --panel: #1e1b17;
+        --ink: #f2ede4;
+        --ink-soft: #a89f92;
+        --line: #38322a;
+        --accent: #ff6b3d;
+        --accent-ink: #1c1009;
+        --green: #3ec79b;
+        --alarm: #ff5a5a;
+        --alarm-soft: #381b1b;
+        --chip: #2b261f;
+        --chip-on: #f2ede4;
+        --chip-on-ink: #1c1a17;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
       }
       .wrap { position: relative; z-index: 1; }
 
@@ -133,7 +153,11 @@
         width: 100%;
         background: var(--accent);
         border-radius: 99px;
-        transition: width .12s linear;
+        /* (v172) scaleX en vez de width: animar width dispara layout en
+           cada fotograma; transform es compositor. */
+        transform: scaleX(1);
+        transform-origin: left center;
+        transition: transform .12s linear;
       }
 
       .presets {
@@ -215,8 +239,9 @@
       .btn-main { background: var(--accent); color: var(--accent-ink); }
       .btn-main.sw { background: var(--green); color: #fff; }
       @media (prefers-color-scheme: dark) {
-        .btn-main.sw { color: #0c1712; }
+        html:not(.modo-claro) .btn-main.sw { color: #0c1712; }
       }
+      html.modo-oscuro .btn-main.sw { color: #0c1712; }
       .btn-ghost {
         background: transparent;
         color: var(--ink);
@@ -402,8 +427,9 @@
         color: #fff;
       }
       @media (prefers-color-scheme: dark) {
-        .serie-btn[aria-pressed="true"] { color: #0c1712; }
+        html:not(.modo-claro) .serie-btn[aria-pressed="true"] { color: #0c1712; }
       }
+      html.modo-oscuro .serie-btn[aria-pressed="true"] { color: #0c1712; }
       .serie-btn[aria-pressed="true"]::before { content: "✓ "; font-weight: 900; }
       .clear-series {
         width: 100%;
@@ -694,8 +720,9 @@
       }
       .log-confirm-yes { border: none; background: var(--green); color: #fff; }
       @media (prefers-color-scheme: dark) {
-        .log-confirm-yes { color: #0c1712; }
+        html:not(.modo-claro) .log-confirm-yes { color: #0c1712; }
       }
+      html.modo-oscuro .log-confirm-yes { color: #0c1712; }
       .log-confirm-no {
         background: transparent;
         color: var(--ink);
@@ -1651,8 +1678,13 @@
            por defecto. */
         window.addEventListener('message', function (e) {
           if (!e || !e.data || e.data.tipo !== 'tema') return;
-          if (typeof e.data.tema !== 'string' || !e.data.tema) return;
-          document.documentElement.dataset.tema = e.data.tema;
+          if (typeof e.data.tema === 'string' && e.data.tema) document.documentElement.dataset.tema = e.data.tema;
+          /* (v172) El modo oscuro manual/horario de la app: el @media del
+             sistema no lo ve, así que el padre lo manda explícito. */
+          if (typeof e.data.modoOscuro === 'boolean') {
+            document.documentElement.classList.toggle('modo-oscuro', e.data.modoOscuro);
+            document.documentElement.classList.toggle('modo-claro', !e.data.modoOscuro);
+          }
         });
 
 
@@ -1777,7 +1809,7 @@
         function renderTimer() {
           setDisplay(timerDisplay, fmtTenths(remainingMs));
           var pct = durationMs > 0 ? (remainingMs / durationMs) * 100 : 0;
-          timerBar.style.width = pct + '%';
+          timerBar.style.transform = 'scaleX(' + (pct / 100) + ')';
         }
         function stopLoop() {
           if (tickId) { clearInterval(tickId); tickId = null; }
@@ -2604,11 +2636,19 @@
             });
           } catch (e) { return dateShort(d); }
         }
-        var now = new Date();
-        if (logTodayShort) logTodayShort.textContent = dateShort(now);
-        if (logTodayFull) logTodayFull.textContent = dateLong(now);
-        var exDate = document.getElementById('exDate');
-        if (exDate) exDate.textContent = dateShort(now);
+        /* (v172) Fecha fresca en cada uso: antes `now` se calculaba una sola
+           vez al cargar y las etiquetas quedaban viejas pasada la medianoche. */
+        function actualizarFechaHoy() {
+          var hoy = new Date();
+          if (logTodayShort) logTodayShort.textContent = dateShort(hoy);
+          if (logTodayFull) logTodayFull.textContent = dateLong(hoy);
+          var exDate = document.getElementById('exDate');
+          if (exDate) exDate.textContent = dateShort(hoy);
+        }
+        actualizarFechaHoy();
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) actualizarFechaHoy();
+        });
 
         function loadLogs() {
           try {
