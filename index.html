@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v174</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v175</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3624,7 +3624,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v174";
+    const VERSION_APP = "v175";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -3949,6 +3949,7 @@
       { nombre: "Pupusa de chicharron con queso", kcal100: 244, prot100: 11.6, carb100: 22.7, gras100: 11.8, fibra100: 2.8, azucar100: 1.3, grasSat100: 4.8, colest100: 31, ingredientes: [{"gramos": 45, "nombre": "Masa de maíz"}, {"gramos": 20, "nombre": "Chicharrón"}, {"gramos": 20, "nombre": "Queso"}, {"gramos": 5, "nombre": "Jitomate"}, {"gramos": 3, "nombre": "Cebolla"}, {"gramos": 2, "nombre": "Aceite"}, {"gramos": 1, "nombre": "Ajo"}, {"gramos": 1, "nombre": "Sal"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 8}, "horno": {"grados": 180, "minutos": 12}, "pasos": ["Mezcla la masa de maíz con el chicharrón, el queso, el jitomate, la cebolla, el ajo y la sal.", "Forma una tortita gruesa con la masa rellena, cuidando que el relleno quede adentro.", "Calienta el aceite en el sartén a fuego medio.", "Cocina la pupusa 4 minutos por cada lado hasta que la masa esté cocida y el queso derretido.", "Sírvela caliente."], "rinde": {"gramosPorcion": 170, "porciones": 6}} },
       { nombre: "Gordita de chicharron (de maiz, frita)", kcal100: 282, prot100: 9, carb100: 28, gras100: 15, fibra100: 3, ingredientes: [{"gramos": 55, "nombre": "Masa de maíz"}, {"gramos": 20, "nombre": "Chicharrón prensado"}, {"gramos": 8, "nombre": "Aceite para freír"}, {"gramos": 7, "nombre": "Queso fresco"}, {"gramos": 6, "nombre": "Salsa"}, {"gramos": 4, "nombre": "Cebolla"}], preparacion: {"freidora": {"grados": 180, "minutos": 10}, "pasos": ["Forma una gordita gruesa con la masa de maíz y rellénala con el chicharrón prensado.", "Fríe la gordita en el aceite para freír hasta que la masa esté dorada y crujiente.", "Abre la gordita por la mitad con cuidado.", "Agrega el queso fresco, la cebolla y la salsa dentro de la gordita y sirve."], "sarten": {"fuego": "medio", "minutos": 8}, "rinde": {"porciones": 6, "gramosPorcion": 150}} },
       { nombre: "Gordita de trigo (de harina, en comal)", kcal100: 295, prot100: 7.5, carb100: 48, gras100: 8, fibra100: 2.5, azucar100: 3, sodio100: 320, grasSat100: 2.5, ingredientes: [{"gramos": 60, "nombre": "Harina de trigo"}, {"gramos": 8, "nombre": "Manteca"}, {"gramos": 2, "nombre": "Azúcar"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 1, "nombre": "Polvo para hornear"}, {"gramos": 28, "nombre": "Agua tibia"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 6}, "pasos": ["Mezcla la harina de trigo con la sal, el azúcar y el polvo para hornear.", "Agrega la manteca y deshazla con los dedos hasta que parezca arena.", "Añade el agua tibia poco a poco y amasa hasta que la masa quede suave.", "Forma bolitas, aplástalas en tortitas gruesas y déjalas reposar 10 minutos.", "Cuece cada gordita en el comal a fuego medio, 3 minutos por lado, hasta que se infle y dore."], "rinde": {"porciones": 6, "gramosPorcion": 90}} },
+      { nombre: "Ensalada de col y zanahoria (sin mayonesa)", kcal100: 32, prot100: 1, carb100: 7, gras100: 0.2, fibra100: 2.6, azucar100: 4, sodio100: 120, ingredientes: [{"gramos": 60, "nombre": "Col rallada"}, {"gramos": 35, "nombre": "Zanahoria rallada"}, {"gramos": 4, "nombre": "Jugo de limón"}, {"gramos": 1, "nombre": "Sal"}], preparacion: {"pasos": ["Ralla la col y la zanahoria en tiras finas.", "Mézclalas en un tazón grande.", "Agrega el jugo de limón y la sal, y revuelve bien.", "Déjala reposar 10 minutos en el refrigerador antes de servir."], "rinde": {"porciones": 4, "gramosPorcion": 100}} },
       { nombre: "Guarache (de maiz, con frijoles y queso)", kcal100: 200, prot100: 7, carb100: 26, gras100: 8, fibra100: 3.5, ingredientes: [{"gramos": 55, "nombre": "Masa de maíz"}, {"gramos": 20, "nombre": "Frijoles refritos"}, {"gramos": 12, "nombre": "Queso fresco"}, {"gramos": 3, "nombre": "Aceite vegetal"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 5, "nombre": "Salsa roja"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 4}, "pasos": ["Mezcla la masa de maíz con la sal y forma una tortilla gruesa y ovalada.", "Calienta una sartén a fuego medio con un poco de aceite vegetal.", "Cuece el guarache 4 minutos por ambos lados hasta que dore ligeramente.", "Úntalo con los frijoles refritos, agrega el queso fresco y la salsa roja.", "Sirve el guarache bien caliente."], "rinde": {"porciones": 4, "gramosPorcion": 200}} },
       { nombre: "Sope (de maiz, con frijoles y queso)", kcal100: 177, prot100: 5, carb100: 28, gras100: 5.5, fibra100: 4, ingredientes: [{"gramos": 55, "nombre": "Masa de maíz"}, {"gramos": 20, "nombre": "Frijoles refritos"}, {"gramos": 10, "nombre": "Queso fresco"}, {"gramos": 3, "nombre": "Aceite vegetal"}, {"gramos": 1, "nombre": "Sal"}, {"gramos": 6, "nombre": "Salsa roja"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 4}, "pasos": ["Mezcla la masa de maíz con la sal y forma una tortilla gruesa.", "Pellizca los bordes para formar el sope.", "Calienta una sartén a fuego medio con un poco de aceite vegetal.", "Cuece el sope 4 minutos por ambos lados hasta que dore ligeramente.", "Úntalo con los frijoles refritos, agrega el queso fresco y la salsa roja.", "Sirve el sope bien caliente."], "rinde": {"porciones": 6, "gramosPorcion": 150}} },
       { nombre: "Quesadilla de tortilla de maiz (con queso Oaxaca)", kcal100: 231.3, prot100: 10.6, carb100: 21.5, gras100: 11.9, fibra100: 3.1, azucar100: 1.6, sodio100: 179.5, grasSat100: 4.9, ingredientes: [{"gramos": 45, "nombre": "Tortilla de maíz"}, {"gramos": 35, "nombre": "Queso Oaxaca"}, {"gramos": 8, "nombre": "Salsa"}, {"gramos": 4, "nombre": "Cebolla"}, {"gramos": 3, "nombre": "Aceite"}, {"gramos": 1, "nombre": "Epazote"}], preparacion: {"sarten": {"fuego": "medio", "minutos": 5}, "pasos": ["Calienta el aceite en la sartén y pasa la tortilla de maíz para ablandarla.", "Coloca el queso Oaxaca con el epazote sobre la mitad de la tortilla.", "Dobla la tortilla y cocina hasta que el queso se derrita.", "Sirve con la salsa y la cebolla."], "rinde": {"porciones": 4, "gramosPorcion": 100}} },
@@ -6240,6 +6241,7 @@
     "duro grande": [["1 duro grande", 30], ["2 duros grandes", 60], ["3 duros grandes", 90]],
     "gordita de nata": [["1 gordita de nata", 75], ["2 gorditas de nata", 150]],
     "gordita de trigo": [["1 gordita de trigo (90 g)", 90], ["2 gorditas de trigo", 180]],
+    "ensalada de col y zanahoria": [["1 taza (100 g)", 100], ["1 porción (200 g)", 200]],
     "hamburguesa de res": [["1 chica (10 cm)", 150], ["1 mediana (12 cm)", 250], ["1 grande (14 cm)", 350]],
     "hamburguesa de pollo": [["1 chica (10 cm)", 150], ["1 mediana (12 cm)", 250], ["1 grande (14 cm)", 350]],
     "hamburguesa de camaron": [["1 chica (10 cm)", 150], ["1 mediana (12 cm)", 250], ["1 grande (14 cm)", 350]],
@@ -6696,6 +6698,7 @@
       "glaseado de chocolate": [["2 cucharadas (35 g)", 35], ["1 cucharada (18 g)", 18]],
       "gordita de chicharron": [["1 gordita (110 g)", 110]],
       "gordita de trigo": [["1 gordita de trigo (90 g)", 90], ["2 gorditas de trigo", 180]],
+      "ensalada de col y zanahoria": [["1 taza (100 g)", 100], ["1 porción (200 g)", 200]],
       "granola": [["1/4 de taza (30 g)", 30]],
       "grasa animal": [["1 cucharada (12 g)", 12]],
       "guacamole": [["1/4 de taza (60 g)", 60]],
