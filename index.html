@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v190</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v191</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -2947,6 +2947,11 @@
         </div>
       </div>
       <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">Solo tus alimentos y recetas guardados en el Almacén.</p>
+      <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+        <button type="button" id="btnGuardadosRecientes" class="btn btn-soft" style="flex: 1;">Recientes</button>
+        <button type="button" id="btnGuardadosRecetas" class="btn btn-soft" style="flex: 1;">Mis recetas</button>
+        <button type="button" id="btnGuardadosTodos" class="btn btn-soft" style="flex: 1;">Todos</button>
+      </div>
       <div class="form-group">
         <input type="text" id="buscarAlmacenModal" class="input" placeholder="Buscar en tus guardados..." />
       </div>
@@ -3118,6 +3123,7 @@
       </div>
 
       <div id="listaIngredientesTemp" style="margin-bottom: 10px;"></div>
+      <div id="totalRecetaTemp" style="font-size: 14px; font-weight: 800; margin-bottom: 10px;"></div>
       <button type="button" id="btnGuardarRecetaFinal" class="btn btn-primary" style="width: 100%;">Guardar receta en almacén</button>
     </div>
   </div>
@@ -3423,6 +3429,7 @@
           <div id="seccionEditarIngredientesReceta" style="margin-top: 10px;">
             <div class="form-label">Ingredientes (edita los gramos o quita uno)</div>
             <div id="listaIngredientesEditarReceta"></div>
+            <div id="totalEditarReceta" style="font-size: 14px; font-weight: 800; margin: 8px 0;"></div>
             <div style="background: var(--bg-soft); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); margin-top: 8px;">
               <div class="form-label">Añadir un ingrediente</div>
               <div class="form-group">
@@ -3625,7 +3632,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v190";
+    const VERSION_APP = "v191";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -10538,12 +10545,30 @@
       renderizarResultadosNuevo(e.target.value);
     }, 150));
 
+    let modoGuardadosModal = "todos";
     function renderizarAlmacenModal(filtro) {
       const q = String(filtro || "").trim().toLowerCase();
       const qn = normalizarTexto(q);
       const cont = document.getElementById("listaAlmacenModal");
       cont.innerHTML = "";
-      const lista = ordenarResultadosBusqueda(obtenerCatalogoCombinado().filter((it) => (it.origen === "Almacén" || it.origen === "Receta") && coincideBusqueda(it.nombreNorm || normalizarTexto(it.nombre || ""), qn)), q);
+      // (v191) Recientes: productos guardados/escaneados por el usuario,
+      // ordenados por uso reciente en el diario; Mis recetas: solo recetas.
+      let baseGuardados = obtenerCatalogoCombinado().filter((it) => it.origen === "Almacén" || it.origen === "Receta");
+      if (modoGuardadosModal === "recetas") baseGuardados = baseGuardados.filter((it) => it.origen === "Receta");
+      let lista;
+      if (modoGuardadosModal === "recientes") {
+        const ordenReciente = new Map();
+        (appState.recientes || []).forEach((r, i) => { const k = normalizarTexto(r.nombre || ""); if (!ordenReciente.has(k)) ordenReciente.set(k, i); });
+        lista = baseGuardados
+          .filter((it) => coincideBusqueda(it.nombreNorm || normalizarTexto(it.nombre || ""), qn))
+          .sort((a, b) => {
+            const ia = ordenReciente.has(a.nombreNorm) ? ordenReciente.get(a.nombreNorm) : 9999;
+            const ib = ordenReciente.has(b.nombreNorm) ? ordenReciente.get(b.nombreNorm) : 9999;
+            return ia - ib;
+          });
+      } else {
+        lista = ordenarResultadosBusqueda(baseGuardados.filter((it) => coincideBusqueda(it.nombreNorm || normalizarTexto(it.nombre || ""), qn)), q);
+      }
       if (!lista.length) {
         cont.innerHTML = q
           ? `<p class="empty-text">Sin coincidencias en tus guardados.</p>
@@ -10582,6 +10607,17 @@
     document.getElementById("buscarAlmacenModal").addEventListener("input", debounce((e) => {
       renderizarAlmacenModal(e.target.value);
     }, 150));
+    [["btnGuardadosRecientes", "recientes"], ["btnGuardadosRecetas", "recetas"], ["btnGuardadosTodos", "todos"]].forEach(([id, modo]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        modoGuardadosModal = modo;
+        ["btnGuardadosRecientes", "btnGuardadosRecetas", "btnGuardadosTodos"].forEach((x) => {
+          const b = document.getElementById(x);
+          b.style.background = x === id ? "var(--primary)" : "";
+          b.style.color = x === id ? "#ffffff" : "";
+        });
+        renderizarAlmacenModal(document.getElementById("buscarAlmacenModal").value);
+      });
+    });
 
     // Recientes: "Usar" abre el detalle con los gramos en blanco para que el
     // usuario escriba la cantidad (antes agregaba directo con la cantidad
@@ -10758,6 +10794,14 @@
       const suma = ingredientesEditarRecetaTemp.reduce((a, b) => a + (Number(b.gramos) || 0), 0);
       const inp = document.getElementById("editAlmPesoFinal");
       if (inp && suma > 0) inp.value = Math.round(suma * 10) / 10;
+      const totEd = document.getElementById("totalEditarReceta");
+      if (totEd) {
+        const kcalEd = ingredientesEditarRecetaTemp.reduce((a, ing) => {
+          const ratio = (Number(ing.gramosOriginal) || 0) > 0 ? (Number(ing.gramos) || 0) / Number(ing.gramosOriginal) : 1;
+          return a + (Number(ing.kcal) || 0) * ratio;
+        }, 0);
+        totEd.textContent = ingredientesEditarRecetaTemp.length ? `Total: ${fmtNum(suma, 0)} g · ${fmtNum(kcalEd, 0)} kcal` : "";
+      }
     }
 
     function renderizarIngredientesEditarReceta() {
@@ -11516,6 +11560,11 @@
       const sumaTemp = ingredientesRecetaTemp.reduce((a, b) => a + (Number(b.gramos) || 0), 0);
       const inpPesoTemp = document.getElementById("recetaPesoFinal");
       if (inpPesoTemp && sumaTemp > 0) inpPesoTemp.value = Math.round(sumaTemp * 10) / 10;
+      const totTemp = document.getElementById("totalRecetaTemp");
+      if (totTemp) {
+        const kcalTemp = ingredientesRecetaTemp.reduce((a, b) => a + (Number(b.kcal) || 0), 0);
+        totTemp.textContent = ingredientesRecetaTemp.length ? `Total: ${fmtNum(sumaTemp, 0)} g · ${fmtNum(kcalTemp, 0)} kcal` : "";
+      }
       ingredientesRecetaTemp.forEach((ing, idx) => {
         const row = document.createElement("div");
         row.className = "alimento-item";
