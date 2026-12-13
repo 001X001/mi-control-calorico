@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v186</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v187</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3624,7 +3624,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v186";
+    const VERSION_APP = "v187";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -3922,7 +3922,7 @@
       { nombre: "Activia Natural sin Azucar (Danone)", kcal100: 70, prot100: 4.7, carb100: 6, gras100: 3, fibra100: 0 },
       { nombre: "Activia Ciruela Pasa (Danone)", kcal100: 68, prot100: 2.3, carb100: 11.5, gras100: 1.4, fibra100: 0 },
       { nombre: "Activia Zero Ciruela Pasa (Danone)", kcal100: 54, prot100: 2.4, carb100: 7.6, gras100: 1.5, fibra100: 0 },
-      { nombre: "Leche condensada (La Lechera)", kcal100: 321, prot100: 7.9, carb100: 54.4, gras100: 8.7, fibra100: 0, codigoBarras: "7501058618696", ingredientesEtiqueta: ["leche de vaca", "azucar pasteurizados (grasa butirica, proteinas de leche)"] },
+      { nombre: "Leche condensada (La Lechera)", kcal100: 307, prot100: 6.4, carb100: 59, gras100: 5, fibra100: 0, azucar100: 59, sodio100: 100, grasSat100: 2.8, codigoBarras: "7501058631961", ingredientesEtiqueta: ["leche de vaca", "azucar pasteurizados (grasa butirica, proteinas de leche)"] },
       { nombre: "Leche condensada Light (La Lechera)", kcal100: 282, prot100: 7.7, carb100: 62, gras100: 0.3, fibra100: 0, codigoBarras: "7501058619570", ingredientesEtiqueta: ["leche de vaca", "azucar pasteurizados (grasa butirica, proteinas de leche)"] },
       { nombre: "Choco Roles (Marinela)", kcal100: 352, prot100: 4, carb100: 58, gras100: 12, fibra100: 2.4, codigoBarras: "7501030480723", ingredientesEtiqueta: ["AZÚCAR","LECHE RECONSTITUIDA (21%)","JARABE DE MAÍZ DE ALTA FRUCTOSA","HARINA DE TRIGO (GLUTEN)","GRASA VEGETAL","HUEVO","COCOA","JARABE DE MAíZ","GLICERINA","SORBITOL (2 g/100g)","PURÉ DE PIÑA (2%)","ALMIDÓN MODIFICADO","SÓLIDOS DE LA LECHE","PECTINA","ALMIDÓN","BENZOATO DE SODIO","ÁCIDO CÍTRICO","ÉSTERES DE PROPILENGLICOL Y ÉSTERES DE POLIGLICEROL DE ÁCIDOS GRASOS","ESTEAROIL LACTILATO DE SODIO","SAL YODADA","LECITINA DE SOYA","CANELA","PROPIONATO SÓDICO","MONO Y DIGLICERIDOS","ACIDO SÓRBICO","MONOESTEARATO DE SORBITÁN","POLISORBATO 60","SABORIZANTE ARTIFICIAL Y NATURAL","GOMA XANTANA","AMARILLO 5","AMARILLO 6","CMC SÓDICA. PUEDE CONTENER: AJONJOLÍ","NUEZ","ALMENDRA","COCO","CACAHUATE"] },
       { nombre: "Galleta Mamut (Gamesa)", kcal100: 460, prot100: 5, carb100: 68.4, gras100: 18.5, fibra100: 0 },
@@ -6693,6 +6693,7 @@
       "galleta mamut": [["1 pieza (25 g)", 25]],
       "galletas": [["1 pieza (10 g)", 10], ["2 piezas (20 g)", 20], ["4 piezas (40 g)", 40]],
       "galletas animalitos": [["1 porción (30 g)", 30]],
+      "leche condensada (la lechera)": [["1 cucharada (20 g)", 20], ["1 porción (30 g)", 30], ["1 bolsa (209 g)", 209]],
       "media crema nestlé": [["1 cucharada (15 ml)", 15], ["1/4 de taza (60 ml)", 60], ["1/2 taza (120 ml)", 120]],
       "queso crema philadelphia ligero": [["1 cucharada (15 g)", 15], ["1/4 de barra (45 g)", 45], ["1 barra (180 g)", 180]],
       "galletas de animalitos sabor vainilla (aurrera)": [["1 puñado (30 g)", 30], ["1 taza (45 g)", 45]],
@@ -9417,9 +9418,13 @@
             const codigos = await detector.detect(video);
             if (codigos && codigos.length) {
               const codigo = codigos[0].rawValue;
+              // (v187) Guardar el destino ANTES de detener: detenerEscaneoCamara
+              // lo reinicia a "diario" y el escaneo de receta nunca llegaba
+              // a la receta (se iba al flujo del Diario).
+              const destino = destinoEscaneoCamara;
               detenerEscaneoCamara();
-              if (destinoEscaneoCamara === "receta") { procesarCodigoEscaneadoReceta(codigo); return; }
-              if (destinoEscaneoCamara === "editarReceta") { procesarCodigoEscaneadoEditarReceta(codigo); return; }
+              if (destino === "receta") { procesarCodigoEscaneadoReceta(codigo); return; }
+              if (destino === "editarReceta") { procesarCodigoEscaneadoEditarReceta(codigo); return; }
               document.getElementById("inputCodigoBarras").value = codigo;
               document.getElementById("btnBuscarCodigoBarras").click();
             }
