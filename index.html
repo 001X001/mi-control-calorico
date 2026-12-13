@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v191</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v192</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3632,7 +3632,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v191";
+    const VERSION_APP = "v192";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -14620,7 +14620,7 @@
     // (el nombre del caché del sw.js ES la versión de la app).
     async function versionRemotaSw() {
       try {
-        const resp = await fetch("./sw.js", { cache: "no-store", signal: AbortSignal.timeout(15000) });
+        const resp = await fetch("./sw.js?u=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(15000) });
         if (!resp.ok) return null;
         const txt = await resp.text();
         const m = txt.match(/mi-control-calorico-(v\d+)/);
