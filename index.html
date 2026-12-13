@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v181</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v182</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3624,7 +3624,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v181";
+    const VERSION_APP = "v182";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -6249,14 +6249,9 @@
     "ensalada de col y zanahoria": [["1 taza (100 g)", 100], ["1 porción (200 g)", 200]],
       "pastel de chocolate con betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
     "pastel de chocolate sin betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
-    "pastel de chocolate con betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
-      "pastel de chocolate sin betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
       "pastel de vainilla con betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
     "pastel de vainilla sin betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
-    "pastel de vainilla con betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
-      "pastel de vainilla sin betún": [["1 rebanada (80 g)", 80], ["1 rebanada grande (120 g)", 120]],
       "cacahuate": [["1 cacahuate (0.86 g)", 0.86], ["2 cacahuates (1.72 g)", 1.72], ["3 cacahuates (2.58 g)", 2.58], ["4 cacahuates (3.44 g)", 3.44], ["5 cacahuates (4.3 g)", 4.3], ["10 cacahuates (8.6 g)", 8.6], ["1 puñado (30 g)", 30]],
-    "chicharrón de harina": [["1 ruedita (10 g)", 10], ["2 rueditas (20 g)", 20], ["3 rueditas (30 g)", 30], ["4 rueditas (40 g)", 40], ["1 palito (0.45 g)", 0.45], ["2 palitos (0.9 g)", 0.9], ["3 palitos (1.35 g)", 1.35], ["4 palitos (1.8 g)", 1.8]],
     "chicharrón de harina": [["1 ruedita (10 g)", 10], ["2 rueditas (20 g)", 20], ["3 rueditas (30 g)", 30], ["4 rueditas (40 g)", 40], ["1 palito (0.45 g)", 0.45], ["2 palitos (0.9 g)", 0.9], ["3 palitos (1.35 g)", 1.35], ["4 palitos (1.8 g)", 1.8]],
     "hamburguesa de res": [["1 chica (10 cm)", 150], ["1 mediana (12 cm)", 250], ["1 grande (14 cm)", 350]],
     "hamburguesa de pollo": [["1 chica (10 cm)", 150], ["1 mediana (12 cm)", 250], ["1 grande (14 cm)", 350]],
@@ -6291,7 +6286,6 @@
       "huevo": [["1 huevo", 50], ["2 huevos", 100], ["3 huevos", 150]],
       "tortilla de maiz": [["1 tortilla de maiz (10 cm)", 15], ["1 tortilla de maiz (12 cm)", 20], ["1 tortilla de maiz (14 cm)", 25], ["1 tortilla de maiz (16 cm)", 35]],
       "tortilla de harina": [["1 tortilla de harina (10 cm)", 20], ["1 tortilla de harina (12 cm)", 25], ["1 tortilla de harina (14 cm)", 35], ["1 tortilla de harina (16 cm)", 45]],
-      "pan de caja": [["1 rebanada de pan", 25], ["2 rebanadas", 50], ["3 rebanadas", 75]],
       "bolillo": [["1 bolillo", 60], ["2 bolillos", 120]],
       "telera": [["1 telera", 90], ["2 teleras", 180]],
       "betabel": [["1 betabel chico", 80], ["1 betabel mediano", 150], ["1 betabel grande", 250]],
@@ -6313,11 +6307,9 @@
       "cereza": [["10 cerezas", 80], ["20 cerezas", 160]],
       "jamon": [["1 rebanada de jamon", 20], ["2 rebanadas", 40], ["3 rebanadas", 60]],
       "queso panela": [["1 rebanada de queso panela", 30], ["2 rebanadas", 60]],
-      "galleta maria": [["1 galleta maria", 5], ["5 galletas", 23], ["10 galletas", 45]],
       "brocoli": [["1 taza de brocoli", 150], ["2 tazas", 300]],
       "crema de brocoli": [["1 taza (150 g)", 150], ["2 tazas (300 g)", 300]],
       "coliflor": [["1 taza de coliflor", 100], ["2 tazas", 200]],
-      "chicharo": [["1 taza de chicharos", 145]],
       "ejote": [["1 taza de ejotes", 100]],
       "pizza": [["1 rebanada chica (6 reb.)", 80], ["2 rebanadas chica", 160], ["1 rebanada mediana (8 reb.)", 85], ["2 rebanadas mediana", 170], ["1 rebanada grande (8 reb.)", 120], ["2 rebanadas grande", 240], ["1 rebanada extra grande (10 reb.)", 130], ["2 rebanadas extra grande", 260]],
       "pizza hawaiana (lena)": [["1 rebanada chica (1/8)", 80], ["1 rebanada mediana (1/10)", 90], ["1 rebanada grande (1/12)", 105]],
@@ -6528,7 +6520,6 @@
       "bufalo": [["1 porción (100 g)", 100]],
       "bufalo salsa": [["1 cucharada (15 g)", 15], ["2 cucharadas (30 g)", 30]],
       "burrito": [["1 pieza (200 g)", 200]],
-      "cacahuate": [["1 cacahuate (0.86 g)", 0.86], ["2 cacahuates (1.72 g)", 1.72], ["3 cacahuates (2.58 g)", 2.58], ["4 cacahuates (3.44 g)", 3.44], ["5 cacahuates (4.3 g)", 4.3], ["10 cacahuates (8.6 g)", 8.6], ["1 puñado (30 g)", 30]],
       "cacao en polvo": [["1 cucharada (5 g)", 5]],
       "cafe": [["1 taza (240 ml)", 240]],
       "calamar": [["1 porción (100 g)", 100]],
@@ -6536,7 +6527,6 @@
       "pozole": [["1 taza (240 ml)", 240]],
       "knorr suiza": [["1 cucharadita", 4], ["1 cucharadita copeteada", 6]],
       "knorr tomate": [["1 cucharadita", 4]],
-      "knorr suiza cubo": [["1 cubo", 10.5]],
       "jugo maggi": [["1 cucharadita (5 ml)", 5]],
       "salsa valentina": [["1 cucharada (5 g)", 5]],
       "salsa bufalo": [["1 cucharada (15 g)", 15]],
@@ -6607,10 +6597,7 @@
       "choco krispies": [["1 taza (30 g)", 30]],
       "chocoflan": [["1 porción (120 g)", 120]],
       "chocolate": [["1 barra (25 g)", 25], ["1 cuadro (10 g)", 10]],
-      "chocolate caliente": [["1 taza (240 ml)", 240]],
-      "chocolate cremino": [["1 cremino", 18], ["2 creminos", 36]],
       "chocolate en polvo": [["1 cucharada (8 g)", 8]],
-      "chocolate hershey": [["1 barra Zero (17 g)", 17], ["1 barra normal (40 g)", 40], ["1 barra King Size (60 g)", 60]],
       "chocolate para mesa": [["1 tableta (90 g)", 90]],
       "chocolate turin": [["1 tableta", 90]],
       "chocolatines": [["1 pieza (25 g)", 25]],
@@ -6621,7 +6608,6 @@
       "cocina mestiza": [["1/4 de taza (60 g)", 60]],
       "coco": [["1 trozo (45 g)", 45], ["1/4 de taza rallado (20 g)", 20]],
       "coco rallado": [["1 trozo (45 g)", 45], ["1/4 de taza rallado (20 g)", 20]],
-      "coco sin azucar": [["1 trozo (45 g)", 45], ["1/4 de taza rallado (20 g)", 20]],
       "cocoa": [["1 cucharada (5 g)", 5]],
       "coctel de frutas": [["1/2 taza (120 g)", 120]],
       "coffee mate": [["1 cucharada (9 g)", 9]],
@@ -6700,7 +6686,6 @@
       "fusilli": [["1 taza cocido (140 g)", 140]],
       "fuzetea": [["1 botella (500 ml)", 500], ["1 vaso (240 ml)", 240]],
       "galleta": [["1 pieza (10 g)", 10], ["2 piezas (20 g)", 20], ["4 piezas (40 g)", 40]],
-      "galleta de avena": [["1 pieza (15 g)", 15]],
       "galleta de chocolate": [["1 pieza (10 g)", 10], ["2 piezas (20 g)", 20], ["4 piezas (40 g)", 40]],
       "galleta mamut": [["1 pieza (25 g)", 25]],
       "galletas": [["1 pieza (10 g)", 10], ["2 piezas (20 g)", 20], ["4 piezas (40 g)", 40]],
@@ -6713,8 +6698,6 @@
       "glaseado": [["2 cucharadas (35 g)", 35], ["1 cucharada (18 g)", 18]],
       "glaseado de chocolate": [["2 cucharadas (35 g)", 35], ["1 cucharada (18 g)", 18]],
       "gordita de chicharron": [["1 gordita (110 g)", 110]],
-      "gordita de trigo": [["1 gordita de trigo (90 g)", 90], ["2 gorditas de trigo", 180]],
-      "ensalada de col y zanahoria": [["1 taza (100 g)", 100], ["1 porción (200 g)", 200]],
       "granola": [["1/4 de taza (30 g)", 30]],
       "grasa animal": [["1 cucharada (12 g)", 12]],
       "guacamole": [["1/4 de taza (60 g)", 60]],
@@ -6750,7 +6733,6 @@
       "jugo": [["1 vaso (240 ml)", 240], ["1 cajita (200 ml)", 200]],
       "jugo de manzana": [["1 vaso (240 ml)", 240], ["1 cajita (200 ml)", 200]],
       "jugo de uva": [["1 vaso (240 ml)", 240], ["1 cajita (200 ml)", 200]],
-      "jugo sin azucar": [["1 vaso (240 ml)", 240], ["1 cajita (200 ml)", 200]],
       "jumex": [["1 vaso (240 ml)", 240], ["1 cajita (200 ml)", 200]],
       "kefir": [["1 vaso (200 ml)", 200], ["1 taza (240 ml)", 240]],
       "kellogs surtido": [["1 taza (30 g)", 30]],
@@ -6877,19 +6859,15 @@
       "piruetas": [["1 pieza (10 g)", 10]],
       "pistaches": [["1 porción (30 g)", 30]],
       "pistacho": [["1 porción (30 g)", 30]],
-      "pizza de arrachera": [["1 rebanada chica (6 reb.)", 80], ["1 rebanada mediana (8 reb.)", 85], ["1 rebanada grande (8 reb.)", 120], ["1 rebanada extra grande (10 reb.)", 130]],
       "pollo": [["1 pieza (120 g)", 120], ["1 porción (100 g)", 100]],
       "polvorones": [["1 pieza (25 g)", 25]],
       "postre": [["1 porción (120 g)", 120]],
       "postre congelado": [["1 porción (120 g)", 120]],
-      "postre sin azucar": [["1 porción (120 g)", 120]],
       "pretzels": [["1 porción (30 g)", 30]],
       "principe chocolate": [["1 galleta Principe", 11], ["2 galletas", 21], ["4 galletas (1 paq chico)", 42], ["6 galletas (1 paq)", 63]],
       "pringles": [["1 porción (30 g)", 30]],
       "proteina": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
-      "proteina de caseina en polvo": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
       "proteina de colageno": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
-      "proteina de suero en polvo": [["1 scoop (30 g)", 30], ["2 scoops (60 g)", 60]],
       "pudin": [["1 porción (120 g)", 120]],
       "pudin de chocolate": [["1 porción (120 g)", 120]],
       "pulpo": [["1 porción (100 g)", 100]],
@@ -6984,7 +6962,6 @@
       "trucha": [["1 filete (120 g)", 120]],
       "tuny": [["1 lata (140 g)", 140]],
       "vemex": [["1 pieza (50 g)", 50]],
-      "verdura": [["1 taza (100 g)", 100]],
       "verduras": [["1 taza (100 g)", 100]],
       "vinagre": [["1 cucharada (15 ml)", 15]],
       "vitalinea": [["1 vasito (125 g)", 125]],
@@ -7000,7 +6977,6 @@
       "yogur congelado": [["1 taza (130 g)", 130]],
       "yogur de chocolate": [["1 yogur (125 g)", 125], ["1 vaso (200 g)", 200], ["1 taza (240 g)", 240]],
       "yogur natural sin azucar": [["1 yogur (125 g)", 125], ["1 vaso (200 g)", 200], ["1 taza (240 g)", 240]],
-      "yogur sin azucar": [["1 yogur (125 g)", 125], ["1 vaso (200 g)", 200], ["1 taza (240 g)", 240]],
       "yogurt": [["1 yogur (125 g)", 125], ["1 vaso (200 g)", 200], ["1 taza (240 g)", 240]],
       "yoplait mini": [["1 vasito (100 g)", 100]],
       "yuca": [["1 taza (200 g)", 200]],
