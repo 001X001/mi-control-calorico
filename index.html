@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v188</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v189</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3625,7 +3625,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v188";
+    const VERSION_APP = "v189";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -10717,6 +10717,14 @@
     // Edicion de ingredientes de recetas: copia de trabajo con los macros
     // totales de cada ingrediente y sus gramos originales (para reescalar).
     let ingredientesEditarRecetaTemp = [];
+    // (v189) El peso final de la receta es la suma de los gramos de sus
+    // ingredientes; se actualiza solo al editar/agregar/quitar.
+    function actualizarPesoFinalEditarReceta() {
+      const suma = ingredientesEditarRecetaTemp.reduce((a, b) => a + (Number(b.gramos) || 0), 0);
+      const inp = document.getElementById("editAlmPesoFinal");
+      if (inp && suma > 0) inp.value = Math.round(suma * 10) / 10;
+    }
+
     function renderizarIngredientesEditarReceta() {
       const cont = document.getElementById("listaIngredientesEditarReceta");
       if (!cont) return;
@@ -10734,10 +10742,16 @@
         `;
         row.querySelector("input").addEventListener("input", (ev) => {
           ingredientesEditarRecetaTemp[idx].gramos = Math.max(0, Number(ev.target.value) || 0);
+          // (v189) Kcal de la fila en vivo y peso final = suma de gramos.
+          const ing2 = ingredientesEditarRecetaTemp[idx];
+          const ratio2 = (Number(ing2.gramosOriginal) || 0) > 0 ? ing2.gramos / Number(ing2.gramosOriginal) : 1;
+          row.querySelector(".alimento-meta").textContent = `${fmtNum((Number(ing2.kcal) || 0) * ratio2, 0)} kcal`;
+          actualizarPesoFinalEditarReceta();
         });
         row.querySelector("button").onclick = () => {
           ingredientesEditarRecetaTemp.splice(idx, 1);
           renderizarIngredientesEditarReceta();
+          actualizarPesoFinalEditarReceta();
         };
         cont.appendChild(row);
       });
@@ -10931,6 +10945,7 @@
       document.getElementById("editAlmColest").value = item.colest100 == null ? "" : item.colest100;
       ingredientesEditarRecetaTemp = esRecetaEditar && Array.isArray(item.ingredientes) ? item.ingredientes.map((ing) => ({ ...ing, gramosOriginal: Number(ing.gramos) || 0 })) : [];
       renderizarIngredientesEditarReceta();
+      if (esRecetaEditar) actualizarPesoFinalEditarReceta();
       if (esRecetaEditar) {
         document.getElementById("buscarIngEditarReceta").value = "";
         limpiarSeleccionIngredienteEditarReceta();
@@ -11456,11 +11471,16 @@
       });
       limpiarSeleccionIngredienteEditarReceta();
       renderizarIngredientesEditarReceta();
+      actualizarPesoFinalEditarReceta();
     });
 
     function renderizarIngredientesTemp() {
       const cont = document.getElementById("listaIngredientesTemp");
       cont.innerHTML = "";
+      // (v189) Peso final = suma de gramos de los ingredientes.
+      const sumaTemp = ingredientesRecetaTemp.reduce((a, b) => a + (Number(b.gramos) || 0), 0);
+      const inpPesoTemp = document.getElementById("recetaPesoFinal");
+      if (inpPesoTemp && sumaTemp > 0) inpPesoTemp.value = Math.round(sumaTemp * 10) / 10;
       ingredientesRecetaTemp.forEach((ing, idx) => {
         const row = document.createElement("div");
         row.className = "alimento-item";
