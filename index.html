@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v189</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v190</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3625,7 +3625,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v189";
+    const VERSION_APP = "v190";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7399,6 +7399,41 @@
     let ingredientesRecetaTemp = [];
     let tipoReporteActual = "diario";
     let fechaReporteAncla = obtenerFechaISO(0);
+
+    /* (v190) Reparación automática de recetas guardadas: el peso final
+       debe ser la suma de gramos de los ingredientes. Si una receta
+       quedó con otro peso (ej. 412 g con ingredientes que suman
+       2,297 g), sus kcal/100 salían disparadas; se recalculan desde
+       los ingredientes al abrir la app. */
+    (function repararRecetasPesoFinal() {
+      let cambios = 0;
+      (appState.almacen || []).forEach((item) => {
+        if (!item || item.tipo !== "receta" || !Array.isArray(item.ingredientes) || !item.ingredientes.length) return;
+        const suma = item.ingredientes.reduce((a, ing) => a + (Number(ing.gramos) || 0), 0);
+        if (!(suma > 0)) return;
+        if (Math.abs((Number(item.pesoFinalG) || 0) - suma) <= 1) return;
+        const tot = (campo) => item.ingredientes.reduce((a, ing) => a + (Number(ing[campo]) || 0), 0);
+        const totExtra = (campo) => {
+          let sumaExtra = 0, hay = false;
+          item.ingredientes.forEach((ing) => { if (ing[campo] != null && ing[campo] !== "") { sumaExtra += Number(ing[campo]) || 0; hay = true; } });
+          return hay ? (sumaExtra / suma) * 100 : null;
+        };
+        item.pesoFinalG = Math.round(suma * 10) / 10;
+        item.kcal100 = (tot("kcal") / suma) * 100;
+        item.prot100 = (tot("prot") / suma) * 100;
+        item.carb100 = (tot("carb") / suma) * 100;
+        item.gras100 = (tot("gras") / suma) * 100;
+        item.fibra100 = (tot("fibra") / suma) * 100;
+        item.azucar100 = totExtra("azucar");
+        item.sodio100 = totExtra("sodio");
+        item.grasSat100 = totExtra("grasSat");
+        item.colest100 = totExtra("colest");
+        cambios++;
+      });
+      if (cambios) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      }
+    })();
 
     function guardarEstado() {
       _catalogoCombinadoCache = null;
