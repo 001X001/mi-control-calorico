@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v183</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v184</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3624,7 +3624,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v183";
+    const VERSION_APP = "v184";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -14502,7 +14502,16 @@
           if (!navigator.serviceWorker.controller) return;
           let recargandoAuto = false;
           navigator.serviceWorker.addEventListener("controllerchange", () => {
-            if (recargandoAuto) { recargandoAuto = false; location.reload(); }
+            if (!recargandoAuto) return;
+            recargandoAuto = false;
+            // (v184) Freno anti-parpadeo: si ya se recargó por actualización
+            // hace menos de 60 s, no recargar otra vez en cadena.
+            try {
+              const ultima = Number(sessionStorage.getItem("recarga-actualizacion") || 0);
+              if (Date.now() - ultima < 60000) return;
+              sessionStorage.setItem("recarga-actualizacion", String(Date.now()));
+            } catch (e) {}
+            location.reload();
           });
           const aplicarSiHayNueva = (worker) => {
             if (!worker || recargandoAuto) return;

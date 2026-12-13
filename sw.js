@@ -1,5 +1,5 @@
 /* Service worker de Mi Control Calórico: guarda la app para usarla sin internet. */
-const CACHE = "mi-control-calorico-v183";
+const CACHE = "mi-control-calorico-v184";
 const FILES = ["./", "./index.html", "./ejercicios.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -16,6 +16,16 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  // (v184) La página y el sw.js van primero a la red: servir el index
+  // viejo desde caché tras actualizar causaba recargas en cadena
+  // (la pantalla parpadeaba). Sin internet se usa la copia guardada.
+  if (e.request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/sw.js")) {
+    e.respondWith(
+      fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true }))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((r) => r || fetch(e.request))
   );
