@@ -2501,7 +2501,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v192</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v193</div>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3632,7 +3632,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v192";
+    const VERSION_APP = "v193";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -9677,7 +9677,13 @@
         const kcal100 = nut ? Number(nut["energy-kcal_100g"]) : NaN;
         if (!prod || !nut || !Number.isFinite(kcal100)) {
           document.getElementById("manualCodigoBarras").style.display = "block";
-          mostrarToast("Producto no encontrado: escribe sus valores de la etiqueta");
+          const nombreUPC = await buscarNombreUPC(cod);
+          if (nombreUPC && !document.getElementById("cbManualNombre").value) {
+            document.getElementById("cbManualNombre").value = nombreUPC;
+            mostrarToast("Sin datos nutrimentales: nombre encontrado, escribe los valores de la etiqueta");
+          } else {
+            mostrarToast("Producto no encontrado: escribe sus valores de la etiqueta");
+          }
           document.getElementById("cbManualNombre").focus();
           return;
         }
@@ -10622,6 +10628,19 @@
     // Recientes: "Usar" abre el detalle con los gramos en blanco para que el
     // usuario escriba la cantidad (antes agregaba directo con la cantidad
     // anterior, sin dejar modificar los gramos).
+    // (v193) Respaldo de códigos: UPCitemdb (gratis, sin llave) solo da
+    // nombre/marca, sin nutrición; sirve para prellenar el alta manual
+    // cuando Open Food Facts no conoce el código.
+    async function buscarNombreUPC(cod) {
+      try {
+        const resp = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(cod)}`, { signal: AbortSignal.timeout(8000) });
+        const data = await resp.json();
+        const item = data && Array.isArray(data.items) && data.items[0];
+        if (!item) return null;
+        return [item.brand, item.title].filter(Boolean).join(" ").trim() || null;
+      } catch (e) { return null; }
+    }
+
     function usarReciente(it) {
       if (!it || !it.nombre) return;
       const norm = normalizarTexto(it.nombre);
