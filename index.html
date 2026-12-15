@@ -951,7 +951,7 @@
     .macro-box.sodio .macro-mini-fill { background: var(--sodium); }
     .macro-box.grasSat .macro-mini-fill { background: var(--satfat); }
     .macro-box.colest .macro-mini-fill { background: var(--cholest); }
-    .macro-meta-line { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
+    .macro-meta-line { font-size: 10.5px; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
 
     /* Macro prioritario que ya llegó a su meta: borde verde y texto verde. El contador sigue subiendo. */
     .macro-box.macro-logrado { outline: 2px solid var(--primary); outline-offset: -2px; }
@@ -2019,7 +2019,7 @@
     .kcal-summary-row { margin-bottom: 4px; }
     .progress-track { margin-bottom: 6px; }
     .macro-box { padding: 5px 4px; }
-    .macro-meta-line { font-size: 12px; margin-top: 2px; }
+    .macro-meta-line { font-size: 10.5px; margin-top: 2px; }
     .ajustes-seccion-titulo {
       font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
       text-transform: uppercase; color: var(--text-muted);
@@ -2661,7 +2661,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v200</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v201</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3740,7 +3740,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v200";
+    const VERSION_APP = "v201";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7959,7 +7959,7 @@
         const texto = tieneDatos ? `${fmtNum(numero, info.dec)} ${info.unidad}` : "Sin datos";
         const meta = appState.perfil[info.metaKey];
         const logrado = meta != null && Number(meta) > 0 && Number(numero) >= Number(meta);
-        const metaTexto = meta != null && Number(meta) > 0 ? (logrado ? `✓ ¡Logrado! · Meta ${fmtNum(meta, info.dec)} ${info.unidad}` : `Meta ${fmtNum(meta, info.dec)} ${info.unidad} · faltan ${fmtNum(Number(meta) - Number(numero), info.dec)} ${info.unidad}`) : "Sin meta";
+        const metaTexto = meta != null && Number(meta) > 0 ? (logrado ? `✓ ¡Logrado! · Meta ${fmtNum(meta, info.dec)}\u00A0${info.unidad}` : `Meta ${fmtNum(meta, info.dec)}\u00A0${info.unidad} · faltan ${fmtNum(Number(meta) - Number(numero), info.dec)}\u00A0${info.unidad}`) : "Sin meta";
         const box = document.createElement("div");
         box.className = `macro-box ${clave}${logrado ? " macro-logrado" : ""}`;
         box.innerHTML = `
