@@ -2559,7 +2559,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v196</div>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v197</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -2911,13 +2911,13 @@
         </div>
       </div>
       <div class="tabs-bar-4" id="tabsBarGuardados">
-        <button type="button" id="tabGuardadosRecientes" class="tab-btn activa" onclick="cambiarTabGuardados('recientes')">Recientes</button>
-        <button type="button" id="tabGuardadosNuevo" class="tab-btn" onclick="cambiarTabGuardados('nuevo')">Catálogo</button>
+        <button type="button" id="tabGuardadosNuevo" class="tab-btn activa" onclick="cambiarTabGuardados('nuevo')">Catálogo</button>
+        <button type="button" id="tabGuardadosRecientes" class="tab-btn" onclick="cambiarTabGuardados('recientes')">Recientes</button>
         <button type="button" id="chipGuardadosAlmacen" class="tab-btn" onclick="abrirGuardadosDesdeBuscador()">Mis guardados</button>
         <button type="button" id="chipEscanear" class="tab-btn" onclick="abrirEscanearDesdeBuscador()">Escanear</button>
       </div>
 
-      <div id="panelGuardadosNuevo" style="display: none;">
+      <div id="panelGuardadosNuevo">
         <div class="form-group">
           <input type="text" id="buscarNuevoAlimento" class="input" placeholder="Buscar alimento (ej. arroz, manzana, huevo)..." />
         </div>
@@ -2926,7 +2926,7 @@
         <div id="listaResultadosNuevo"></div>
       </div>
 
-      <div id="panelGuardadosRecientes">
+      <div id="panelGuardadosRecientes" style="display: none;">
         <div id="listaRecientesComida"></div>
       </div>
     </div>
@@ -3638,7 +3638,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v196";
+    const VERSION_APP = "v197";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -9526,8 +9526,8 @@
     });
     actualizarBloqueoScroll();
 
-    // v196: el «+» abre directo el buscador con chips
-    // (Recientes | Catálogo | Mis guardados | Escanear), sin selector intermedio.
+    // v196: el «+» abre directo el buscador con chips, sin selector intermedio.
+    // v197: orden Catálogo | Recientes | Mis guardados | Escanear, abre en Catálogo.
     function abrirSelectorAgregar(nombreComida) {
       if (diaBloqueado(fechaSeleccionada)) { avisarDiaBloqueado(); return; }
       comidaActivaModal = nombreComida;
@@ -9537,7 +9537,7 @@
       document.getElementById("buscarNuevoAlimento").value = "";
       renderizarResultadosNuevo("");
       renderizarRecientesModal();
-      cambiarTabGuardados("recientes");
+      cambiarTabGuardados("nuevo");
       document.getElementById("modalGuardados").classList.add("open");
     }
 
