@@ -1512,6 +1512,22 @@
     .qc-chips-deslizables::-webkit-scrollbar { display:none; }
     .qc-chips-deslizables .qc-chip { flex:0 0 auto; }
     .nav-btn span { white-space:nowrap; }
+    /* v212: favoritos, intercambio, +/- y recetas por calorías */
+    .qc-acciones-top { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 2px; }
+    .qc-panel { border:1px solid var(--border); border-radius:14px; padding:12px; margin-top:10px; background:var(--bg-soft); }
+    .qc-panel .qc-idea { background:var(--bg-card); }
+    .qc-alimento-fila { display:flex; align-items:center; gap:6px; margin:4px 0; }
+    .qc-alimento-fila .qc-alimento-texto { flex:1; min-width:0; }
+    .qc-btn-paso { border:1px solid var(--border); background:var(--bg-soft); color:var(--text-main); border-radius:999px; width:34px; height:34px; min-height:34px; padding:0; font-size:17px; font-weight:800; cursor:pointer; flex-shrink:0; }
+    .qc-btn-cambiar { border:1px solid var(--border); background:var(--bg-soft); color:var(--primary-text); border-radius:999px; padding:6px 10px; min-height:34px; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0; }
+    .qc-intercambio { list-style:none; margin:6px 0 8px -18px; padding:8px; border:1px dashed var(--border); border-radius:10px; background:var(--bg-soft); }
+    .qc-intercambio .qc-resultado-busqueda { margin-top:5px; }
+    .qc-receta-titulo { font-size:16px; font-weight:900; }
+    .qc-preparacion { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
+    .qc-preparacion summary { cursor:pointer; font-weight:800; color:var(--primary-text); }
+    .qc-preparacion ol { margin:8px 0; padding-left:20px; }
+    .qc-preparacion li { margin:4px 0; }
+    .qc-coccion { font-size:13px; margin:4px 0; }
 
     /* Modales */
     .modal-backdrop {
@@ -2302,7 +2318,25 @@
       <div class="card">
         <h2 class="section-title">¿Qué como?</h2>
         <p class="section-subtitle">Ideas con tus alimentos de siempre, según las calorías que quieras comer.</p>
-        <div style="font-size:12px; letter-spacing:1px; color:var(--text-muted); font-weight:700;">TE QUEDAN HOY</div>
+        <div class="qc-acciones-top">
+          <button type="button" class="btn btn-primary qc-btn-chico" id="qcBtnRecetas" onclick="qcAlternarRecetas()">Recetas por calorías</button>
+          <button type="button" class="btn btn-soft qc-btn-chico" id="qcBtnVerFavoritos" onclick="qcAlternarFavoritos()">Ver favoritos</button>
+        </div>
+        <div id="qcPanelRecetas" class="qc-panel" style="display:none;">
+          <b>Recetas por calorías</b>
+          <p class="section-subtitle" style="margin:4px 0 0;">Escoge el nivel y te muestro recetas completas ya escaladas a esas calorías.</p>
+          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsCategoriaRecetas" aria-label="Categoría de recetas"></div>
+          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsRecetas" aria-label="Nivel de calorías de recetas"></div>
+          <div id="qcListaRecetas"></div>
+          <div class="qc-fila" id="qcFilaMasRecetas" style="display:none;">
+            <button type="button" class="btn btn-soft qc-btn-chico" onclick="qcVerMasRecetas()">Ver más recetas</button>
+          </div>
+        </div>
+        <div id="qcPanelFavoritos" class="qc-panel" style="display:none;">
+          <b>Mis favoritos</b>
+          <div id="qcListaFavoritos"></div>
+        </div>
+        <div style="font-size:12px; letter-spacing:1px; color:var(--text-muted); font-weight:700; margin-top:12px;">TE QUEDAN HOY</div>
         <div style="font-size:30px; font-weight:900;"><span id="qcRestantes">0</span> <span style="font-size:15px; color:var(--text-muted);">kcal</span></div>
         <div id="qcNotaProteina" style="font-size:13px; color:var(--text-muted); margin-top:2px;"></div>
         <div style="font-weight:800; margin-top:14px;">Quiero comer…</div>
@@ -2817,7 +2851,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v211</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v212</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3927,7 +3961,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v211";
+    const VERSION_APP = "v212";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -9086,12 +9120,25 @@
     // Destino elegido a mano en Personalizar/Antojo: arranca vacío
     // («Escoger comida» / «Seleccionar apartado») para no agregar por error.
     const qcDestinoElegido = { personalizado: "", antojo: "" };
+    /* v212: opciones editables (ideas, recetas y favoritos comparten
+       +/- gramos, intercambio de alimento y guardar en favoritos). */
+    let qcOpcionesEditables = {}; // clave -> { lista, etiqueta, titulo, indice, destino }
+    let qcIntercambioAbierto = null; // { clave, indice }
+    let qcPanelRecetasAbierto = false;
+    let qcPanelFavoritosAbierto = false;
+    let qcRecetasNivel = 400;
+    let qcRecetasCategoria = "Todas";
+    let qcRecetasVisibles = 12;
+    function qcEsEditable(clave) {
+      return !!clave && (clave.startsWith("idea") || clave.startsWith("receta") || clave.startsWith("favorito"));
+    }
     function qcDestinoCambiado(clave) {
       const sel = document.getElementById("qcApartado-" + clave);
       const btn = document.getElementById("qcBtnAgregar-" + clave);
       if (clave === "personalizado" || clave === "antojo") {
         qcDestinoElegido[clave] = sel ? sel.value : "";
       }
+      if (qcOpcionesEditables[clave]) qcOpcionesEditables[clave].destino = sel ? sel.value : "";
       if (btn) btn.disabled = !(sel && sel.value);
     }
 
@@ -9562,24 +9609,521 @@
       if (Math.abs(total - objetivo) > objetivo * 0.18) return null;
       return lista;
     }
-    function qcHtmlOpcion(lista, indice, conAgregar, etiqueta) {
+
+    /* ===== v212: favoritos, intercambio, +/- y recetas ===== */
+    const QC_CLAVE_FAVORITOS = "queComoFavoritos-v1";
+    function qcLeerFavoritos() {
+      try {
+        const v = JSON.parse(localStorage.getItem(QC_CLAVE_FAVORITOS) || "[]");
+        return Array.isArray(v) ? v.filter((f) => f && Array.isArray(f.items) && f.items.length) : [];
+      } catch (e) { return []; }
+    }
+    function qcEscribirFavoritos(favs) {
+      try { localStorage.setItem(QC_CLAVE_FAVORITOS, JSON.stringify(favs)); } catch (e) {}
+      qcActualizarBotonFavoritos();
+    }
+    function qcFirmaLista(lista) {
+      return lista.map((x) => String(x.item.nombre).toLowerCase() + "|" + Math.round(x.gramos)).sort().join(";");
+    }
+    function qcActualizarBotonFavoritos() {
+      const btn = document.getElementById("qcBtnVerFavoritos");
+      if (!btn) return;
+      const n = qcLeerFavoritos().length;
+      btn.textContent = (qcPanelFavoritosAbierto ? "Ocultar favoritos" : "Ver favoritos") + (n ? " (" + n + ")" : "");
+    }
+    function qcCatalogoPorNombre() {
+      const mapa = new Map();
+      obtenerCatalogoCombinado().forEach((it) => {
+        const k = String(it.nombre || "").toLowerCase();
+        if (!mapa.has(k)) mapa.set(k, it);
+      });
+      return mapa;
+    }
+    function qcListaDeClave(clave) {
+      if (qcOpcionesEditables[clave]) return qcOpcionesEditables[clave].lista;
+      if (clave === "personalizado") return qcIngredientes.filter((x) => x.gramos > 0);
+      if (clave === "antojo" && qcAntojoItem) {
+        const gramos = Math.max(5, Math.round(qcPresupuestoAntojo() / (Number(qcAntojoItem.kcal100) || 1) * 100));
+        return [{ item: qcAntojoItem, gramos }];
+      }
+      return null;
+    }
+    function qcGuardarFavorito(clave) {
+      const lista = qcListaDeClave(clave);
+      if (!lista || !lista.length) return;
+      const reg = qcOpcionesEditables[clave];
+      const nombre = (reg && reg.titulo) ||
+        lista.slice(0, 3).map((x) => x.item.nombre).join(" + ") + (lista.length > 3 ? "…" : "");
+      const favs = qcLeerFavoritos();
+      const firma = qcFirmaLista(lista);
+      if (favs.some((f) => qcFirmaLista(f.items.map((it) => ({ item: { nombre: it.nombre }, gramos: it.gramos }))) === firma)) {
+        mostrarToast("Ya está en tus favoritos");
+        return;
+      }
+      favs.unshift({
+        nombre,
+        items: lista.map((x) => ({ nombre: x.item.nombre, gramos: Math.round(x.gramos) })),
+        preparacion: (reg && reg.preparacion) || null,
+        guardadoEn: Date.now()
+      });
+      qcEscribirFavoritos(favs);
+      if (qcPanelFavoritosAbierto) qcRenderFavoritos();
+      mostrarToast("Guardado en favoritos");
+    }
+    function qcAlternarFavoritos() {
+      qcPanelFavoritosAbierto = !qcPanelFavoritosAbierto;
+      const panel = document.getElementById("qcPanelFavoritos");
+      if (panel) panel.style.display = qcPanelFavoritosAbierto ? "" : "none";
+      if (qcPanelFavoritosAbierto) qcRenderFavoritos();
+      qcActualizarBotonFavoritos();
+    }
+    function qcRenderFavoritos() {
+      const cont = document.getElementById("qcListaFavoritos");
+      if (!cont) return;
+      // Conserva el apartado elegido en cada favorito al re-renderizar.
+      const destinos = {};
+      Object.keys(qcOpcionesEditables).forEach((k) => {
+        if (k.startsWith("favorito")) {
+          const sel = document.getElementById("qcApartado-" + k);
+          destinos[k] = sel ? sel.value : (qcOpcionesEditables[k].destino || "");
+          delete qcOpcionesEditables[k];
+        }
+      });
+      const favs = qcLeerFavoritos();
+      const porNombre = qcCatalogoPorNombre();
+      if (!favs.length) {
+        cont.innerHTML = '<p class="empty-text">Todavía no tienes favoritos. Guarda una opción o receta con «Guardar favoritos» y aquí la vuelves a agregar en un toque.</p>';
+        return;
+      }
+      cont.innerHTML = favs.map((fav, i) => {
+        const lista = fav.items.map((it) => {
+          const item = porNombre.get(String(it.nombre).toLowerCase());
+          return item ? { item, gramos: Number(it.gramos) || 0 } : null;
+        }).filter((x) => x && x.gramos > 0);
+        if (!lista.length) return "";
+        const clave = "favorito" + i;
+        const html = qcHtmlOpcion(lista, null, clave, "Favorito", fav.nombre || "Favorito", fav.preparacion || null);
+        if (qcOpcionesEditables[clave]) qcOpcionesEditables[clave].destino = destinos[clave] || "";
+        return html;
+      }).join("");
+      // Restaura destinos guardados en los selects recién creados.
+      favs.forEach((fav, i) => {
+        const clave = "favorito" + i;
+        const sel = document.getElementById("qcApartado-" + clave);
+        const btn = document.getElementById("qcBtnAgregar-" + clave);
+        if (sel && destinos[clave]) sel.value = destinos[clave];
+        if (btn) btn.disabled = !(sel && sel.value);
+      });
+    }
+    function qcQuitarFavorito(indice) {
+      const favs = qcLeerFavoritos();
+      if (indice < 0 || indice >= favs.length) return;
+      favs.splice(indice, 1);
+      qcEscribirFavoritos(favs);
+      qcRenderFavoritos();
+      mostrarToast("Quitado de favoritos");
+    }
+    // Al editar un favorito (+/-/intercambio) el cambio se guarda; si
+    // queda igual a otro favorito, se deja uno solo.
+    function qcPersistirFavoritoEditado(clave) {
+      const indice = Number(clave.slice(8));
+      const reg = qcOpcionesEditables[clave];
+      const favs = qcLeerFavoritos();
+      if (!reg || !favs[indice]) return false;
+      favs[indice].items = reg.lista.map((x) => ({ nombre: x.item.nombre, gramos: Math.round(x.gramos) }));
+      const firma = qcFirmaLista(reg.lista);
+      const dup = favs.findIndex((f, j) => j !== indice &&
+        qcFirmaLista(f.items.map((it) => ({ item: { nombre: it.nombre }, gramos: it.gramos }))) === firma);
+      if (dup >= 0) {
+        favs.splice(indice, 1);
+        qcEscribirFavoritos(favs);
+        qcRenderFavoritos();
+        mostrarToast("Ya tenías ese favorito; quedó uno solo");
+        return true;
+      }
+      qcEscribirFavoritos(favs);
+      return false;
+    }
+    function qcRefrescarOpcion(clave) {
+      const reg = qcOpcionesEditables[clave];
+      const card = document.getElementById("qcCard-" + clave);
+      if (!reg || !card) return;
+      const sel = document.getElementById("qcApartado-" + clave);
+      if (sel) reg.destino = sel.value;
+      card.outerHTML = qcHtmlOpcion(reg.lista, reg.indice, clave, reg.etiqueta, reg.titulo, reg.preparacion || null);
+    }
+    function qcAjustarGramosOpcion(clave, indice, signo) {
+      const reg = qcOpcionesEditables[clave];
+      if (!reg || !reg.lista[indice]) return;
+      const actual = reg.lista[indice].gramos;
+      const paso = actual < 50 ? 5 : 10;
+      reg.lista[indice].gramos = Math.min(800, Math.max(5, Math.round((actual + signo * paso) / 5) * 5));
+      if (clave.startsWith("favorito") && qcPersistirFavoritoEditado(clave)) return;
+      qcRefrescarOpcion(clave);
+    }
+    function qcAlternarIntercambio(clave, indice) {
+      if (qcIntercambioAbierto && qcIntercambioAbierto.clave === clave && qcIntercambioAbierto.indice === indice) {
+        qcIntercambioAbierto = null;
+      } else {
+        qcIntercambioAbierto = { clave, indice };
+      }
+      qcRefrescarOpcion(clave);
+    }
+    // Alternativas parecidas en kcal/macros y compatibles con el resto
+    // de la opción; los gramos se ajustan para que el total no cambie.
+    function qcAlternativasIntercambio(clave, indice) {
+      const reg = qcOpcionesEditables[clave];
+      if (!reg || !reg.lista[indice]) return [];
+      const actual = reg.lista[indice];
+      const resto = reg.lista.filter((_, i) => i !== indice);
+      const kcalObjetivo = qcMacrosDe(actual.item, actual.gramos).kcal;
+      const dens = (item) => {
+        const k = Math.max(Number(item.kcal100) || 1, 1);
+        return {
+          prot: (Number(item.prot100) || 0) / k * 100,
+          carb: (Number(item.carb100) || 0) / k * 100,
+          gras: (Number(item.gras100) || 0) / k * 100,
+          fibra: (Number(item.fibra100) || 0) / k * 100
+        };
+      };
+      const dActual = dens(actual.item);
+      const catActual = qcCategoria(actual.item);
+      const uso = contarUsoAlimentos();
+      const vistos = new Set();
+      const candidatos = [];
+      obtenerCatalogoCombinado().forEach((item) => {
+        const nombre = item.nombre;
+        const k = String(nombre).toLowerCase();
+        if (vistos.has(k)) return;
+        vistos.add(k);
+        if (nombre === actual.item.nombre) return;
+        const kcal100 = Number(item.kcal100) || 0;
+        if (kcal100 < 20 || kcal100 > 650) return;
+        const n = item.nombreNorm || normalizarTexto(nombre || "");
+        if (/^(sal|aceite|azucar|salsa|mayonesa|aderezo|vinagre|condimento|especia|polvo para)/.test(n)) return;
+        if (resto.some((x) => x.item.nombre === nombre || qcClaveBase(x.item) === qcClaveBase(item))) return;
+        if (!resto.every((x) => qcCompatibles(x.item, item))) return;
+        const gramos = Math.round((kcalObjetivo / kcal100 * 100) / 5) * 5;
+        if (gramos < 10 || gramos > 500) return;
+        const kcalNuevo = qcMacrosDe(item, gramos).kcal;
+        if (Math.abs(kcalNuevo - kcalObjetivo) > Math.max(12, kcalObjetivo * 0.15)) return;
+        const d = dens(item);
+        let puntaje = Math.abs(d.prot - dActual.prot) / 8 +
+          Math.abs(d.carb - dActual.carb) / 14 +
+          Math.abs(d.gras - dActual.gras) / 7 +
+          Math.abs(d.fibra - dActual.fibra) / 4 +
+          Math.abs(Math.log(kcal100 / Math.max(Number(actual.item.kcal100) || 1, 1))) * 0.6;
+        if (qcCategoria(item) !== catActual) puntaje += 1.2;
+        if (esProductoGenerico(item)) puntaje -= 0.35;
+        puntaje -= Math.min(uso[k] || 0, 12) * 0.06;
+        candidatos.push({ item, gramos, puntaje });
+      });
+      return candidatos.sort((a, b) => a.puntaje - b.puntaje).slice(0, 4);
+    }
+    function qcIntercambiarAlimento(clave, indice, nombreNuevo) {
+      const reg = qcOpcionesEditables[clave];
+      if (!reg || !reg.lista[indice]) return;
+      const alt = qcAlternativasIntercambio(clave, indice).find((x) => x.item.nombre === nombreNuevo);
+      const item = alt ? alt.item : obtenerCatalogoCombinado().find((it) => it.nombre === nombreNuevo);
+      if (!item) return;
+      const kcalObjetivo = qcMacrosDe(reg.lista[indice].item, reg.lista[indice].gramos).kcal;
+      const gramos = alt ? alt.gramos
+        : Math.min(500, Math.max(10, Math.round((kcalObjetivo / (Number(item.kcal100) || 1) * 100) / 5) * 5));
+      reg.lista[indice] = { item, gramos };
+      qcIntercambioAbierto = null;
+      if (clave.startsWith("favorito") && qcPersistirFavoritoEditado(clave)) return;
+      qcRefrescarOpcion(clave);
+      mostrarToast("Cambiado por " + nombreNuevo);
+    }
+    /* Recetas por calorías: plantillas coherentes con alimentos reales
+       del catálogo; cada una se escala al nivel elegido (200-1000). */
+    const QC_RECETAS = [
+      { nombre: "Huevos a la mexicana con tortillas", tipo: "Desayuno", ingredientes: [["Huevo", 150], ["Jitomate / Tomate rojo", 80], ["Cebolla blanca cruda", 30], ["Tortilla de maiz", 60], ["Frijoles cocidos (Generico)", 100]] },
+      { nombre: "Huevos con jamón de pavo y aguacate", tipo: "Desayuno", ingredientes: [["Huevo", 150], ["Jamon de pavo cocido", 60], ["Pan integral de caja", 60], ["Aguacate", 50]] },
+      { nombre: "Omelette de champiñones y queso panela", tipo: "Desayuno", ingredientes: [["Huevo", 180], ["Champinones / Hongos crudos", 100], ["Queso panela", 50], ["Espinaca cruda", 40], ["Pan integral de caja", 40]] },
+      { nombre: "Chilaquiles con pollo", tipo: "Desayuno", ingredientes: [["Chilaquiles", 200], ["Pechuga de pollo (cocida)", 100], ["Queso panela", 30], ["Crema acida / media crema", 30]] },
+      { nombre: "Molletes con frijoles y queso", tipo: "Desayuno", ingredientes: [["Bolillo / Pan frances", 90], ["Frijoles cocidos (Generico)", 120], ["Queso Oaxaca / asadero", 50], ["Jitomate / Tomate rojo", 60], ["Cebolla blanca cruda", 20]] },
+      { nombre: "Avena con plátano y crema de cacahuate", tipo: "Desayuno", ingredientes: [["Avena en hojuelas", 50], ["Leche entera", 200], ["Platano / Banana", 100], ["Crema de cacahuate natural", 20]] },
+      { nombre: "Yogur griego con fresa y granola", tipo: "Desayuno", ingredientes: [["Yogur griego natural (Lala)", 200], ["Fresa", 120], ["Granola", 40], ["Miel", 10]] },
+      { nombre: "Licuado de plátano con avena", tipo: "Batido", ingredientes: [["Leche entera", 250], ["Platano / Banana", 120], ["Avena en hojuelas", 40], ["Crema de cacahuate natural", 15]] },
+      { nombre: "Batido proteico de fresa", tipo: "Batido", ingredientes: [["Proteina en polvo de suero hidrolizada Isolean (Holix Lab)", 40], ["Leche descremada / light", 250], ["Fresa", 150], ["Avena en hojuelas", 30]] },
+      { nombre: "Hot cakes con fruta y miel", tipo: "Desayuno", ingredientes: [["Harina para hot cakes tradicional (Gamesa)", 80], ["Leche entera", 120], ["Huevo", 50], ["Fresa", 100], ["Miel", 15]] },
+      { nombre: "Quesadillas de champiñones con nopales", tipo: "Cena", ingredientes: [["Tortilla de maiz", 90], ["Queso Oaxaca / asadero", 70], ["Champinones / Hongos crudos", 100], ["Nopales cocidos", 80]] },
+      { nombre: "Tostadas de aguacate con huevo", tipo: "Desayuno", ingredientes: [["Tostadas de maiz (Generico)", 40], ["Aguacate", 80], ["Huevo", 120], ["Jitomate / Tomate rojo", 60]] },
+      { nombre: "Pollo con arroz y verduras", tipo: "Comida", ingredientes: [["Pechuga de pollo (cocida)", 150], ["Arroz blanco (cocido)", 180], ["Brocoli cocido", 120], ["Zanahoria cruda", 60], ["Aguacate", 50]] },
+      { nombre: "Pollo a la plancha con papa y ensalada", tipo: "Comida", ingredientes: [["Pollo a la plancha", 160], ["Papa cocida con piel (Generico)", 200], ["Lechuga romana", 80], ["Jitomate / Tomate rojo", 80], ["Aguacate", 50]] },
+      { nombre: "Tacos de pollo con aguacate", tipo: "Comida", ingredientes: [["Tortilla de maiz", 90], ["Pechuga de pollo (cocida)", 140], ["Lechuga romana", 50], ["Jitomate / Tomate rojo", 60], ["Queso panela", 30], ["Aguacate", 50]] },
+      { nombre: "Tacos de bistec con nopales y frijoles", tipo: "Comida", ingredientes: [["Tortilla de maiz", 90], ["Bistec (para tacos, asado)", 140], ["Nopales cocidos", 80], ["Cebolla blanca cruda", 30], ["Frijoles cocidos (Generico)", 100]] },
+      { nombre: "Pasta con carne molida y brócoli", tipo: "Comida", ingredientes: [["Carne molida de res magra (90/10, cocida)", 140], ["Pasta / Espagueti cocido", 200], ["Jitomate / Tomate rojo", 100], ["Queso manchego (Generico)", 25], ["Brocoli cocido", 80]] },
+      { nombre: "Salmón con quinoa y brócoli", tipo: "Comida", ingredientes: [["Salmon atlantico (cocido)", 150], ["Quinoa cocida", 180], ["Brocoli cocido", 120], ["Aguacate", 40]] },
+      { nombre: "Tilapia con arroz integral y verduras", tipo: "Comida", ingredientes: [["Tilapia / Mojarra (cocida)", 170], ["Arroz integral (cocido)", 180], ["Calabacita / Calabacin cocido", 120], ["Zanahoria cruda", 60]] },
+      { nombre: "Tostadas de atún con aguacate", tipo: "Comida", ingredientes: [["Atun en agua (escurrido)", 140], ["Tostadas de maiz (Generico)", 40], ["Aguacate", 70], ["Jitomate / Tomate rojo", 70], ["Lechuga romana", 50]] },
+      { nombre: "Camarones con arroz y verduras", tipo: "Comida", ingredientes: [["Camaron (cocido)", 170], ["Arroz blanco (cocido)", 180], ["Calabacita / Calabacin cocido", 110], ["Zanahoria cruda", 60], ["Aguacate", 40]] },
+      { nombre: "Lentejas guisadas con tortillas y queso", tipo: "Comida", ingredientes: [["Lentejas cocidas", 250], ["Zanahoria cruda", 70], ["Cebolla blanca cruda", 30], ["Tortilla de maiz", 60], ["Queso panela", 40]] },
+      { nombre: "Caldo de pollo con arroz y verduras", tipo: "Comida", ingredientes: [["Pechuga de pollo (cocida)", 140], ["Arroz blanco (cocido)", 140], ["Zanahoria cruda", 80], ["Calabacita / Calabacin cocido", 100], ["Papa cocida con piel (Generico)", 120]] },
+      { nombre: "Pozole de pollo ligero con tostada", tipo: "Comida", ingredientes: [["Granos de pozole (maiz cacahuazintle, cocidos)", 220], ["Carne de pozole (pollo, cocido)", 130], ["Lechuga romana", 60], ["Cebolla blanca cruda", 30], ["Tostadas de maiz (Generico)", 20]] },
+      { nombre: "Enchiladas de pollo con frijoles", tipo: "Comida", ingredientes: [["Enchiladas de pollo con queso (Generico)", 250], ["Frijoles cocidos (Generico)", 120], ["Lechuga romana", 60], ["Crema acida / media crema", 25]] },
+      { nombre: "Burrito de pollo, frijoles y arroz", tipo: "Comida", ingredientes: [["Tortilla de harina", 70], ["Pechuga de pollo (cocida)", 130], ["Frijoles cocidos (Generico)", 110], ["Arroz blanco (cocido)", 100], ["Queso manchego (Generico)", 30], ["Aguacate", 50]] },
+      { nombre: "Sándwich de jamón de pavo con aguacate", tipo: "Cena", ingredientes: [["Pan integral de caja", 80], ["Jamon de pavo cocido", 80], ["Queso panela", 50], ["Aguacate", 50], ["Lechuga romana", 40], ["Jitomate / Tomate rojo", 50]] },
+      { nombre: "Ensalada de pollo con pasta", tipo: "Comida", ingredientes: [["Pechuga de pollo (cocida)", 140], ["Pasta integral cocida", 170], ["Lechuga romana", 70], ["Jitomate / Tomate rojo", 80], ["Aguacate", 50], ["Queso panela", 30]] },
+      { nombre: "Tofu salteado con quinoa y verduras", tipo: "Comida", ingredientes: [["Tofu firme", 180], ["Quinoa cocida", 180], ["Brocoli cocido", 120], ["Zanahoria cruda", 70], ["Cacahuate / Mani tostado", 15]] },
+      { nombre: "Cerdo magro con camote y coliflor", tipo: "Comida", ingredientes: [["Lomo de cerdo magro (cocido)", 150], ["Camote / Batata cocido", 200], ["Coliflor cocida", 120], ["Aguacate", 40]] },
+      { nombre: "Quesadilla de pollo con ensalada", tipo: "Cena", ingredientes: [["Tortilla de maiz", 60], ["Pechuga de pollo (cocida)", 100], ["Queso Oaxaca / asadero", 50], ["Lechuga romana", 60], ["Jitomate / Tomate rojo", 60]] },
+      { nombre: "Pan integral con huevo y aguacate", tipo: "Cena", ingredientes: [["Pan integral de caja", 70], ["Huevo", 120], ["Aguacate", 60], ["Jitomate / Tomate rojo", 60]] },
+      { nombre: "Yogur griego con manzana y almendras", tipo: "Colación", ingredientes: [["Yogur griego natural (Lala)", 200], ["Manzana", 150], ["Almendras", 20], ["Miel", 10]] },
+      { nombre: "Queso cottage con papaya y fresa", tipo: "Colación", ingredientes: [["Queso cottage", 180], ["Papaya", 180], ["Fresa", 100], ["Granola", 30]] },
+      { nombre: "Palomitas con cacahuate y manzana", tipo: "Colación", ingredientes: [["Palomitas de maiz naturales (sin mantequilla)", 40], ["Cacahuate / Mani tostado", 25], ["Manzana", 150]] },
+      { nombre: "Hummus con pan integral y verduras", tipo: "Colación", ingredientes: [["Hummus clasico", 90], ["Pan integral de caja", 60], ["Pepino con cascara", 100], ["Zanahoria cruda", 80], ["Jitomate / Tomate rojo", 60]] },
+      { nombre: "Sándwich de atún con aguacate", tipo: "Cena", ingredientes: [["Pan integral de caja", 80], ["Atun en agua (escurrido)", 120], ["Aguacate", 60], ["Lechuga romana", 40], ["Jitomate / Tomate rojo", 60]] },
+      { nombre: "Tacos de pescado con aguacate", tipo: "Comida", ingredientes: [["Tortilla de maiz", 90], ["Pescado blanco (cocido)", 160], ["Lechuga romana", 50], ["Jitomate / Tomate rojo", 60], ["Aguacate", 50]] },
+      { nombre: "Pasta con camarones y espinaca", tipo: "Comida", ingredientes: [["Pasta / Espagueti cocido", 200], ["Camaron (cocido)", 150], ["Jitomate / Tomate rojo", 100], ["Queso manchego (Generico)", 25], ["Espinaca cruda", 50]] },
+      { nombre: "Arroz con leche, fresa y almendras", tipo: "Colación", ingredientes: [["Arroz blanco (cocido)", 140], ["Leche entera", 200], ["Miel", 15], ["Fresa", 100], ["Almendras", 15]] },
+      { nombre: "Brownie de avena y cacao", tipo: "Postres", ingredientes: [["Avena en hojuelas", 60], ["Cacao en polvo sin azucar", 20], ["Platano / Banana", 120], ["Huevo", 50], ["Miel", 20], ["Almendras", 15]] },
+      { nombre: "Mug cake de chocolate con fresa", tipo: "Postres", ingredientes: [["Harina para hot cakes tradicional (Gamesa)", 60], ["Cacao en polvo sin azucar", 15], ["Leche entera", 80], ["Huevo", 50], ["Miel", 15], ["Fresa", 80]] },
+      { nombre: "Manzana horneada con canela y yogur", tipo: "Postres", ingredientes: [["Manzana", 200], ["Canela", 3], ["Miel", 15], ["Almendras", 20], ["Yogur griego natural (Lala)", 120]] },
+      { nombre: "Plátano horneado con crema de cacahuate", tipo: "Postres", ingredientes: [["Platano / Banana", 180], ["Crema de cacahuate natural", 30], ["Canela", 3], ["Yogur griego natural (Lala)", 100]] },
+      { nombre: "Fresas con crema ligera y granola", tipo: "Postres", ingredientes: [["Fresa", 220], ["Yogur griego natural (Lala)", 180], ["Miel", 15], ["Granola", 35]] },
+      { nombre: "Cheesecake de yogur con fresa", tipo: "Postres", ingredientes: [["Yogur griego natural (Lala)", 220], ["Queso crema Philadelphia ligero", 80], ["Galletas marias / digestivas", 50], ["Fresa", 120], ["Miel", 15], ["Huevo", 50]] },
+      { nombre: "Paletas de mango con yogur", tipo: "Postres", ingredientes: [["Mango", 220], ["Yogur griego natural (Lala)", 180], ["Leche descremada / light", 100], ["Miel", 15]] },
+      { nombre: "Crumble de manzana con avena", tipo: "Postres", ingredientes: [["Manzana", 220], ["Avena en hojuelas", 55], ["Miel", 20], ["Almendras", 20], ["Yogur griego natural (Lala)", 100]] },
+      { nombre: "Helado de plátano con cacao", tipo: "Postres", ingredientes: [["Platano / Banana", 220], ["Cacao en polvo sin azucar", 15], ["Leche descremada / light", 80], ["Crema de cacahuate natural", 20]] },
+      { nombre: "Peras horneadas con queso cottage", tipo: "Postres", ingredientes: [["Pera", 220], ["Queso cottage", 150], ["Miel", 15], ["Almendras", 20], ["Canela", 3]] },
+      { nombre: "Gelatina de fresa con yogur y fruta", tipo: "Postres", ingredientes: [["Gelatina de fresa sin azucar (D'Gari)", 250], ["Yogur griego natural (Lala)", 150], ["Fresa", 120], ["Granola", 25]] },
+      { nombre: "Flan ligero de huevo y leche", tipo: "Postres", ingredientes: [["Huevo", 150], ["Leche descremada / light", 300], ["Miel", 25], ["Extracto de vainilla", 3], ["Fresa", 80]] },
+      { nombre: "Duraznos con yogur, granola y miel", tipo: "Postres", ingredientes: [["Durazno / Melocoton", 220], ["Yogur griego natural (Lala)", 180], ["Granola", 40], ["Miel", 12]] },
+      { nombre: "Hot cakes de chocolate con fresa", tipo: "Postres", ingredientes: [["Harina para hot cakes tradicional (Gamesa)", 80], ["Cacao en polvo sin azucar", 12], ["Leche entera", 120], ["Huevo", 50], ["Fresa", 120], ["Miel", 15]] }
+    ];
+    /* Preparación paso a paso de cada receta. Estufa/airfryer solo
+       cuando aplica; batidos, ensaladas y postres fríos no llevan
+       temperaturas inventadas. Tiempos para porciones típicas: si la
+       pieza es muy gruesa, deja 2-3 min más y revisa el centro. */
+    const QC_PREPARACIONES = {
+      "Huevos a la mexicana con tortillas": { pasos: ["Pica jitomate y cebolla y sofríelos con una pizca de sal hasta que suelten su jugo.", "Bate los huevos, viértelos sobre la verdura y mueve suave hasta que cuajen a tu gusto.", "Calienta las tortillas y sirve los huevos con los frijoles calientes."], estufa: "Fuego medio: verdura 4-5 min; huevo 3-4 min. Tortillas en comal 30-40 seg por lado.", airfryer: "No aplica para el huevo revuelto; las tortillas se calientan mejor en comal." },
+      "Huevos con jamón de pavo y aguacate": { pasos: ["Dora el jamón en tiras en sartén antiadherente.", "Agrega los huevos batidos y cocina moviendo hasta que cuajen.", "Tuesta el pan, unta el aguacate machacado y sirve el huevo encima."], estufa: "Fuego medio: jamón 2-3 min; huevo 3-4 min.", airfryer: "Pan 180 °C, 3-4 min. El huevo va mejor en estufa." },
+      "Omelette de champiñones y queso panela": { pasos: ["Saltea champiñones y espinaca hasta que se evapore el agua que sueltan.", "Vierte los huevos batidos, baja el fuego y tapa.", "Cuando casi cuaje, pon el queso, dobla a la mitad y sirve con el pan tostado."], estufa: "Fuego medio: verdura 5-6 min; omelette tapado 4-5 min.", airfryer: "En molde apto, 180 °C, 8-10 min, hasta que el centro cuaje." },
+      "Chilaquiles con pollo": { pasos: ["Cocina o recalienta el pollo y deshébralo.", "Calienta los chilaquiles en sartén tapada para que no se sequen.", "Sirve con el pollo encima, queso panela desmoronado y la crema."], estufa: "Fuego medio-bajo, tapado, 5-7 min. Pollo a la plancha: fuego medio-alto, 6-7 min por lado.", airfryer: "Chilaquiles con pollo 180 °C, 5-7 min. Pechuga sola: 190 °C, 16-20 min, volteando a la mitad." },
+      "Molletes con frijoles y queso": { pasos: ["Parte el bolillo a la mitad y tuéstalo ligeramente.", "Unta los frijoles calientes y cubre con el queso.", "Gratina hasta que el queso se funda y termina con jitomate y cebolla picados."], estufa: "Comal a fuego medio, tapado, 4-6 min hasta fundir el queso.", airfryer: "180 °C, 4-6 min, hasta que el queso gratine." },
+      "Avena con plátano y crema de cacahuate": { pasos: ["Hierve la leche y agrega la avena.", "Cocina moviendo hasta que espese a tu gusto.", "Sirve con el plátano en rodajas y la crema de cacahuate encima."], estufa: "Fuego medio-bajo, 5-7 min, moviendo para que no se pegue.", airfryer: "No aplica; la avena se cuece en olla." },
+      "Yogur griego con fresa y granola": { pasos: ["Lava y rebana las fresas.", "Sirve el yogur en un tazón y mezcla la miel.", "Corona con fresa y granola justo antes de comer para que no se aguade."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Licuado de plátano con avena": { pasos: ["Pon leche, plátano, avena y crema de cacahuate en la licuadora.", "Licúa 45-60 seg hasta que quede cremoso.", "Sirve de inmediato; si lo quieres más frío, agrega hielo al licuar."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Batido proteico de fresa": { pasos: ["Pon la leche, la proteína, la fresa y la avena en la licuadora.", "Licúa 45-60 seg hasta que no queden grumos.", "Tómalo recién hecho para mejor textura."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Hot cakes con fruta y miel": { pasos: ["Mezcla harina, leche y huevo hasta lograr una masa espesa sin grumos grandes; reposa 5 min.", "Vierte porciones en sartén antiadherente caliente.", "Voltea cuando salgan burbujas y sirve con fresa y miel."], estufa: "Fuego medio-bajo: 2-3 min por el primer lado y 1-2 min por el segundo.", airfryer: "En molde apto, 160 °C, 10-12 min, hasta que el centro salga firme." },
+      "Quesadillas de champiñones con nopales": { pasos: ["Saltea champiñones y nopales hasta que se evapore su agua.", "Rellena las tortillas con queso y la verdura.", "Dóralas en comal hasta que el queso se funda y la tortilla se tueste."], estufa: "Verdura a fuego medio 6-8 min; quesadillas en comal 2-3 min por lado.", airfryer: "180 °C, 5-7 min, volteando a la mitad." },
+      "Tostadas de aguacate con huevo": { pasos: ["Cocina el huevo revuelto o estrellado a tu gusto.", "Machaca el aguacate con una pizca de sal y úntalo en las tostadas.", "Pon el huevo encima y termina con jitomate picado."], estufa: "Huevo a fuego medio, 3-4 min.", airfryer: "Huevo en molde apto, 160 °C, 8-10 min." },
+      "Pollo con arroz y verduras": { pasos: ["Sazona la pechuga y ásala hasta que el centro ya no se vea rosa.", "Cuece el arroz y saltea brócoli y zanahoria hasta que estén tiernos pero firmes.", "Sirve el pollo en tiras sobre el arroz con las verduras y el aguacate."], estufa: "Pollo a fuego medio-alto, 6-7 min por lado (centro a 74 °C). Verduras a fuego medio, 6-8 min.", airfryer: "Pechuga 190 °C, 16-20 min, volteando a la mitad. Verduras 190 °C, 10-12 min, sacudiendo a la mitad." },
+      "Pollo a la plancha con papa y ensalada": { pasos: ["Hierve o asa la papa hasta que entre fácil el tenedor.", "Asa el pollo sazonado por ambos lados y déjalo reposar 3 min.", "Sirve con lechuga, jitomate y aguacate."], estufa: "Pollo a fuego medio-alto, 6-7 min por lado (centro a 74 °C). Papa hervida 18-22 min.", airfryer: "Pollo 190 °C, 16-20 min, volteando a la mitad. Papa en gajos 200 °C, 18-22 min, sacudiendo a la mitad." },
+      "Tacos de pollo con aguacate": { pasos: ["Asa el pollo sazonado y córtalo en tiras.", "Calienta las tortillas en comal.", "Arma los tacos con pollo, lechuga, jitomate, queso y aguacate."], estufa: "Pollo a fuego medio-alto, 6-7 min por lado. Tortillas 30-40 seg por lado.", airfryer: "Pechuga 190 °C, 16-20 min, volteando a la mitad." },
+      "Tacos de bistec con nopales y frijoles": { pasos: ["Asa el bistec a fuego fuerte y córtalo en tiras contra la fibra.", "Saltea los nopales con la cebolla hasta que se evapore su baba.", "Calienta tortillas y frijoles y arma los tacos."], estufa: "Bistec delgado a fuego alto, 2-3 min por lado. Nopales a fuego medio, 8-10 min.", airfryer: "Bistec 200 °C, 8-10 min, volteando a la mitad. Nopales 190 °C, 10-12 min." },
+      "Pasta con carne molida y brócoli": { pasos: ["Cuece la pasta en agua con sal y reserva un poco del agua de cocción.", "Dora la carne molida, agrega jitomate picado y cocina hasta que espese.", "Mezcla pasta, carne y brócoli cocido; termina con el queso."], estufa: "Pasta 9-11 min. Carne a fuego medio-alto, 8-10 min (sin rosa, centro a 71 °C).", airfryer: "Carne molida desmoronada 180 °C, 10-12 min, sacudiendo a la mitad. La pasta va hervida." },
+      "Salmón con quinoa y brócoli": { pasos: ["Sazona el salmón y séllalo primero por el lado de la piel.", "Cuece la quinoa y saltea el brócoli.", "Sirve el salmón sobre la quinoa con brócoli y aguacate."], estufa: "Salmón a fuego medio: 4-5 min por la piel y 1-2 min por el otro lado (centro a 63 °C). Quinoa a fuego bajo, tapada, 15 min.", airfryer: "Salmón 200 °C, 8-10 min. Brócoli 190 °C, 10-12 min." },
+      "Tilapia con arroz integral y verduras": { pasos: ["Sazona la tilapia y ásala con cuidado al voltearla.", "Cuece el arroz integral y saltea calabacita y zanahoria.", "Sirve el pescado sobre el arroz con las verduras."], estufa: "Tilapia a fuego medio, 3-4 min por lado (centro a 63 °C). Arroz integral a fuego bajo, tapado, 35-40 min.", airfryer: "Tilapia 200 °C, 10-12 min, volteando con cuidado a la mitad." },
+      "Tostadas de atún con aguacate": { pasos: ["Escurre el atún y mézclalo con jitomate picado y una pizca de sal.", "Unta aguacate machacado en las tostadas.", "Sirve el atún encima con lechuga."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Camarones con arroz y verduras": { pasos: ["Saltea los camarones hasta que se pongan rosas y se enrosquen.", "Saltea calabacita y zanahoria; cuece el arroz.", "Mezcla todo y sirve con aguacate."], estufa: "Camarones a fuego medio-alto, 2-3 min por lado. Verduras a fuego medio, 6-8 min.", airfryer: "Camarones 200 °C, 6-8 min, sacudiendo a la mitad." },
+      "Lentejas guisadas con tortillas y queso": { pasos: ["Sofríe cebolla y zanahoria; agrega las lentejas cocidas con un poco de su caldo.", "Hierve suave hasta que espese a tu gusto.", "Sirve con queso panela y tortillas calientes."], estufa: "Fuego medio-bajo, 8-10 min ya cocidas; si son secas, hiérvelas 25-30 min antes.", airfryer: "No aplica para las lentejas; van en olla." },
+      "Caldo de pollo con arroz y verduras": { pasos: ["Hierve el pollo en agua con sal y retira la espuma.", "Agrega arroz, zanahoria, calabacita y papa; cocina hasta que todo esté tierno.", "Deshebra el pollo, regrésalo al caldo y ajusta la sal."], estufa: "Pollo a fuego medio 20-25 min; con verduras y arroz, 15-18 min más a fuego medio-bajo.", airfryer: "No aplica; es caldo en olla." },
+      "Pozole de pollo ligero con tostada": { pasos: ["Hierve el pollo, deshébralo y reserva el caldo.", "Agrega los granos de pozole al caldo y hierve para que se integren.", "Sirve con pollo, lechuga, cebolla y la tostada."], estufa: "Pollo 20-25 min a fuego medio; pozole ya con granos, 15-20 min a fuego medio-bajo.", airfryer: "No aplica; va en olla." },
+      "Enchiladas de pollo con frijoles": { pasos: ["Calienta las enchiladas tapadas para que el queso se funda sin resecarse.", "Calienta los frijoles.", "Sirve con lechuga y crema encima."], estufa: "Fuego medio-bajo, tapadas, 8-10 min.", airfryer: "180 °C, 8-10 min, tapadas con aluminio para que no se sequen." },
+      "Burrito de pollo, frijoles y arroz": { pasos: ["Asa el pollo y córtalo en tiras; calienta frijoles y arroz.", "Rellena la tortilla de harina con todo y enrolla apretado.", "Dora el burrito por la unión para sellarlo."], estufa: "Pollo 6-7 min por lado a fuego medio-alto. Burrito en comal 2-3 min por lado.", airfryer: "Burrito armado 190 °C, 6-8 min, volteando a la mitad." },
+      "Sándwich de jamón de pavo con aguacate": { pasos: ["Tuesta el pan.", "Unta aguacate machacado y arma con jamón, queso, lechuga y jitomate.", "Si lo quieres caliente, dóralo ya armado por ambos lados."], estufa: "Comal a fuego medio, 2-3 min por lado si lo quieres caliente.", airfryer: "180 °C, 4-5 min para tostarlo ya armado." },
+      "Ensalada de pollo con pasta": { pasos: ["Cuece la pasta, escúrrela y déjala enfriar un poco.", "Asa el pollo y córtalo en cubos.", "Mezcla con lechuga, jitomate, aguacate y queso; sazona al gusto."], estufa: "Pasta 9-11 min. Pollo a fuego medio-alto, 6-7 min por lado.", airfryer: "Pechuga 190 °C, 16-20 min, volteando a la mitad." },
+      "Tofu salteado con quinoa y verduras": { pasos: ["Escurre el tofu, córtalo en cubos y dóralo hasta que tenga costra.", "Saltea brócoli y zanahoria.", "Mezcla con la quinoa cocida y termina con el cacahuate picado."], estufa: "Tofu a fuego medio-alto, 8-10 min, volteando. Quinoa a fuego bajo, tapada, 15 min.", airfryer: "Tofu 200 °C, 12-15 min, sacudiendo a la mitad. Verduras 190 °C, 10-12 min." },
+      "Cerdo magro con camote y coliflor": { pasos: ["Sazona el lomo en medallones y ásalo; déjalo reposar 3 min.", "Cuece o asa el camote hasta que esté suave.", "Saltea la coliflor y sirve con aguacate."], estufa: "Cerdo a fuego medio-alto, 5-6 min por lado (centro a 63 °C y reposo). Camote hervido 20-25 min.", airfryer: "Cerdo 190 °C, 14-18 min, volteando a la mitad. Camote en cubos 200 °C, 18-22 min." },
+      "Quesadilla de pollo con ensalada": { pasos: ["Asa el pollo y deshébralo.", "Rellena las tortillas con pollo y queso.", "Dóralas en comal y sirve con lechuga y jitomate."], estufa: "Pollo 6-7 min por lado. Quesadillas en comal 2-3 min por lado.", airfryer: "Quesadillas 180 °C, 5-7 min, volteando a la mitad." },
+      "Pan integral con huevo y aguacate": { pasos: ["Tuesta el pan y unta el aguacate machacado.", "Cocina el huevo revuelto o estrellado.", "Monta el huevo sobre el pan con jitomate en rodajas."], estufa: "Huevo a fuego medio, 3-4 min.", airfryer: "Pan 180 °C, 3-4 min; huevo en molde 160 °C, 8-10 min." },
+      "Yogur griego con manzana y almendras": { pasos: ["Pica la manzana en cubos.", "Mezcla yogur con miel.", "Corona con manzana y almendras picadas."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Queso cottage con papaya y fresa": { pasos: ["Pica papaya y fresa.", "Sirve el queso cottage en un tazón.", "Corona con la fruta y la granola."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Palomitas con cacahuate y manzana": { pasos: ["Prepara las palomitas naturales sin mantequilla.", "Mézclalas con el cacahuate.", "Acompaña con la manzana en gajos."], estufa: "Maíz palomero en olla tapada a fuego medio-alto, 3-5 min, sacudiendo la olla.", airfryer: "No se recomienda para reventar maíz; mejor olla o microondas." },
+      "Hummus con pan integral y verduras": { pasos: ["Tuesta el pan y córtalo en tiras.", "Corta pepino, zanahoria y jitomate en bastones.", "Sirve el hummus al centro para dipear."], estufa: "Pan en comal 1-2 min por lado.", airfryer: "Pan 180 °C, 3-4 min." },
+      "Sándwich de atún con aguacate": { pasos: ["Escurre el atún y mézclalo con jitomate picado.", "Unta aguacate en el pan tostado.", "Arma el sándwich con atún y lechuga."], estufa: "Sin cocción; pan en comal 1-2 min por lado si lo quieres tostado.", airfryer: "Pan 180 °C, 3-4 min." },
+      "Tacos de pescado con aguacate": { pasos: ["Sazona el pescado y ásalo con cuidado al voltearlo.", "Calienta las tortillas.", "Arma los tacos con pescado, lechuga, jitomate y aguacate."], estufa: "Pescado a fuego medio, 3-4 min por lado (centro a 63 °C).", airfryer: "Pescado 200 °C, 10-12 min, volteando con cuidado a la mitad." },
+      "Pasta con camarones y espinaca": { pasos: ["Cuece la pasta y reserva un poco del agua de cocción.", "Saltea los camarones hasta que se pongan rosas; agrega jitomate y espinaca.", "Mezcla con la pasta y un chorrito del agua de cocción; termina con queso."], estufa: "Pasta 9-11 min. Camarones a fuego medio-alto, 2-3 min por lado.", airfryer: "Camarones 200 °C, 6-8 min. La pasta va hervida." },
+      "Arroz con leche, fresa y almendras": { pasos: ["Calienta la leche con el arroz cocido y la miel, moviendo.", "Deja espesar a tu gusto y retira del fuego.", "Sirve tibio o frío con fresa y almendras picadas."], estufa: "Fuego medio-bajo, 8-10 min, moviendo para que no se pegue.", airfryer: "No aplica; va en olla." },
+      "Brownie de avena y cacao": { pasos: ["Machaca el plátano y mézclalo con huevo, miel y cacao.", "Incorpora la avena y las almendras picadas.", "Vierte en molde pequeño engrasado y hornea hasta que el centro apenas cuaje; deja reposar 10 min."], estufa: "Sartén tapada a fuego muy bajo, 18-22 min, revisando el centro.", airfryer: "160 °C, 14-18 min en molde apto; palillo con migas húmedas = listo." },
+      "Mug cake de chocolate con fresa": { pasos: ["Mezcla en una taza grande harina, cacao, leche, huevo y miel sin grumos.", "Cocina hasta que suba y el centro se vea firme.", "Sirve con la fresa rebanada encima."], estufa: "Baño maría tapado a fuego medio-bajo, 12-15 min. En microondas: 90-120 seg.", airfryer: "160 °C, 10-12 min en taza o molde apto para horno." },
+      "Manzana horneada con canela y yogur": { pasos: ["Parte la manzana, quita el centro y espolvorea canela y miel.", "Hornéala hasta que esté suave.", "Sirve tibia con yogur y almendras picadas."], estufa: "Sartén tapada a fuego bajo, 15-20 min, con un chorrito de agua.", airfryer: "180 °C, 12-15 min, hasta que esté suave." },
+      "Plátano horneado con crema de cacahuate": { pasos: ["Parte el plátano a lo largo sin quitarle toda la cáscara.", "Unta la crema de cacahuate y espolvorea canela.", "Hornea hasta que se suavice y sirve con el yogur."], estufa: "Comal tapado a fuego bajo, 8-10 min.", airfryer: "180 °C, 8-10 min." },
+      "Fresas con crema ligera y granola": { pasos: ["Lava y rebana las fresas.", "Mezcla el yogur con la miel como crema ligera.", "Sirve la fresa con la crema y granola encima."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Cheesecake de yogur con fresa": { pasos: ["Muele las galletas y presiónalas como base en un molde pequeño.", "Licúa yogur, queso crema, huevo y miel; vierte sobre la base.", "Hornea hasta que las orillas cuajen y el centro tiemble un poco; enfría y corona con fresa."], estufa: "Baño maría tapado a fuego bajo, 35-45 min; luego refrigera 2 h.", airfryer: "150 °C, 25-30 min en molde apto; luego refrigera 2 h." },
+      "Paletas de mango con yogur": { pasos: ["Licúa mango, yogur, leche y miel.", "Vierte en moldes de paleta.", "Congela hasta que estén firmes."], estufa: "Sin cocción; congelador 4-6 h.", airfryer: "Sin cocción; congelador 4-6 h." },
+      "Crumble de manzana con avena": { pasos: ["Pica la manzana y ponla en un molde con la mitad de la miel.", "Mezcla avena, almendras y el resto de la miel; cubre la manzana.", "Hornea hasta que la manzana esté suave y la cubierta dorada; sirve con yogur."], estufa: "Sartén tapada a fuego bajo, 18-22 min.", airfryer: "170 °C, 15-18 min." },
+      "Helado de plátano con cacao": { pasos: ["Congela el plátano en rodajas al menos 3 h.", "Licúa o procesa con cacao, leche y crema de cacahuate hasta lograr textura de helado.", "Sirve de inmediato o congela 30 min para más firmeza."], estufa: "Sin cocción; plátano congelado 3 h antes.", airfryer: "Sin cocción." },
+      "Peras horneadas con queso cottage": { pasos: ["Parte las peras a la mitad y quita el centro.", "Rellena con queso cottage, miel y canela.", "Hornea hasta que la pera esté suave y termina con almendras."], estufa: "Sartén tapada a fuego bajo, 15-18 min, con un chorrito de agua.", airfryer: "180 °C, 12-15 min." },
+      "Gelatina de fresa con yogur y fruta": { pasos: ["Prepara la gelatina según el sobre y déjala cuajar en refrigeración.", "Córtala en cubos o sírvela en vaso.", "Corona con yogur, fresa fresca y granola."], estufa: "Solo calentar el agua para disolver la gelatina; cuaja en refrigerador 2-3 h.", airfryer: "No aplica." },
+      "Flan ligero de huevo y leche": { pasos: ["Bate huevos, leche, miel y vainilla sin hacer espuma.", "Cuela la mezcla en un molde o flaneras.", "Cocina a baño maría hasta que cuaje con un ligero temblor al centro; enfría y sirve con fresa."], estufa: "Baño maría a fuego bajo, 35-45 min; luego refrigera 2 h.", airfryer: "150 °C, 25-30 min en molde apto con un poco de agua en la base; luego refrigera 2 h." },
+      "Duraznos con yogur, granola y miel": { pasos: ["Rebana el durazno.", "Sirve el yogur en un tazón y mezcla la miel.", "Corona con durazno y granola."], estufa: "Sin cocción.", airfryer: "Sin cocción." },
+      "Hot cakes de chocolate con fresa": { pasos: ["Mezcla harina, cacao, leche y huevo; reposa 5 min.", "Cocina porciones en sartén antiadherente y voltea al salir burbujas.", "Sirve con fresa y miel."], estufa: "Fuego medio-bajo: 2-3 min por el primer lado y 1-2 min por el segundo.", airfryer: "En molde apto, 160 °C, 10-12 min." }
+    };
+    function qcTopeGramosReceta(item) {
+      const cat = qcCategoria(item);
+      if (cat === "suplemento") return 70;
+      if (cat === "dulce") return 100;
+      if (cat === "caldo") return 650;
+      if (cat === "bebida") return 550;
+      if (cat === "lacteo") return 500;
+      if (cat === "fruta") return 450;
+      if (cat === "salado") return 450;
+      if (cat === "acompanamiento") return 550;
+      return 400;
+    }
+    function qcEscalarReceta(base, objetivo) {
+      const totalBase = qcTotalesLista(base).kcal;
+      if (!(totalBase > 0) || !(objetivo > 0)) return null;
+      const lista = base.map(({ item, gramos }) => {
+        const proporcion = qcMacrosDe(item, gramos).kcal / totalBase;
+        const bruto = objetivo * proporcion / (Number(item.kcal100) || 1) * 100;
+        return { item, gramos: Math.min(qcTopeGramosReceta(item), Math.max(5, Math.round(bruto))) };
+      });
+      for (let paso = 0; paso < 300; paso++) {
+        const diff = objetivo - qcTotalesLista(lista).kcal;
+        if (Math.abs(diff) <= 3) break;
+        const candidatos = lista
+          .map((x, i) => ({ x, i, margen: diff > 0 ? qcTopeGramosReceta(x.item) - x.gramos : x.gramos - 5 }))
+          .filter((c) => c.margen > 0)
+          .sort((a, b) => qcMacrosDe(b.x.item, b.x.gramos).kcal - qcMacrosDe(a.x.item, a.x.gramos).kcal);
+        if (!candidatos.length) break;
+        const c = candidatos[0];
+        const delta = diff / (Number(c.x.item.kcal100) || 1) * 100;
+        const ajuste = Math.sign(delta) * Math.min(Math.abs(delta), c.margen);
+        const nuevo = Math.round(c.x.gramos + ajuste);
+        if (nuevo === c.x.gramos) {
+          c.x.gramos += Math.sign(diff);
+        } else {
+          c.x.gramos = nuevo;
+        }
+      }
+      return lista;
+    }
+    function qcAlternarRecetas() {
+      qcPanelRecetasAbierto = !qcPanelRecetasAbierto;
+      const panel = document.getElementById("qcPanelRecetas");
+      if (panel) panel.style.display = qcPanelRecetasAbierto ? "" : "none";
+      const btn = document.getElementById("qcBtnRecetas");
+      if (btn) btn.textContent = qcPanelRecetasAbierto ? "Ocultar recetas" : "Recetas por calorías";
+      if (qcPanelRecetasAbierto) qcRenderRecetas();
+    }
+    function qcFijarNivelRecetas(nivel) {
+      qcRecetasNivel = nivel;
+      qcRecetasVisibles = 12;
+      qcRenderRecetas();
+    }
+    function qcFijarCategoriaRecetas(categoria) {
+      qcRecetasCategoria = categoria || "Todas";
+      qcRecetasVisibles = 12;
+      qcRenderRecetas();
+    }
+    function qcVerMasRecetas() {
+      qcRecetasVisibles += 12;
+      qcRenderRecetas(true);
+    }
+    function qcRenderRecetas(conservarDestinos) {
+      const chips = document.getElementById("qcChipsRecetas");
+      const cont = document.getElementById("qcListaRecetas");
+      if (!chips || !cont) return;
+      const categorias = ["Todas", "Desayuno", "Comida", "Cena", "Colación", "Batido", "Postres"];
+      const chipsCat = document.getElementById("qcChipsCategoriaRecetas");
+      if (chipsCat) {
+        chipsCat.innerHTML = categorias.map((c) =>
+          `<button type="button" class="qc-chip${c === qcRecetasCategoria ? " activa" : ""}" data-qc-categoria="${escaparHTML(c)}">${escaparHTML(c)}</button>`
+        ).join("");
+        chipsCat.querySelectorAll(".qc-chip").forEach((chip) => {
+          chip.addEventListener("click", () => qcFijarCategoriaRecetas(chip.dataset.qcCategoria));
+        });
+      }
+      const niveles = [200, 300, 400, 500, 600, 700, 800, 900, 1000];
+      chips.innerHTML = niveles.map((n) =>
+        `<button type="button" class="qc-chip${n === qcRecetasNivel ? " activa" : ""}" data-qc-nivel="${n}">${n} kcal</button>`
+      ).join("");
+      chips.querySelectorAll(".qc-chip").forEach((chip) => {
+        chip.addEventListener("click", () => qcFijarNivelRecetas(Number(chip.dataset.qcNivel)));
+      });
+      const destinos = {};
+      Object.keys(qcOpcionesEditables).forEach((k) => {
+        if (k.startsWith("receta")) {
+          if (conservarDestinos) {
+            const sel = document.getElementById("qcApartado-" + k);
+            destinos[k] = sel ? sel.value : (qcOpcionesEditables[k].destino || "");
+          }
+          delete qcOpcionesEditables[k];
+        }
+      });
+      const porNombre = qcCatalogoPorNombre();
+      const ordenadas = QC_RECETAS.map((receta) => {
+        const base = receta.ingredientes.map(([nombre, gramos]) => {
+          const item = porNombre.get(String(nombre).toLowerCase());
+          return item ? { item, gramos } : null;
+        }).filter(Boolean);
+        return { receta, base, kcalBase: qcTotalesLista(base).kcal };
+      }).filter((x) => x.base.length >= 2 && (qcRecetasCategoria === "Todas" || x.receta.tipo === qcRecetasCategoria))
+        .sort((a, b) => Math.abs(Math.log(qcRecetasNivel / a.kcalBase)) - Math.abs(Math.log(qcRecetasNivel / b.kcalBase)));
+      const visibles = ordenadas.slice(0, qcRecetasVisibles);
+      cont.innerHTML = visibles.map((x, i) => {
+        const lista = qcEscalarReceta(x.base, qcRecetasNivel);
+        const clave = "receta" + i;
+        const html = qcHtmlOpcion(lista, null, clave, x.receta.tipo + " · " + qcRecetasNivel + " kcal", x.receta.nombre, QC_PREPARACIONES[x.receta.nombre] || null);
+        if (qcOpcionesEditables[clave]) qcOpcionesEditables[clave].destino = destinos[clave] || "";
+        return html;
+      }).join("");
+      visibles.forEach((x, i) => {
+        const clave = "receta" + i;
+        const sel = document.getElementById("qcApartado-" + clave);
+        const btn = document.getElementById("qcBtnAgregar-" + clave);
+        if (sel && destinos[clave]) sel.value = destinos[clave];
+        if (btn) btn.disabled = !(sel && sel.value);
+      });
+      const filaMas = document.getElementById("qcFilaMasRecetas");
+      if (filaMas) filaMas.style.display = qcRecetasVisibles < ordenadas.length ? "" : "none";
+    }
+
+    function qcHtmlOpcion(lista, indice, conAgregar, etiqueta, titulo, preparacion) {
       const t = qcTotalesLista(lista);
-      const filas = lista.map(({ item, gramos }) => {
+      const editable = qcEsEditable(conAgregar);
+      if (editable) {
+        const previo = qcOpcionesEditables[conAgregar];
+        qcOpcionesEditables[conAgregar] = {
+          lista, etiqueta: etiqueta || null, titulo: titulo || null,
+          indice: indice == null ? null : indice,
+          destino: previo ? (previo.destino || "") : "",
+          preparacion: preparacion || (previo ? previo.preparacion : null) || null
+        };
+      }
+      const filas = lista.map(({ item, gramos }, i) => {
         const m = qcMacrosDe(item, gramos);
-        return `<li><b>${escaparHTML(item.nombre)}</b> · ${fmtNum(gramos, 0)} g · ${fmtNum(m.kcal, 0)} kcal</li>`;
+        const texto = `<b>${escaparHTML(item.nombre)}</b> · ${fmtNum(gramos, 0)} g · ${fmtNum(m.kcal, 0)} kcal`;
+        if (!editable) return `<li>${texto}</li>`;
+        let intercambio = "";
+        if (qcIntercambioAbierto && qcIntercambioAbierto.clave === conAgregar && qcIntercambioAbierto.indice === i) {
+          const alts = qcAlternativasIntercambio(conAgregar, i);
+          intercambio = `<li class="qc-intercambio"><b>Cambiar por algo parecido:</b>` +
+            (alts.length ? alts.map((alt) =>
+              `<button type="button" class="qc-resultado-busqueda" onclick="qcIntercambiarAlimento('${conAgregar}', ${i}, '${escaparHTML(alt.item.nombre).replace(/'/g, "\\'")}')"><span>${escaparHTML(alt.item.nombre)}</span><span>${fmtNum(alt.gramos, 0)} g · ${fmtNum(qcMacrosDe(alt.item, alt.gramos).kcal, 0)} kcal</span></button>`
+            ).join("") : '<p class="empty-text">No encontré un cambio parecido para este alimento.</p>') +
+            `</li>`;
+        }
+        return `<li class="qc-alimento-fila"><span class="qc-alimento-texto">${texto}</span>` +
+          `<button type="button" class="qc-btn-paso" aria-label="Quitar gramos de ${escaparHTML(item.nombre)}" onclick="qcAjustarGramosOpcion('${conAgregar}', ${i}, -1)">−</button>` +
+          `<button type="button" class="qc-btn-paso" aria-label="Agregar gramos de ${escaparHTML(item.nombre)}" onclick="qcAjustarGramosOpcion('${conAgregar}', ${i}, 1)">+</button>` +
+          `<button type="button" class="qc-btn-cambiar" onclick="qcAlternarIntercambio('${conAgregar}', ${i})">Cambiar</button></li>` +
+          intercambio;
       }).join("");
       // Ideas con tipo de comida específico: destino preseleccionado en ese
-      // apartado (él lo escogió). Personalizar, Antojo e ideas en Aleatorio:
-      // placeholder sin elegir, para no agregar por error al primer apartado.
+      // apartado (él lo escogió). Personalizar, Antojo, recetas, favoritos
+      // e ideas en Aleatorio: placeholder sin elegir, para no agregar por
+      // error al primer apartado.
       const esIdea = !!(conAgregar && String(conAgregar).startsWith("idea"));
-      const destinoPreseleccionado = esIdea
-        ? (qcTipoElegido() || "")
-        : ((conAgregar === "personalizado" || conAgregar === "antojo") ? (qcDestinoElegido[conAgregar] || "") : "");
+      const reg = editable ? qcOpcionesEditables[conAgregar] : null;
+      const destinoPreseleccionado = (reg && reg.destino)
+        ? reg.destino
+        : esIdea
+          ? (qcTipoElegido() || "")
+          : ((conAgregar === "personalizado" || conAgregar === "antojo") ? (qcDestinoElegido[conAgregar] || "") : "");
+      if (reg && destinoPreseleccionado) reg.destino = destinoPreseleccionado;
       const textoPlaceholder = conAgregar === "personalizado" ? "Escoger comida" : "Seleccionar apartado";
       const opcionPlaceholder = `<option value=""${destinoPreseleccionado ? "" : " selected"}>${textoPlaceholder}</option>`;
       const opcionesApartado = opcionPlaceholder + (appState.apartados || []).map((ap) => `<option value="${escaparHTML(ap)}"${ap === destinoPreseleccionado ? " selected" : ""}>${escaparHTML(ap)}</option>`).join("");
-      return `<div class="qc-idea">
+      const esFavorito = !!(conAgregar && String(conAgregar).startsWith("favorito"));
+      return `<div class="qc-idea"${conAgregar ? ` id="qcCard-${conAgregar}"` : ""}>
         ${etiqueta ? `<span class="qc-etiqueta-combinada">${escaparHTML(etiqueta)}</span><br>` : ""}
+        ${titulo ? `<div class="qc-receta-titulo">${escaparHTML(titulo)}</div>` : ""}
         <b>${indice != null ? "Opción " + (indice + 1) + " · " : ""}${fmtNum(t.kcal, 0)} kcal</b>
         <ul>${filas}</ul>
         <div class="preview-pills">
@@ -9588,7 +10132,17 @@
           <div class="preview-pill" style="background:var(--fat-bg); color:var(--fat-text);">G ${fmtNum(t.gras, 1)}g</div>
           <div class="preview-pill" style="background:var(--fiber-bg); color:var(--fiber-text);">Fib ${fmtNum(t.fibra, 1)}g</div>
         </div>
+        ${preparacion && Array.isArray(preparacion.pasos) ? `<details class="qc-preparacion">
+          <summary>Preparación</summary>
+          <ol>${preparacion.pasos.map((paso) => `<li>${escaparHTML(paso)}</li>`).join("")}</ol>
+          ${preparacion.estufa ? `<div class="qc-coccion"><b>Estufa:</b> ${escaparHTML(preparacion.estufa)}</div>` : ""}
+          ${preparacion.airfryer ? `<div class="qc-coccion"><b>Airfryer:</b> ${escaparHTML(preparacion.airfryer)}</div>` : ""}
+        </details>` : ""}
         ${conAgregar ? `<div class="qc-fila">
+          <button type="button" class="btn btn-soft qc-btn-chico" onclick="qcGuardarFavorito('${conAgregar}')">Guardar favoritos</button>
+          ${esFavorito ? `<button type="button" class="btn btn-soft qc-btn-chico" onclick="qcQuitarFavorito(${Number(conAgregar.slice(8))})">Quitar de favoritos</button>` : ""}
+        </div>
+        <div class="qc-fila">
           <select class="select" id="qcApartado-${conAgregar}" aria-label="Apartado" onchange="qcDestinoCambiado('${conAgregar}')">${opcionesApartado}</select>
           <button type="button" class="btn btn-primary" id="qcBtnAgregar-${conAgregar}" ${destinoPreseleccionado ? "" : "disabled"} onclick="qcAgregarOpcion('${conAgregar}')">Agregar</button>
         </div>` : ""}
@@ -9617,6 +10171,8 @@
       }
       const todas = [...combinadas, ...nuevas].slice(0, 10);
       qcIdeasActuales = todas.map((x) => x.lista);
+      Object.keys(qcOpcionesEditables).forEach((k) => { if (k.startsWith("idea")) delete qcOpcionesEditables[k]; });
+      if (qcIntercambioAbierto && qcIntercambioAbierto.clave.startsWith("idea")) qcIntercambioAbierto = null;
       const cont = document.getElementById("qcIdeas");
       cont.style.display = "";
       const header = document.getElementById("qcIdeasHeader");
@@ -9636,6 +10192,8 @@
     }
     function qcLimpiarIdeas() {
       qcIdeasActuales = [];
+      Object.keys(qcOpcionesEditables).forEach((k) => { if (k.startsWith("idea")) delete qcOpcionesEditables[k]; });
+      if (qcIntercambioAbierto && qcIntercambioAbierto.clave.startsWith("idea")) qcIntercambioAbierto = null;
       const cont = document.getElementById("qcIdeas");
       cont.innerHTML = "";
       cont.style.display = "";
@@ -9691,7 +10249,7 @@
         if (sel) sel.focus();
         return;
       }
-      if (clave.startsWith("idea")) qcAgregarLista(qcIdeasActuales[Number(clave.slice(4))], apartado);
+      if (qcEsEditable(clave)) qcAgregarLista(qcOpcionesEditables[clave] ? qcOpcionesEditables[clave].lista : null, apartado);
       else if (clave === "personalizado") qcAgregarLista(qcIngredientes.filter((x) => x.gramos > 0), apartado);
       else if (clave === "antojo" && qcAntojoItem) {
         const gramos = Math.max(5, Math.round(qcPresupuestoAntojo() / (Number(qcAntojoItem.kcal100) || 1) * 100));
@@ -9891,6 +10449,7 @@
       else nota.textContent = "";
       qcActualizarSelectorCantidad();
       qcRenderSelectorTipoComida();
+      qcActualizarBotonFavoritos();
       qcActualizarNav();
     }
     function qcConfigurarChips(contenedorId, inputId, alCambiar) {
@@ -9920,6 +10479,7 @@
     qcConfigurarChips("qcChipsPresupuesto", "qcKcalObjetivo", null);
     qcConfigurarChips("qcChipsPersonalizado", "qcKcalPersonalizado", qcCambiarKcalPersonalizado);
     qcConfigurarChips("qcChipsAntojo", "qcKcalAntojo", qcMostrarAntojo);
+    qcActualizarBotonFavoritos();
     qcActualizarNav();
     aplicarEscalaLetra(obtenerEscalaLetra());
 
