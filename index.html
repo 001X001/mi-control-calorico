@@ -2319,21 +2319,8 @@
         <h2 class="section-title">¿Qué como?</h2>
         <p class="section-subtitle">Ideas con tus alimentos de siempre, según las calorías que quieras comer.</p>
         <div class="qc-acciones-top">
-          <button type="button" class="btn btn-primary qc-btn-chico" id="qcBtnRecetas" onclick="qcAlternarRecetas()">Recetas por calorías</button>
+          <button type="button" class="btn btn-primary qc-btn-chico" id="qcBtnRecetas" onclick="qcAbrirRecetas()">Recetas por calorías</button>
           <button type="button" class="btn btn-soft qc-btn-chico" id="qcBtnVerFavoritos" onclick="qcAlternarFavoritos()">Ver favoritos</button>
-        </div>
-        <div id="qcPanelRecetas" class="qc-panel" style="display:none;">
-          <b>Recetas por calorías</b>
-          <p class="section-subtitle" style="margin:4px 0 0;">Escoge el nivel y te muestro recetas completas ya escaladas a esas calorías.</p>
-          <div style="font-weight:800; margin-top:10px;">Alimento primario</div>
-          <input type="text" id="qcBuscarPrimario" class="input" placeholder="Buscar primario (ej. pollo, huevo, atún, camarón, avena, chocolate)…" autocomplete="off" oninput="qcFijarPrimarioRecetas(this.value)" aria-label="Alimento primario de la receta" />
-          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsPrimarioRecetas" aria-label="Alimento primario"></div>
-          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsCategoriaRecetas" aria-label="Categoría de recetas"></div>
-          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsRecetas" aria-label="Nivel de calorías de recetas"></div>
-          <div id="qcListaRecetas"></div>
-          <div class="qc-fila" id="qcFilaMasRecetas" style="display:none;">
-            <button type="button" class="btn btn-soft qc-btn-chico" onclick="qcVerMasRecetas()">Ver más recetas</button>
-          </div>
         </div>
         <div id="qcPanelFavoritos" class="qc-panel" style="display:none;">
           <b>Mis favoritos</b>
@@ -2414,6 +2401,26 @@
         <input type="text" id="qcBuscarAntojo" class="input" placeholder="Buscar antojo…" autocomplete="off" oninput="qcRenderBusquedaAntojo()" />
         <div id="qcResultadosAntojo"></div>
         <div id="qcResultadoAntojo"></div>
+      </div>
+    </section>
+
+    <!-- VISTA: RECETAS POR CALORÍAS (v214, ventana nueva desde ¿Qué como?) -->
+    <section id="vista-recetas" class="vista">
+      <div class="card">
+        <button type="button" class="btn btn-soft" style="margin-bottom: 10px;" onclick="qcVolverQueComo()"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> Volver a ¿Qué como?</button>
+        <div id="qcPanelRecetas" class="qc-panel">
+          <h2 class="section-title">Recetas por calorías</h2>
+          <p class="section-subtitle" style="margin:4px 0 0;">Escoge el nivel y te muestro recetas completas ya escaladas a esas calorías.</p>
+          <div style="font-weight:800; margin-top:10px;">Alimento primario</div>
+          <input type="text" id="qcBuscarPrimario" class="input" placeholder="Buscar primario (ej. pollo, huevo, atún, camarón, avena, chocolate)…" autocomplete="off" oninput="qcFijarPrimarioRecetas(this.value)" aria-label="Alimento primario de la receta" />
+          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsPrimarioRecetas" aria-label="Alimento primario"></div>
+          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsCategoriaRecetas" aria-label="Categoría de recetas"></div>
+          <div class="qc-chips qc-chips-compact qc-chips-deslizables" id="qcChipsRecetas" aria-label="Nivel de calorías de recetas"></div>
+          <div id="qcListaRecetas"></div>
+          <div class="qc-fila" id="qcFilaMasRecetas" style="display:none;">
+            <button type="button" class="btn btn-soft qc-btn-chico" onclick="qcVerMasRecetas()">Ver más recetas</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2854,7 +2861,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v213</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v214</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3964,7 +3971,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v213";
+    const VERSION_APP = "v214";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -10325,13 +10332,18 @@
       }
       return lista;
     }
-    function qcAlternarRecetas() {
-      qcPanelRecetasAbierto = !qcPanelRecetasAbierto;
-      const panel = document.getElementById("qcPanelRecetas");
-      if (panel) panel.style.display = qcPanelRecetasAbierto ? "" : "none";
-      const btn = document.getElementById("qcBtnRecetas");
-      if (btn) btn.textContent = qcPanelRecetasAbierto ? "Ocultar recetas" : "Recetas por calorías";
-      if (qcPanelRecetasAbierto) qcRenderRecetas();
+    function qcAbrirRecetas() {
+      qcPanelRecetasAbierto = true;
+      document.querySelectorAll(".vista").forEach((v) => v.classList.toggle("activa", v.id === "vista-recetas"));
+      qcRenderRecetas();
+      window.scrollTo(0, 0);
+    }
+    function qcVolverQueComo() {
+      qcPanelRecetasAbierto = false;
+      document.querySelectorAll(".vista").forEach((v) => v.classList.toggle("activa", v.id === "vista-quecomo"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("activo", b.dataset.vista === "quecomo"));
+      renderizarQueComo();
+      window.scrollTo(0, 0);
     }
     function qcFijarNivelRecetas(nivel) {
       qcRecetasNivel = nivel;
@@ -16831,6 +16843,7 @@ function cambiarTipoReporte(tipo) {
         if (vista === "vista-calculadora") { document.getElementById("btnVolverAjustesCalc").click(); ultimoToqueAtras = 0; reponerEstadoAtras(); return; }
         if (vista === "vista-perfil") { document.getElementById("btnVolverAjustes").click(); ultimoToqueAtras = 0; reponerEstadoAtras(); return; }
         if (vista === "vista-temas") { document.getElementById("btnVolverAjustesTemas").click(); ultimoToqueAtras = 0; reponerEstadoAtras(); return; }
+        if (vista === "vista-recetas") { qcVolverQueComo(); ultimoToqueAtras = 0; reponerEstadoAtras(); return; }
         if (vista === "vista-detalle-alimento" || vista === "vista-nuevo-alimento") { volverAListaAlimento(); ultimoToqueAtras = 0; reponerEstadoAtras(); return; }
         // 4. Otra pestana principal: volver al Diario.
         if (vista && vista !== "vista-diario") {
