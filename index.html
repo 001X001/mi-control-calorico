@@ -1912,7 +1912,54 @@
     @keyframes gatitoChocarPata { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -4px) rotate(-5deg); } }
     @keyframes gatitoPuntitas { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.05); } }
     @keyframes gatitoZoomies { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
-</style>
+
+    /* v196: ajustes de acomodo (botón + grande, menús ⋮, chips, hero compacto, secciones) */
+    .btn-add-circle { width: 44px; height: 44px; font-size: 24px; flex-shrink: 0; }
+    .btn-menu-puntos {
+      width: 40px; height: 44px; flex-shrink: 0;
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 20px; font-weight: 800; line-height: 1;
+      border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-menu-puntos:active { background: var(--bg-soft); }
+    .menu-opciones { display: none; flex-direction: column; gap: 6px; margin: 8px 0; }
+    .menu-opciones.abierto { display: flex; }
+    .menu-opciones > button {
+      width: 100%; text-align: left; padding: 11px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--bg-soft); color: var(--text-main);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .menu-opciones > button.opcion-peligro { color: var(--danger); }
+    .tabs-bar-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--bg-soft); padding: 4px;
+      border-radius: var(--radius-md); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tabs-bar-4 .tab-btn { padding: 9px 2px; font-size: 11.5px; white-space: nowrap; }
+    .btn-ver-mas-enlace {
+      display: block; margin: 6px auto 0; padding: 4px 10px;
+      border: none; background: transparent; color: var(--primary);
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .hero-card { padding: 10px 12px; margin-bottom: 10px; }
+    .hero-top { margin-bottom: 6px; }
+    .hero-panel { padding: 8px 10px; }
+    .kcal-summary-row { margin-bottom: 4px; }
+    .progress-track { margin-bottom: 6px; }
+    .macro-box { padding: 5px 4px; }
+    .macro-meta-line { font-size: 9px; margin-top: 2px; }
+    .ajustes-seccion-titulo {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--text-muted);
+      margin: 18px 0 10px; padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .ajustes-seccion-titulo:first-of-type { margin-top: 4px; padding-top: 0; border-top: none; }
+    .ajustes-seccion-titulo.zona-peligro { color: var(--danger); }
+  </style>
   <script>
     // Tema guardado: se aplica antes de pintar para no parpadear el tema por defecto.
     try {
@@ -2000,7 +2047,7 @@
           </div>
 
           <div class="macros-grid" id="macroBoxesHero"></div>
-          <button type="button" id="btnVerMasNutrientesDiario" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Ver más</button>
+          <button type="button" id="btnVerMasNutrientesDiario" class="btn-ver-mas-enlace">Ver más nutrientes</button>
           <div id="panelMasNutrientesDiario" style="display: none; margin-top: 10px;">
             <div class="macros-grid">
               <div class="macro-box" style="background: var(--bg-soft);">
@@ -2234,10 +2281,17 @@
     <!-- VISTA 3: ALMACÉN -->
     <section id="vista-almacen" class="vista">
       <div class="card">
-        <h2 class="section-title">Almacén</h2>
-        <p class="section-subtitle">Guarda alimentos por 100 g o crea recetas con su peso total final.</p>
-
-        <button type="button" id="btnEnviarAlmacen" class="btn btn-soft" style="width: 100%; margin-bottom: 12px;" onclick="enviarAlmacenAlServidor()">Enviar almacén al servidor</button>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+          <div>
+            <h2 class="section-title">Almacén</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">Guarda alimentos por 100 g o crea recetas con su peso total final.</p>
+          </div>
+          <button type="button" class="btn-menu-puntos" title="Más opciones del almacén" aria-label="Más opciones del almacén" onclick="document.getElementById('menuAlmacen').classList.toggle('abierto')">⋮</button>
+        </div>
+        <div class="menu-opciones" id="menuAlmacen">
+          <button type="button" id="btnEnviarAlmacen" onclick="document.getElementById('menuAlmacen').classList.remove('abierto'); enviarAlmacenAlServidor()">Enviar almacén al servidor</button>
+          <button type="button" id="btnEnviarRecetas" onclick="document.getElementById('menuAlmacen').classList.remove('abierto'); enviarRecetasAlServidor()">Enviar recetas al servidor</button>
+        </div>
 
         <div class="tabs-bar">
           <button type="button" id="tabAlmAlimentos" class="tab-btn activa" onclick="cambiarTabAlmacen('alimentos')">Alimentos</button>
@@ -2245,9 +2299,15 @@
           <button type="button" id="tabAlmEscaneados" class="tab-btn" onclick="cambiarTabAlmacen('escaneados')">Escaneados</button>
         </div>
 
+        <div class="form-group" style="margin: 12px 0 10px;">
+          <input type="text" id="buscarAlmacen" class="input" placeholder="Buscar en almacén..." />
+        </div>
+        <div id="listaAlmacen"></div>
+
         <!-- Subpestaña Alimentos -->
         <div id="panelAlmAlimentos">
-          <form id="formNuevoAlmacen" novalidate>
+          <button type="button" id="btnToggleFormAlmacen" class="btn btn-primary" style="width: 100%; margin-top: 12px;" onclick="alternarFormNuevoAlmacen()">+ Nuevo alimento</button>
+          <form id="formNuevoAlmacen" novalidate style="display: none; margin-top: 12px;">
             <div class="form-group">
               <label for="almNombre" class="form-label">Nombre del alimento</label>
               <input type="text" id="almNombre" class="input" placeholder="Ej. Pechuga de pollo" required />
@@ -2306,16 +2366,9 @@
         <!-- Subpestaña Recetas -->
         <div id="panelAlmRecetas" style="display: none;">
           <button type="button" id="btnAbrirModalReceta" class="btn btn-primary" style="width: 100%;">+ Crear nueva receta</button>
-          <button type="button" id="btnEnviarRecetas" class="btn btn-soft" style="width: 100%; margin-top: 10px;" onclick="enviarRecetasAlServidor()">Enviar recetas al servidor</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="form-group" style="margin-bottom: 10px;">
-          <input type="text" id="buscarAlmacen" class="input" placeholder="Buscar en almacén..." />
-        </div>
-        <div id="listaAlmacen"></div>
-      </div>
     </section>
 
 
@@ -2371,6 +2424,7 @@
         <h2 class="section-title">Ajustes</h2>
         <p class="section-subtitle">Apartados de comida, actividad física, respaldo y reinicio de datos.</p>
 
+        <div class="ajustes-seccion-titulo">Mi cuenta</div>
         <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;">
           <button type="button" id="btnAbrirCalculadora" class="btn btn-primary" style="width: 100%;">Calculadora de calorías</button>
         </div>
@@ -2382,6 +2436,7 @@
         <button type="button" id="btnAbrirPerfil" class="btn btn-primary" style="width: 100%; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Perfil</button>
         <button type="button" id="btnAbrirMetas" class="btn btn-soft" style="width: 100%; margin-bottom: 14px;">Modificar metas calóricas y macros</button>
 
+        <div class="ajustes-seccion-titulo">Diario</div>
         <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;">
           <label for="inputNuevoApartado" class="form-label">Nuevo apartado de comida</label>
           <div style="display: flex; gap: 8px;">
@@ -2393,7 +2448,7 @@
 
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Macros prioritarios</div>
-            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Elige los que se ven al inicio del Diario (mínimo 3, máximo 8, en hileras de 4) y en qué orden van. Usa ＋ para agregar y ✕ para quitar. La app maneja: Calorías, Proteínas, Carbohidratos, Grasas, Fibra, Azúcar, Sodio, Grasa saturada y Colesterol.</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Elige los que se ven al inicio del Diario (mínimo 3, máximo 8; en el Diario se ven los primeros 4 en una hilera) y en qué orden van. Usa ＋ para agregar y ✕ para quitar. La app maneja: Calorías, Proteínas, Carbohidratos, Grasas, Fibra, Azúcar, Sodio, Grasa saturada y Colesterol.</div>
             <div id="listaMacrosPrioritarios" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
 
@@ -2430,30 +2485,6 @@
             </div>
           </div>
 
-          <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-              <div>
-                <div class="form-label" style="margin-bottom: 0;">Modo oscuro</div>
-                <div style="font-size: 11px; color: var(--text-muted);">Actívalo siempre o prográmalo por horas (por ejemplo, de noche).</div>
-              </div>
-              <select id="selectModoOscuro" class="input" style="width: auto; padding: 7px 10px;">
-                <option value="off">Desactivado</option>
-                <option value="manual">Activado</option>
-                <option value="auto">Programado</option>
-              </select>
-            </div>
-            <div id="horasModoOscuro" style="display: none; gap: 8px; margin-top: 10px;">
-              <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                <label for="inputModoOscuroInicio" class="form-label">Desde</label>
-                <input type="time" id="inputModoOscuroInicio" class="input" value="21:00" />
-              </div>
-              <div class="form-group" style="flex: 1; margin-bottom: 0;">
-                <label for="inputModoOscuroFin" class="form-label">Hasta</label>
-                <input type="time" id="inputModoOscuroFin" class="input" value="07:00" />
-              </div>
-            </div>
-          </div>
-
 <!-- Registro de agua y meta recomendada -->
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -2478,8 +2509,35 @@
             </div>
           </div>
 
-          <button type="button" id="btnAbrirTemas" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;"><span class="temas-franja" aria-hidden="true"><span class="temas-seg" data-tema="defecto" style="background:#e9d5ff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#7c3aed" stroke-width="2.5"/></svg></span><span class="temas-seg" data-tema="navideno" style="background:#b91c1c"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g></svg></span><span class="temas-seg" data-tema="halloween" style="background:#1e1b2e"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 15 Q8 3 16 11 Q20 5 24 11 Q28 5 32 11 Q40 3 46 15 Q38 13 34 19 Q29 13 24 19 Q19 13 14 19 Q10 13 2 15 Z" fill="#fb923c"/></svg></span><span class="temas-seg" data-tema="gatuno" style="background:#f3e9dc"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="#7c5a3a"><ellipse cx="18" cy="24" rx="7" ry="5.5"/><circle cx="10" cy="14" r="3.2"/><circle cx="18" cy="11" r="3.2"/><circle cx="26" cy="14" r="3.2"/></g></svg></span><span class="temas-seg" data-tema="sirenas" style="background:#a5f3fc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="rgba(255,255,255,.35)" stroke="#0d9488" stroke-width="1.8"/></svg></span><span class="temas-seg" data-tema="solar" style="background:#fde68a"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#d97706" stroke-width="7" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M18 18l10 10M72 72l10 10M82 18L72 28M28 72L18 82"/></g><circle cx="50" cy="50" r="22" fill="#ea580c"/></svg></span><span class="temas-seg" data-tema="nocturno" style="background:#0b1220"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M38 4 A28 28 0 1 0 38 56 A22 22 0 1 1 38 4 Z" fill="#fde68a"/></svg></span><span class="temas-seg" data-tema="gta6" style="background:#1a0b2e"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="#ec4899"><path d="M28 80 Q30 50 26 28 L32 28 Q34 52 34 80 Z"/><path d="M28 28 Q10 10 2 22 Q16 24 28 32 Z"/><path d="M28 28 Q46 10 58 22 Q44 24 28 32 Z"/><path d="M28 26 Q28 6 20 2 Q24 16 26 28 Z"/><path d="M28 26 Q32 6 42 4 Q34 16 30 28 Z"/></g></svg></span><span class="temas-seg" data-tema="blanco-negro" style="background:#e5e5e5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#000000"/></svg></span><span class="temas-seg" data-tema="vintage" style="background:#e8dcc3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L15 12 L12 21 L9 12 Z" fill="#8b5e3c"/><circle cx="12" cy="12" r="2" fill="#fdf8ec"/></svg></span></span><span class="temas-etiqueta">Temas de la aplicación</span></button>
+        <div class="ajustes-seccion-titulo">Apariencia</div>
+                    <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <div>
+                <div class="form-label" style="margin-bottom: 0;">Modo oscuro</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Actívalo siempre o prográmalo por horas (por ejemplo, de noche).</div>
+              </div>
+              <select id="selectModoOscuro" class="input" style="width: auto; padding: 7px 10px;">
+                <option value="off">Desactivado</option>
+                <option value="manual">Activado</option>
+                <option value="auto">Programado</option>
+              </select>
+            </div>
+            <div id="horasModoOscuro" style="display: none; gap: 8px; margin-top: 10px;">
+              <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="inputModoOscuroInicio" class="form-label">Desde</label>
+                <input type="time" id="inputModoOscuroInicio" class="input" value="21:00" />
+              </div>
+              <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label for="inputModoOscuroFin" class="form-label">Hasta</label>
+                <input type="time" id="inputModoOscuroFin" class="input" value="07:00" />
+              </div>
+            </div>
+          </div>
 
+<button type="button" id="btnAbrirTemas" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;"><span class="temas-franja" aria-hidden="true"><span class="temas-seg" data-tema="defecto" style="background:#e9d5ff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#7c3aed" stroke-width="2.5"/></svg></span><span class="temas-seg" data-tema="navideno" style="background:#b91c1c"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g></svg></span><span class="temas-seg" data-tema="halloween" style="background:#1e1b2e"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 15 Q8 3 16 11 Q20 5 24 11 Q28 5 32 11 Q40 3 46 15 Q38 13 34 19 Q29 13 24 19 Q19 13 14 19 Q10 13 2 15 Z" fill="#fb923c"/></svg></span><span class="temas-seg" data-tema="gatuno" style="background:#f3e9dc"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="#7c5a3a"><ellipse cx="18" cy="24" rx="7" ry="5.5"/><circle cx="10" cy="14" r="3.2"/><circle cx="18" cy="11" r="3.2"/><circle cx="26" cy="14" r="3.2"/></g></svg></span><span class="temas-seg" data-tema="sirenas" style="background:#a5f3fc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="rgba(255,255,255,.35)" stroke="#0d9488" stroke-width="1.8"/></svg></span><span class="temas-seg" data-tema="solar" style="background:#fde68a"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#d97706" stroke-width="7" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M18 18l10 10M72 72l10 10M82 18L72 28M28 72L18 82"/></g><circle cx="50" cy="50" r="22" fill="#ea580c"/></svg></span><span class="temas-seg" data-tema="nocturno" style="background:#0b1220"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M38 4 A28 28 0 1 0 38 56 A22 22 0 1 1 38 4 Z" fill="#fde68a"/></svg></span><span class="temas-seg" data-tema="gta6" style="background:#1a0b2e"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="#ec4899"><path d="M28 80 Q30 50 26 28 L32 28 Q34 52 34 80 Z"/><path d="M28 28 Q10 10 2 22 Q16 24 28 32 Z"/><path d="M28 28 Q46 10 58 22 Q44 24 28 32 Z"/><path d="M28 26 Q28 6 20 2 Q24 16 26 28 Z"/><path d="M28 26 Q32 6 42 4 Q34 16 30 28 Z"/></g></svg></span><span class="temas-seg" data-tema="blanco-negro" style="background:#e5e5e5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#000000"/></svg></span><span class="temas-seg" data-tema="vintage" style="background:#e8dcc3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L15 12 L12 21 L9 12 Z" fill="#8b5e3c"/><circle cx="12" cy="12" r="2" fill="#fdf8ec"/></svg></span></span><span class="temas-etiqueta">Temas de la aplicación</span></button>
+          <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-bottom: 12px;">Quitar gatitos</button>
+
+        <div class="ajustes-seccion-titulo">Datos</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Respaldo de datos</div>
             <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Guarda todo (perfil, diario, almacén y recetas) en un archivo .json. Guárdalo fuera del teléfono; con Cargar lo restauras en este u otro dispositivo.</div>
@@ -2501,8 +2559,8 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v195</div>
-          <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Quitar gatitos</button>
+          <div id="versionAppTexto" style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v196</div>
+        <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
             <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Borra solo los registros hechos en el Diario (alimentos, agua y actividad física de todos los días) y tu registro de peso y medidas. No borra tus alimentos ni recetas guardados en Almacén, ni tu perfil, ni tus apartados.</div>
@@ -2821,54 +2879,6 @@
   </div>
 
   <!-- MODAL 1: SELECTOR AL TOCAR '+' -->
-  <div id="modalSelectorAgregar" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="selectorTituloComida" class="modal-title">Agregar alimento</h3>
-        <button type="button" class="btn btn-soft" onclick="cerrarModales()">
-          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">Elige una opción para registrar:</p>
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <button type="button" id="btnElegirBuscarAlimento" class="btn btn-primary" style="padding: 13px; font-size: 14px; justify-content: flex-start;">
-          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span>Buscar alimento</span>
-        </button>
-        <button type="button" id="btnElegirGuardados" class="btn btn-soft" style="padding: 13px; font-size: 14px; justify-content: flex-start;">
-          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
-          </svg>
-          <span>Mis elementos guardados</span>
-        </button>
-        <button type="button" id="btnElegirCodigoBarras" class="btn btn-soft" style="padding: 13px; font-size: 14px; justify-content: flex-start;">
-          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
-            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
-            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
-            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
-            <line x1="7" y1="8" x2="7" y2="16"></line>
-            <line x1="11" y1="8" x2="11" y2="16"></line>
-            <line x1="14" y1="8" x2="14" y2="16"></line>
-            <line x1="17" y1="8" x2="17" y2="16"></line>
-          </svg>
-          <span>Buscar por código de barras</span>
-        </button>
-              </div>
-    </div>
-  </div>
-
   <!-- MODAL: ELEGIR APARTADO PARA LA LUPA -->
   <div id="modalElegirApartadoLupa" class="modal-backdrop">
     <div class="modal-box">
@@ -2892,12 +2902,6 @@
       <div class="modal-header">
         <h3 id="guardadosTituloComida" class="modal-title">Agregar a comida</h3>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-soft" onclick="volverAlSelector()" title="Volver" aria-label="Volver">
-            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12"></line>
-              <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-          </button>
           <button type="button" class="btn btn-soft" onclick="cerrarModales()">
             <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2906,12 +2910,14 @@
           </button>
         </div>
       </div>
-      <div class="tabs-bar-2" id="tabsBarGuardados">
-        <button type="button" id="tabGuardadosNuevo" class="tab-btn activa" onclick="cambiarTabGuardados('nuevo')">Nuevo</button>
-        <button type="button" id="tabGuardadosRecientes" class="tab-btn" onclick="cambiarTabGuardados('recientes')">Recientes</button>
+      <div class="tabs-bar-4" id="tabsBarGuardados">
+        <button type="button" id="tabGuardadosRecientes" class="tab-btn activa" onclick="cambiarTabGuardados('recientes')">Recientes</button>
+        <button type="button" id="tabGuardadosNuevo" class="tab-btn" onclick="cambiarTabGuardados('nuevo')">Catálogo</button>
+        <button type="button" id="chipGuardadosAlmacen" class="tab-btn" onclick="abrirGuardadosDesdeBuscador()">Mis guardados</button>
+        <button type="button" id="chipEscanear" class="tab-btn" onclick="abrirEscanearDesdeBuscador()">Escanear</button>
       </div>
 
-      <div id="panelGuardadosNuevo">
+      <div id="panelGuardadosNuevo" style="display: none;">
         <div class="form-group">
           <input type="text" id="buscarNuevoAlimento" class="input" placeholder="Buscar alimento (ej. arroz, manzana, huevo)..." />
         </div>
@@ -2920,7 +2926,7 @@
         <div id="listaResultadosNuevo"></div>
       </div>
 
-      <div id="panelGuardadosRecientes" style="display: none;">
+      <div id="panelGuardadosRecientes">
         <div id="listaRecientesComida"></div>
       </div>
     </div>
@@ -3632,7 +3638,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v195";
+    const VERSION_APP = "v196";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7818,8 +7824,9 @@
     function renderizarMacrosHero(tot, extrasDia) {
       const cont = document.getElementById("macroBoxesHero");
       if (!cont) return;
-      const claves = obtenerMacrosPrioritarios();
-      cont.style.gridTemplateColumns = `repeat(${Math.min(claves.length, 4)}, minmax(0, 1fr))`;
+      // v196: una sola hilera en el hero (los primeros 4 prioritarios).
+      const claves = obtenerMacrosPrioritarios().slice(0, 4);
+      cont.style.gridTemplateColumns = `repeat(${Math.max(claves.length, 1)}, minmax(0, 1fr))`;
       cont.innerHTML = "";
       claves.forEach((clave) => {
         const info = NUTRIENTES_INFO[clave];
@@ -8031,7 +8038,7 @@
       const extrasDia = calcularExtrasPeriodo([fechaSeleccionada]);
       renderizarMacrosHero(tot, extrasDia);
       document.getElementById("panelMasNutrientesDiario").style.display = verMasNutrientesDiarioAbierto ? "block" : "none";
-      document.getElementById("btnVerMasNutrientesDiario").textContent = verMasNutrientesDiarioAbierto ? "Ver menos" : "Ver más";
+      document.getElementById("btnVerMasNutrientesDiario").textContent = verMasNutrientesDiarioAbierto ? "Ver menos nutrientes" : "Ver más nutrientes";
       document.getElementById("diaAzucar").textContent = extrasDia.conAzucar > 0 ? `${fmtNum(extrasDia.azucar, 1)} g` : "Sin datos";
       document.getElementById("diaSodio").textContent = extrasDia.conSodio > 0 ? `${fmtNum(extrasDia.sodio, 0)} mg` : "Sin datos";
       document.getElementById("diaGrasSat").textContent = extrasDia.conGrasSat > 0 ? `${fmtNum(extrasDia.grasSat, 1)} g` : "Sin datos";
@@ -8070,18 +8077,33 @@
               <h3 class="comida-title">${escaparHTML(nombreComida)}</h3>
               <span class="comida-kcal-badge${sobreTope ? " badge-sobre-tope" : ""}">${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día</span>
             </div>
-            <div style="display:flex; align-items:center; gap:4px;">
-              <button type="button" class="btn btn-danger-ghost" title="Reiniciar alimentos de este apartado">${ICONO_BORRAR_SVG}</button>
-              <button type="button" class="btn-add-circle" title="Agregar alimento">+</button>
+            <div style="display:flex; align-items:center; gap:2px;">
+              <button type="button" class="btn-menu-puntos btn-menu-apartado" title="Más opciones de este apartado" aria-label="Más opciones de este apartado">⋮</button>
+              <button type="button" class="btn-add-circle" title="Agregar alimento" aria-label="Agregar alimento">+</button>
             </div>
+          </div>
+          <div class="menu-opciones menu-apartado">
+            ${items.length ? `<button type="button" data-accion="copiar">Copiar a otros días</button>
+            <button type="button" data-accion="receta">Guardar como receta</button>` : ""}
+            <button type="button" data-accion="reiniciar" class="opcion-peligro">Reiniciar apartado</button>
           </div>
           <div class="comida-desplegable${colapsado ? "" : " abierto"}"><div class="comida-desplegable-in"><div class="comida-items"></div></div></div>
         `;
 
-        const btns = card.querySelectorAll(".comida-header button");
-        btns[0].onclick = () => reiniciarApartadoComida(nombreComida);
-        btns[1].onclick = () => abrirSelectorAgregar(nombreComida);
-        if (diaBloqueadoActual) { btns[0].style.display = "none"; btns[1].style.display = "none"; }
+        const btnMenuApartado = card.querySelector(".btn-menu-apartado");
+        const btnAgregarApartado = card.querySelector(".btn-add-circle");
+        const menuApartado = card.querySelector(".menu-apartado");
+        btnMenuApartado.onclick = () => menuApartado.classList.toggle("abierto");
+        btnAgregarApartado.onclick = () => abrirSelectorAgregar(nombreComida);
+        menuApartado.querySelectorAll("button[data-accion]").forEach((b) => {
+          b.onclick = () => {
+            menuApartado.classList.remove("abierto");
+            if (b.dataset.accion === "copiar") abrirModalCopiarComida(nombreComida);
+            else if (b.dataset.accion === "receta") abrirModalComidaAReceta(nombreComida);
+            else if (b.dataset.accion === "reiniciar") reiniciarApartadoComida(nombreComida);
+          };
+        });
+        if (diaBloqueadoActual) { btnMenuApartado.style.display = "none"; btnAgregarApartado.style.display = "none"; }
 
         const listaItems = card.querySelector(".comida-items");
         const desplegable = card.querySelector(".comida-desplegable");
@@ -8097,38 +8119,37 @@
                 <div class="alimento-nombre">${escaparHTML(it.nombre)}</div>
                 <div class="alimento-meta">${escaparHTML(it.cantidadLabel || "")} · P ${fmtNum(it.prot, 1)}g · C ${fmtNum(it.carb, 1)}g · G ${fmtNum(it.gras, 1)}g · Fib ${fmtNum(it.fibra, 1)}g</div>
               </div>
-              <div style="display:flex; align-items:center; gap:6px;">
+              <div style="display:flex; align-items:center; gap:2px;">
                 <span class="alimento-kcal">${fmtNum(it.kcal, 0)} kcal</span>
-                <button type="button" class="btn btn-danger-ghost" title="Editar" aria-label="Editar" style="color: var(--primary);">✎</button>
-                <button type="button" class="btn btn-danger-ghost" title="Mover a otro apartado" aria-label="Mover a otro apartado" style="color: var(--primary);">⇄</button>
-                <button type="button" class="btn btn-danger-ghost" title="Eliminar" aria-label="Eliminar">${ICONO_CERRAR_SVG}</button>
+                <button type="button" class="btn btn-danger-ghost" title="Editar" aria-label="Editar" style="color: var(--primary); padding: 10px;">✎</button>
+                <button type="button" class="btn-menu-puntos" title="Más opciones" aria-label="Más opciones" style="height: 40px;">⋮</button>
               </div>
+            `;
+            const menuFila = document.createElement("div");
+            menuFila.className = "menu-opciones";
+            menuFila.innerHTML = `
+              <button type="button" data-accion="mover">Mover a otro apartado</button>
+              <button type="button" data-accion="eliminar" class="opcion-peligro">Eliminar</button>
             `;
             const btnsRow = row.querySelectorAll("button");
             btnsRow[0].onclick = () => abrirModalEditarRegistro(nombreComida, idx);
-            btnsRow[1].onclick = () => abrirModalMoverAlimento(nombreComida, idx);
-            btnsRow[2].onclick = () => eliminarAlimentoDiario(nombreComida, idx);
+            btnsRow[1].onclick = () => menuFila.classList.toggle("abierto");
+            menuFila.querySelectorAll("button[data-accion]").forEach((b) => {
+              b.onclick = () => {
+                menuFila.classList.remove("abierto");
+                if (b.dataset.accion === "mover") abrirModalMoverAlimento(nombreComida, idx);
+                else if (b.dataset.accion === "eliminar") eliminarAlimentoDiario(nombreComida, idx);
+              };
+            });
             // (v119) Tocar el nombre abre el detalle del registro; los botones
             // ✎/⇄/✕ son elementos aparte y no disparan el detalle.
             const nombreRowEl = row.querySelector(".alimento-nombre");
             nombreRowEl.style.cursor = "pointer";
             nombreRowEl.onclick = () => abrirDetalleDiario(nombreComida, idx);
-            if (diaBloqueadoActual) { btnsRow[0].style.display = "none"; btnsRow[1].style.display = "none"; btnsRow[2].style.display = "none"; }
+            if (diaBloqueadoActual) { btnsRow[0].style.display = "none"; btnsRow[1].style.display = "none"; }
             listaItems.appendChild(row);
+            listaItems.appendChild(menuFila);
           });
-        }
-
-        if (items.length) {
-          const footer = document.createElement("div");
-          footer.style.cssText = "display:flex; gap:8px; margin-top:10px;";
-          footer.innerHTML = `
-            <button type="button" class="btn btn-soft" style="flex:1; font-size:12px;">Copiar a otros días</button>
-            <button type="button" class="btn btn-soft" style="flex:1; font-size:12px;">Guardar como receta</button>
-          `;
-          const btnsFooter = footer.querySelectorAll("button");
-          btnsFooter[0].onclick = () => abrirModalCopiarComida(nombreComida);
-          btnsFooter[1].onclick = () => abrirModalComidaAReceta(nombreComida);
-          desplegableIn.appendChild(footer);
         }
 
         if (items.length) {
@@ -9505,22 +9526,43 @@
     });
     actualizarBloqueoScroll();
 
+    // v196: el «+» abre directo el buscador con chips
+    // (Recientes | Catálogo | Mis guardados | Escanear), sin selector intermedio.
     function abrirSelectorAgregar(nombreComida) {
       if (diaBloqueado(fechaSeleccionada)) { avisarDiaBloqueado(); return; }
       comidaActivaModal = nombreComida;
-      document.getElementById("selectorTituloComida").textContent = `Agregar a ${nombreComida}`;
-      document.getElementById("modalSelectorAgregar").classList.add("open");
+      origenListaAlimento = "buscar";
+      document.getElementById("guardadosTituloComida").textContent = `Agregar a ${nombreComida}`;
+      cerrarDetalleAlimento();
+      document.getElementById("buscarNuevoAlimento").value = "";
+      renderizarResultadosNuevo("");
+      renderizarRecientesModal();
+      cambiarTabGuardados("recientes");
+      document.getElementById("modalGuardados").classList.add("open");
     }
 
+    // Volver desde Mis guardados / Código de barras al buscador con chips.
     function volverAlSelector() {
       cerrarModales();
       if (!comidaActivaModal) { abrirElegirApartadoLupa(); return; }
-      document.getElementById("selectorTituloComida").textContent = `Agregar a ${comidaActivaModal}`;
-      document.getElementById("modalSelectorAgregar").classList.add("open");
+      origenListaAlimento = "buscar";
+      document.getElementById("guardadosTituloComida").textContent = `Agregar a ${comidaActivaModal}`;
+      renderizarRecientesModal();
+      document.getElementById("modalGuardados").classList.add("open");
     }
 
-    document.getElementById("btnElegirCodigoBarras").addEventListener("click", () => {
-      document.getElementById("modalSelectorAgregar").classList.remove("open");
+    function abrirGuardadosDesdeBuscador() {
+      origenListaAlimento = "almacen";
+      document.getElementById("modalGuardados").classList.remove("open");
+      document.getElementById("almacenBuscarTituloComida").textContent = comidaActivaModal ? `Agregar a ${comidaActivaModal}` : "Mis elementos guardados";
+      cerrarDetalleAlimento();
+      document.getElementById("buscarAlmacenModal").value = "";
+      renderizarAlmacenModal("");
+      document.getElementById("modalAlmacenBuscar").classList.add("open");
+    }
+
+    function abrirEscanearDesdeBuscador() {
+      document.getElementById("modalGuardados").classList.remove("open");
       document.getElementById("inputCodigoBarras").value = "";
       document.getElementById("gramosCodigoBarras").value = "";
       document.getElementById("gramosCodigoBarrasManual").value = "";
@@ -9528,7 +9570,7 @@
       document.getElementById("manualCodigoBarras").style.display = "none";
       detenerEscaneoCamara();
       document.getElementById("modalCodigoBarras").classList.add("open");
-    });
+    }
 
     // Botón "Actualizar app": busca una versión nueva y reinicia la app con ella.
     // (v158) Antes solo hacía reg.update(), que depende del caché HTTP del
@@ -10352,28 +10394,6 @@
       volverAListaAlimento();
     });
 
-    document.getElementById("btnElegirBuscarAlimento").addEventListener("click", () => {
-      origenListaAlimento = "buscar";
-      document.getElementById("modalSelectorAgregar").classList.remove("open");
-      document.getElementById("guardadosTituloComida").textContent = `Agregar a ${comidaActivaModal}`;
-      cambiarTabGuardados("nuevo");
-      cerrarDetalleAlimento();
-      document.getElementById("buscarNuevoAlimento").value = "";
-      renderizarResultadosNuevo("");
-      renderizarRecientesModal();
-      document.getElementById("modalGuardados").classList.add("open");
-    });
-
-    document.getElementById("btnElegirGuardados").addEventListener("click", () => {
-      origenListaAlimento = "almacen";
-      document.getElementById("modalSelectorAgregar").classList.remove("open");
-      document.getElementById("almacenBuscarTituloComida").textContent = `Agregar a ${comidaActivaModal}`;
-      cerrarDetalleAlimento();
-      document.getElementById("buscarAlmacenModal").value = "";
-      renderizarAlmacenModal("");
-      document.getElementById("modalAlmacenBuscar").classList.add("open");
-    });
-
     function cambiarTabGuardados(tab) {
       const esNuevo = tab === "nuevo";
       document.getElementById("tabGuardadosNuevo").classList.toggle("activa", esNuevo);
@@ -10496,7 +10516,7 @@
       cont.innerHTML = "";
 
       if (!q) {
-        cont.innerHTML = `<p class="empty-text">Escribe arriba para buscar en el catálogo, o usa la pestaña Recientes.</p>`;
+        cont.innerHTML = `<p class="empty-text">Escribe arriba para buscar en el catálogo, o usa el chip Recientes.</p>`;
         return;
       }
       let lista = ordenarResultadosBusqueda(obtenerCatalogoCombinado().filter((it) => coincideBusqueda(it.nombreNorm || normalizarTexto(it.nombre || ""), qn)), q);
@@ -10772,6 +10792,15 @@
       renderizarAlmacen();
     }
 
+    function alternarFormNuevoAlmacen() {
+      const form = document.getElementById("formNuevoAlmacen");
+      const btn = document.getElementById("btnToggleFormAlmacen");
+      const abrir = form.style.display === "none";
+      form.style.display = abrir ? "block" : "none";
+      if (btn) btn.textContent = abrir ? "Cerrar formulario" : "+ Nuevo alimento";
+      if (abrir) { const inp = document.getElementById("almNombre"); if (inp) inp.focus(); }
+    }
+
     document.getElementById("formNuevoAlmacen").addEventListener("submit", (e) => {
       e.preventDefault();
       const nombre = document.getElementById("almNombre").value.trim();
@@ -10799,6 +10828,9 @@
         codigoBarras: codigoAlm || null
       });
       e.target.reset();
+      e.target.style.display = "none";
+      const btnToggleAlm = document.getElementById("btnToggleFormAlmacen");
+      if (btnToggleAlm) btnToggleAlm.textContent = "+ Nuevo alimento";
       guardarEstado();
       renderizarAlmacen();
       mostrarToast("Guardado en almacén");
