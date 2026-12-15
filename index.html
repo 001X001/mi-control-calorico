@@ -14,6 +14,7 @@
   <title>Mi Control Calórico</title>
   <style>
     :root {
+      --escala-letra: 1;
       --bg-app: #f4f6f8;
       --bg-card: #ffffff;
       --bg-soft: #f8fafc;
@@ -719,7 +720,10 @@
 
     /* Contenedor principal con marco lateral y base en morado pastel */
     .app-container {
-      max-width: 540px;
+      /* v207: tamaño de la letra (zoom proporcional, respeta las
+         diferencias entre títulos/números/texto) */
+      zoom: var(--escala-letra);
+      max-width: calc(540px / var(--escala-letra));
       margin: 0 auto;
       min-height: 100vh;
       padding: 0 12px 92px 12px;
@@ -1425,7 +1429,8 @@
     }
 
     .bottom-nav-inner {
-      max-width: 540px;
+      zoom: var(--escala-letra);
+      max-width: calc(540px / var(--escala-letra));
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1487,7 +1492,10 @@
     .qc-resultado-busqueda { display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; border:1px solid var(--border); background:var(--bg-soft); color:var(--text-main); border-radius:10px; padding:10px; margin-top:6px; cursor:pointer; font-size:13px; }
     .qc-ing { display:flex; gap:8px; align-items:center; margin-top:8px; }
     .qc-ing .nombre { flex:1; font-weight:700; font-size:13px; }
-    .qc-ing input { width:84px; }
+    .qc-ing input { width:72px; }
+    .qc-ing .qc-pct { width:62px; }
+    .qc-etiqueta-combinada { display:inline-block; background:var(--primary-light); color:var(--primary-text); border-radius:999px; padding:2px 9px; font-size:12px; font-weight:800; margin-bottom:4px; }
+    .qc-ideas-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
     .nav-btn span { white-space:nowrap; }
 
     /* Modales */
@@ -1510,9 +1518,11 @@
     }
 
     .modal-box {
-      width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
+      zoom: var(--escala-letra);
+      width: calc(100% / var(--escala-letra));
+      max-width: calc(520px / var(--escala-letra));
+      max-height: calc(88vh / var(--escala-letra));
+      max-height: calc(88dvh / var(--escala-letra));
       overflow-y: auto;
       overflow-x: hidden;
       background: var(--bg-card);
@@ -2101,6 +2111,8 @@
     try {
       var _t = localStorage.getItem("temaAplicacion-v1");
       if (_t && ["defecto", "navideno", "halloween", "gatuno", "sirenas", "solar", "nocturno", "gta6", "blanco-negro", "vintage"].indexOf(_t) !== -1) document.documentElement.dataset.tema = _t;
+      var _e = parseFloat(localStorage.getItem("escalaLetra-v1"));
+      if (_e >= 0.85 && _e <= 1.3) document.documentElement.style.setProperty("--escala-letra", _e);
     } catch (e) {}
   </script>
 </head>
@@ -2291,12 +2303,29 @@
           <button type="button" class="btn btn-primary" onclick="qcBuscarIdeas()">Buscar ideas</button>
           <button type="button" class="btn btn-soft" onclick="qcBuscarIdeas()">Otra idea</button>
         </div>
+        <div id="qcIdeasHeader" class="qc-ideas-header" style="display:none;">
+          <b>Ideas para ti</b>
+          <span style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-soft" id="qcBtnMinimizarIdeas" onclick="qcMinimizarIdeas()">Minimizar</button>
+            <button type="button" class="btn btn-soft" onclick="qcLimpiarIdeas()">Borrar resultados</button>
+          </span>
+        </div>
         <div id="qcIdeas"></div>
       </div>
 
       <div class="card">
         <h3 class="section-title" style="font-size:17px;">Personalizar comida</h3>
-        <p class="section-subtitle">Elige ingredientes y te reparto los gramos para llegar a tus calorías.</p>
+        <p class="section-subtitle">Elige ingredientes, cuántas calorías quieres y qué porcentaje de cada uno; te calculo los gramos.</p>
+        <div style="font-weight:800;">Calorías de esta comida</div>
+        <div class="qc-chips" id="qcChipsPersonalizado">
+          <button type="button" class="qc-chip" data-qc-kcal="200">200 kcal</button>
+          <button type="button" class="qc-chip activa" data-qc-kcal="400">400 kcal</button>
+          <button type="button" class="qc-chip" data-qc-kcal="600">600 kcal</button>
+        </div>
+        <div class="qc-fila" style="margin-top:0; margin-bottom:10px;">
+          <input type="number" id="qcKcalPersonalizado" class="input" min="50" step="10" value="400" style="width:120px;" aria-label="Calorías de la comida personalizada" onchange="qcCambiarKcalPersonalizado()" />
+          <span style="font-weight:700;">kcal</span>
+        </div>
         <input type="text" id="qcBuscarIngrediente" class="input" placeholder="Buscar ingrediente (ej. huevo, camarones, frijoles)…" autocomplete="off" oninput="qcRenderBusquedaIngredientes()" />
         <div id="qcResultadosIngredientes"></div>
         <div id="qcListaIngredientes"></div>
@@ -2308,7 +2337,17 @@
 
       <div class="card">
         <h3 class="section-title" style="font-size:17px;">Antojo</h3>
-        <p class="section-subtitle">Elige un alimento y te digo cuántos gramos caben en tu presupuesto.</p>
+        <p class="section-subtitle">Elige un alimento y cuántas calorías quieres para el antojo; te digo directo cuántos gramos te caben.</p>
+        <div style="font-weight:800;">Calorías para el antojo</div>
+        <div class="qc-chips" id="qcChipsAntojo">
+          <button type="button" class="qc-chip" data-qc-kcal="100">100 kcal</button>
+          <button type="button" class="qc-chip activa" data-qc-kcal="200">200 kcal</button>
+          <button type="button" class="qc-chip" data-qc-kcal="400">400 kcal</button>
+        </div>
+        <div class="qc-fila" style="margin-top:0; margin-bottom:10px;">
+          <input type="number" id="qcKcalAntojo" class="input" min="20" step="10" value="200" style="width:120px;" aria-label="Calorías para el antojo" onchange="qcMostrarAntojo()" />
+          <span style="font-weight:700;">kcal</span>
+        </div>
         <input type="text" id="qcBuscarAntojo" class="input" placeholder="Buscar antojo…" autocomplete="off" oninput="qcRenderBusquedaAntojo()" />
         <div id="qcResultadosAntojo"></div>
         <div id="qcResultadoAntojo"></div>
@@ -2714,7 +2753,20 @@
             </div>
           </div>
 
-<button type="button" id="btnAbrirTemas" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;"><span class="temas-franja" aria-hidden="true"><span class="temas-seg" data-tema="defecto" style="background:#e9d5ff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#7c3aed" stroke-width="2.5"/></svg></span><span class="temas-seg" data-tema="navideno" style="background:#b91c1c"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g></svg></span><span class="temas-seg" data-tema="halloween" style="background:#1e1b2e"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 15 Q8 3 16 11 Q20 5 24 11 Q28 5 32 11 Q40 3 46 15 Q38 13 34 19 Q29 13 24 19 Q19 13 14 19 Q10 13 2 15 Z" fill="#fb923c"/></svg></span><span class="temas-seg" data-tema="gatuno" style="background:#f3e9dc"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="#7c5a3a"><ellipse cx="18" cy="24" rx="7" ry="5.5"/><circle cx="10" cy="14" r="3.2"/><circle cx="18" cy="11" r="3.2"/><circle cx="26" cy="14" r="3.2"/></g></svg></span><span class="temas-seg" data-tema="sirenas" style="background:#a5f3fc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="rgba(255,255,255,.35)" stroke="#0d9488" stroke-width="1.8"/></svg></span><span class="temas-seg" data-tema="solar" style="background:#fde68a"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#d97706" stroke-width="7" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M18 18l10 10M72 72l10 10M82 18L72 28M28 72L18 82"/></g><circle cx="50" cy="50" r="22" fill="#ea580c"/></svg></span><span class="temas-seg" data-tema="nocturno" style="background:#0b1220"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M38 4 A28 28 0 1 0 38 56 A22 22 0 1 1 38 4 Z" fill="#fde68a"/></svg></span><span class="temas-seg" data-tema="gta6" style="background:#1a0b2e"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="#ec4899"><path d="M28 80 Q30 50 26 28 L32 28 Q34 52 34 80 Z"/><path d="M28 28 Q10 10 2 22 Q16 24 28 32 Z"/><path d="M28 28 Q46 10 58 22 Q44 24 28 32 Z"/><path d="M28 26 Q28 6 20 2 Q24 16 26 28 Z"/><path d="M28 26 Q32 6 42 4 Q34 16 30 28 Z"/></g></svg></span><span class="temas-seg" data-tema="blanco-negro" style="background:#e5e5e5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#000000"/></svg></span><span class="temas-seg" data-tema="vintage" style="background:#e8dcc3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L15 12 L12 21 L9 12 Z" fill="#8b5e3c"/><circle cx="12" cy="12" r="2" fill="#fdf8ec"/></svg></span></span><span class="temas-etiqueta">Temas de la aplicación</span></button>
+<div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div>
+                <div class="form-label" style="margin-bottom: 0;">Tamaño de la letra</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Todas las letras más chicas o más grandes, en proporción.</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="btn btn-soft" style="min-width: 44px;" aria-label="Letra más chica" onclick="cambiarEscalaLetra(-0.05)">A−</button>
+                <span id="escalaLetraValor" style="font-weight: 800; min-width: 48px; text-align: center;">100%</span>
+                <button type="button" class="btn btn-soft" style="min-width: 44px;" aria-label="Letra más grande" onclick="cambiarEscalaLetra(0.05)">A+</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="btnAbrirTemas" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;"><span class="temas-franja" aria-hidden="true"><span class="temas-seg" data-tema="defecto" style="background:#e9d5ff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#7c3aed" stroke-width="2.5"/></svg></span><span class="temas-seg" data-tema="navideno" style="background:#b91c1c"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g></svg></span><span class="temas-seg" data-tema="halloween" style="background:#1e1b2e"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 15 Q8 3 16 11 Q20 5 24 11 Q28 5 32 11 Q40 3 46 15 Q38 13 34 19 Q29 13 24 19 Q19 13 14 19 Q10 13 2 15 Z" fill="#fb923c"/></svg></span><span class="temas-seg" data-tema="gatuno" style="background:#f3e9dc"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="#7c5a3a"><ellipse cx="18" cy="24" rx="7" ry="5.5"/><circle cx="10" cy="14" r="3.2"/><circle cx="18" cy="11" r="3.2"/><circle cx="26" cy="14" r="3.2"/></g></svg></span><span class="temas-seg" data-tema="sirenas" style="background:#a5f3fc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="rgba(255,255,255,.35)" stroke="#0d9488" stroke-width="1.8"/></svg></span><span class="temas-seg" data-tema="solar" style="background:#fde68a"><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#d97706" stroke-width="7" stroke-linecap="round"><path d="M50 6v14M50 80v14M6 50h14M80 50h14M18 18l10 10M72 72l10 10M82 18L72 28M28 72L18 82"/></g><circle cx="50" cy="50" r="22" fill="#ea580c"/></svg></span><span class="temas-seg" data-tema="nocturno" style="background:#0b1220"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M38 4 A28 28 0 1 0 38 56 A22 22 0 1 1 38 4 Z" fill="#fde68a"/></svg></span><span class="temas-seg" data-tema="gta6" style="background:#1a0b2e"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="#ec4899"><path d="M28 80 Q30 50 26 28 L32 28 Q34 52 34 80 Z"/><path d="M28 28 Q10 10 2 22 Q16 24 28 32 Z"/><path d="M28 28 Q46 10 58 22 Q44 24 28 32 Z"/><path d="M28 26 Q28 6 20 2 Q24 16 26 28 Z"/><path d="M28 26 Q32 6 42 4 Q34 16 30 28 Z"/></g></svg></span><span class="temas-seg" data-tema="blanco-negro" style="background:#e5e5e5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#000000"/></svg></span><span class="temas-seg" data-tema="vintage" style="background:#e8dcc3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L15 12 L12 21 L9 12 Z" fill="#8b5e3c"/><circle cx="12" cy="12" r="2" fill="#fdf8ec"/></svg></span></span><span class="temas-etiqueta">Temas de la aplicación</span></button>
           <button type="button" id="btnQuitarGatitos" class="btn btn-soft" style="width: 100%; margin-bottom: 12px;">Quitar gatitos</button>
 
         <div class="ajustes-seccion-titulo">Datos</div>
@@ -2739,7 +2791,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v206</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v207</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3849,7 +3901,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v206";
+    const VERSION_APP = "v207";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8956,6 +9008,30 @@
     }
 
 
+    /* ===== v207: tamaño de la letra =====
+       Escala global proporcional (zoom): todas las letras crecen o
+       encogen juntas respetando las diferencias entre títulos,
+       números y texto. Se guarda y se aplica al abrir (script en head). */
+    const CLAVE_ESCALA_LETRA = "escalaLetra-v1";
+    function obtenerEscalaLetra() {
+      try {
+        const v = parseFloat(localStorage.getItem(CLAVE_ESCALA_LETRA));
+        if (v >= 0.85 && v <= 1.3) return v;
+      } catch (e) {}
+      return 1;
+    }
+    function aplicarEscalaLetra(v) {
+      const escala = Math.min(1.3, Math.max(0.85, Math.round(v * 100) / 100));
+      document.documentElement.style.setProperty("--escala-letra", escala);
+      const el = document.getElementById("escalaLetraValor");
+      if (el) el.textContent = Math.round(escala * 100) + "%";
+      try { localStorage.setItem(CLAVE_ESCALA_LETRA, String(escala)); } catch (e) {}
+      return escala;
+    }
+    function cambiarEscalaLetra(delta) {
+      aplicarEscalaLetra(obtenerEscalaLetra() + delta);
+    }
+
     /* ===== v206: pestaña ¿Qué como? =====
        Sorpresa: la pestaña no se ve hasta dar 20 toques seguidos en
        Ajustes; al activarse queda guardada y ya no hay que repetirlo. */
@@ -8963,7 +9039,7 @@
     let qcToquesAjustes = 0;
     let qcUltimoToqueAjustes = 0;
     let qcIdeasActuales = [];
-    let qcIngredientes = []; // { item, gramos }
+    let qcIngredientes = []; // { item, gramos, porcentaje }
     let qcAntojoItem = null;
 
     function qcActivada() {
@@ -8999,6 +9075,16 @@
     function qcPresupuesto() {
       const v = Number(document.getElementById("qcKcalObjetivo").value);
       return v > 0 ? v : 400;
+    }
+    function qcPresupuestoPersonalizado() {
+      const el = document.getElementById("qcKcalPersonalizado");
+      const v = el ? Number(el.value) : 0;
+      return v > 0 ? v : 400;
+    }
+    function qcPresupuestoAntojo() {
+      const el = document.getElementById("qcKcalAntojo");
+      const v = el ? Number(el.value) : 0;
+      return v > 0 ? v : 200;
     }
     function qcMacrosDe(item, gramos) {
       const f = gramos / 100;
@@ -9068,34 +9154,237 @@
       }
       return candidatos[candidatos.length - 1].item;
     }
+    /* v207: categorías para no mezclar cosas raras (pollo con proteína
+       en polvo, dulces con salados fuertes, etc.). */
+    function qcCategoria(item) {
+      const n = item.nombreNorm || normalizarTexto(item.nombre || "");
+      if (/proteina en polvo|polvo de suero|suero hidroliz|whey|aislada|concentrada|creatina|suplemento|isolean|holix|ganador de peso|mass gainer/.test(n)) return "suplemento";
+      if (/caldo|sopa|consome/.test(n)) return "caldo";
+      if (/galleta|pastel|brownie|dona|donut|helado|caramelo|dulce|chocolate|flan|pudin|gelatina|mermelada|miel|azucar|cacao|churro|concha|pan dulce|pay |tarta|nieve/.test(n)) return "dulce";
+      if (/cafe|te |te$|refresco|jugo|limonada|agua fresca|soda|cola/.test(n)) return "bebida";
+      if (/leche|yogur|yogurt|queso|crema|mantequilla|kefir|requeson|cottage/.test(n)) return "lacteo";
+      if (/manzana|platano|fresa|mango|naranja|pera|uva|melon|papaya|pina|durazno|kiwi|arandano|sandia|mandarina|guayaba|frambuesa|zarzamora|platano macho/.test(n)) return "fruta";
+      if (/pollo|carne|pescado|camaron|atun|huevo|jamon|tocino|salchicha|cerdo|res |pavo|sardina|salmon|tilapia|bistec|molida|chuleta|costilla|barbacoa|carnitas|chorizo|longaniza|marisco|pulpo|calamar/.test(n)) return "salado";
+      if (/tortilla|pan|arroz|frijol|pasta|papa|avena|cereal|quinoa|lenteja|garbanzo|elote|verdura|ensalada|lechuga|tomate|jitomate|cebolla|zanahoria|brocoli|calabac|nopal|chayote|ejote|espinaca|aguacate|tostada|bolillo|baguette|hot cake|waffle|granola|semilla|nuez|almendra|cacahuate/.test(n)) return "acompanamiento";
+      return "otro";
+    }
+    function qcClaveBase(item) {
+      const n = item.nombreNorm || normalizarTexto(item.nombre || "");
+      const bases = ["huevo","pollo","queso","leche","tortilla","arroz","frijol","atun","camaron","carne","pan","yogur","yogurt","avena","papa","pasta","pescado","cerdo","pavo","jamon","manzana","platano","fresa","chocolate","cafe","proteina","tostada","aguacate","salmon","crema","cereal","granola","nuez","cacahuate","almendra"];
+      for (const b of bases) if (n.includes(b)) return b;
+      return n.split(" ")[0];
+    }
+    function qcCompatibles(a, b) {
+      const ca = qcCategoria(a), cb = qcCategoria(b);
+      if (qcClaveBase(a) === qcClaveBase(b)) return false;
+      const par = [ca, cb].sort().join("+");
+      if (ca === "suplemento" || cb === "suplemento") {
+        // Proteína en polvo solo tipo batido: leche/yogur, fruta o
+        // avena/granola. Nada de tortilla, aguacate ni comida salada.
+        const otroItem = ca === "suplemento" ? b : a;
+        const otra = ca === "suplemento" ? cb : ca;
+        if (otra === "lacteo" || otra === "fruta") return true;
+        return /avena|granola|cereal/.test(otroItem.nombreNorm || normalizarTexto(otroItem.nombre || ""));
+      }
+      // Leche/yogur no van con comida salada ni con frijoles/tortilla/arroz.
+      const esLecheYogur = (x) => /leche|yogur|yogurt|kefir/.test(x.nombreNorm || normalizarTexto(x.nombre || ""));
+      if ((esLecheYogur(a) && (cb === "salado" || cb === "acompanamiento")) ||
+          (esLecheYogur(b) && (ca === "salado" || ca === "acompanamiento"))) {
+        const otroItem = esLecheYogur(a) ? b : a;
+        return /avena|granola|cereal|pan|hot cake|waffle/.test(otroItem.nombreNorm || normalizarTexto(otroItem.nombre || ""));
+      }
+      if (par === "dulce+salado" || par === "fruta+salado" || par === "bebida+salado") return false;
+      if (ca === "caldo" || cb === "caldo") {
+        const otra = ca === "caldo" ? cb : ca;
+        return ["salado", "acompanamiento", "otro"].includes(otra);
+      }
+      // Queso con dulce/cacao se ve raro; yogur/leche con dulce sí va.
+      const esQueso = (x) => /queso/.test(x.nombreNorm || normalizarTexto(x.nombre || ""));
+      if ((esQueso(a) && cb === "dulce") || (esQueso(b) && ca === "dulce")) return false;
+      if (par === "bebida+fruta") return false;
+      return true;
+    }
+    function qcListaCompatible(items) {
+      for (let i = 0; i < items.length; i++)
+        for (let j = i + 1; j < items.length; j++)
+          if (!qcCompatibles(items[i], items[j])) return false;
+      return true;
+    }
+    /* v207: combinaciones reales de Equis. Se leen los apartados de su
+       historial: qué alimentos mezcla en el mismo apartado y en qué
+       proporciones de gramos suele ponerlos. */
+    function qcCombinacionesReales() {
+      const catalogo = obtenerCatalogoCombinado();
+      const porNombre = new Map();
+      catalogo.forEach((it) => {
+        const k = String(it.nombre || "").toLowerCase();
+        if (!porNombre.has(k)) porNombre.set(k, it);
+      });
+      const conjuntos = new Map(); // firma -> { apartado, veces, gramos: Map nombre-> {suma, veces} }
+      const coocurrencia = new Map(); // nombre -> Map otro -> veces juntos
+      const gramosTipicos = new Map(); // nombre -> {suma, veces}
+      Object.values(appState.diarios || {}).forEach((dia) => {
+        Object.entries(dia.comidas || {}).forEach(([apartado, items]) => {
+          const validos = (items || []).filter((it) => it && it.nombre && porNombre.has(String(it.nombre).toLowerCase()));
+          const unicos = [];
+          const vistos = new Set();
+          validos.forEach((it) => {
+            const k = String(it.nombre).toLowerCase();
+            const g = Number(it.gramos) || 0;
+            if (g > 0) {
+              const gt = gramosTipicos.get(k) || { suma: 0, veces: 0 };
+              gt.suma += g; gt.veces++; gramosTipicos.set(k, gt);
+            }
+            if (!vistos.has(k)) { vistos.add(k); unicos.push(it); }
+          });
+          if (unicos.length < 2) return;
+          const firma = apartado + "::" + unicos.map((it) => String(it.nombre).toLowerCase()).sort().join("|");
+          let conj = conjuntos.get(firma);
+          if (!conj) { conj = { apartado, veces: 0, gramos: new Map() }; conjuntos.set(firma, conj); }
+          conj.veces++;
+          unicos.forEach((it) => {
+            const k = String(it.nombre).toLowerCase();
+            const reg = conj.gramos.get(k) || { suma: 0, veces: 0 };
+            if (Number(it.gramos) > 0) { reg.suma += Number(it.gramos); reg.veces++; }
+            conj.gramos.set(k, reg);
+          });
+          unicos.forEach((a) => {
+            const ka = String(a.nombre).toLowerCase();
+            if (!coocurrencia.has(ka)) coocurrencia.set(ka, new Map());
+            unicos.forEach((b) => {
+              const kb = String(b.nombre).toLowerCase();
+              if (ka === kb) return;
+              const m = coocurrencia.get(ka);
+              m.set(kb, (m.get(kb) || 0) + 1);
+            });
+          });
+        });
+      });
+      return { porNombre, conjuntos, coocurrencia, gramosTipicos };
+    }
+    function qcEscalarLista(listaBase, objetivo) {
+      // listaBase: [{item, gramos}] con proporciones de Equis; se escala
+      // todo junto a las kcal pedidas y se ajusta fino el mayor.
+      const total = qcTotalesLista(listaBase).kcal;
+      if (!(total > 0)) return null;
+      const factor = objetivo / total;
+      const lista = listaBase.map(({ item, gramos }) => ({
+        item,
+        gramos: Math.min(450, Math.max(15, Math.round((gramos * factor) / 5) * 5))
+      }));
+      const idxMayor = lista.reduce((mi, x, i) => (qcMacrosDe(x.item, x.gramos).kcal > qcMacrosDe(lista[mi].item, lista[mi].gramos).kcal ? i : mi), 0);
+      const resto = qcTotalesLista(lista.filter((_, i) => i !== idxMayor)).kcal;
+      const mayor = lista[idxMayor];
+      mayor.gramos = Math.min(500, Math.max(15, Math.round(((objetivo - resto) / (Number(mayor.item.kcal100) || 1) * 100) / 5) * 5));
+      return lista;
+    }
+    function qcIdeasMasCombinadas(objetivo, cuantas, firmasUsadas) {
+      const { porNombre, conjuntos, coocurrencia, gramosTipicos } = qcCombinacionesReales();
+      const ideas = [];
+      const agregar = (listaBase, apartado) => {
+        if (ideas.length >= cuantas || !listaBase || listaBase.length < 2) return;
+        const firma = listaBase.map((x) => x.item.nombre).sort().join("|");
+        if (firmasUsadas.has(firma)) return;
+        const lista = qcEscalarLista(listaBase, objetivo);
+        if (!lista) return;
+        firmasUsadas.add(firma);
+        ideas.push({ lista, etiqueta: "Opción más combinada" + (apartado ? " · " + apartado : "") });
+      };
+      // 1) Conjuntos exactos que más repite, con sus gramos promedio.
+      const ordenados = Array.from(conjuntos.values())
+        .filter((c) => c.gramos.size >= 2 && c.gramos.size <= 5)
+        .sort((a, b) => b.veces - a.veces || b.gramos.size - a.gramos.size);
+      for (const conj of ordenados) {
+        if (ideas.length >= cuantas) break;
+        if (conj.veces < 2 && ideas.length >= 2) break;
+        const base = Array.from(conj.gramos.entries()).map(([nombre, reg]) => ({
+          item: porNombre.get(nombre),
+          gramos: reg.veces ? reg.suma / reg.veces : 100
+        })).filter((x) => x.item);
+        agregar(base, conj.apartado);
+      }
+      // 2) Si faltan: armar desde lo que más mezcla con cada alimento
+      // frecuente (co-ocurrencia), con sus gramos típicos.
+      if (ideas.length < cuantas) {
+        const semillas = Array.from(coocurrencia.entries())
+          .map(([nombre, m]) => ({ nombre, total: Array.from(m.values()).reduce((a, b) => a + b, 0) }))
+          .sort((a, b) => b.total - a.total);
+        for (const semilla of semillas) {
+          if (ideas.length >= cuantas) break;
+          const itemSemilla = porNombre.get(semilla.nombre);
+          if (!itemSemilla) continue;
+          const companeros = Array.from(coocurrencia.get(semilla.nombre).entries())
+            .sort((a, b) => b[1] - a[1])
+            .map(([nombre]) => porNombre.get(nombre))
+            .filter((it) => it && qcCompatibles(itemSemilla, it));
+          const elegidos = [itemSemilla];
+          for (const comp of companeros) {
+            if (elegidos.length >= 4) break;
+            if (elegidos.every((e) => qcCompatibles(e, comp))) elegidos.push(comp);
+          }
+          if (elegidos.length < 2) continue;
+          const base = elegidos.map((item) => {
+            const gt = gramosTipicos.get(String(item.nombre).toLowerCase());
+            return { item, gramos: gt && gt.veces ? gt.suma / gt.veces : 100 };
+          });
+          agregar(base, null);
+        }
+      }
+      return ideas;
+    }
     function qcGenerarIdea(pool, objetivo, priorizarProteina) {
+      // v207: ideas nuevas pero coherentes: cada alimento nuevo debe ser
+      // compatible con todos los ya elegidos y de otra base.
+      const poolUtil = pool.filter(({ item }) => {
+        const n = item.nombreNorm || normalizarTexto(item.nombre || "");
+        if (/^(sal|aceite|azucar|salsa|mayonesa|aderezo|vinagre|caldo|cacao en polvo|polvo para|condimento|especia)/.test(n)) return false;
+        if (Number(item.kcal100) < 35) return false;
+        return true;
+      });
       const n = objetivo <= 250 ? 2 : (Math.random() < 0.5 ? 3 : 4);
       const elegidos = [];
       const excluir = new Set();
       for (let i = 0; i < n; i++) {
-        const item = qcElegirPonderado(pool, excluir, priorizarProteina);
+        const compatibles = poolUtil.filter(({ item }) => {
+          if (excluir.has(item.nombre)) return false;
+          if (!elegidos.every((e) => qcCompatibles(e, item))) return false;
+          const cat = qcCategoria(item);
+          const cuenta = (c) => elegidos.filter((e) => qcCategoria(e) === c).length;
+          // Una sola proteína salada principal (salvo huevo con jamón/tocino).
+          if (cat === "salado" && cuenta("salado") >= 1) {
+            const nombres = elegidos.map((e) => e.nombreNorm || "").join(" ") + " " + (item.nombreNorm || "");
+            if (!(/huevo/.test(nombres) && /jamon|tocino|salchicha/.test(nombres))) return false;
+          }
+          if ((cat === "dulce" || cat === "bebida" || cat === "suplemento" || cat === "caldo") && cuenta(cat) >= 1) return false;
+          if (cat === "acompanamiento" && cuenta("acompanamiento") >= 2) return false;
+          if (cat === "fruta" && cuenta("fruta") >= 2) return false;
+          return true;
+        });
+        const item = compatibles.length ? qcElegirPonderado(compatibles, excluir, priorizarProteina) : null;
         if (!item) break;
+        if (elegidos.length && !elegidos.every((e) => qcCompatibles(e, item))) break;
         excluir.add(item.nombre);
         elegidos.push(item);
       }
-      if (!elegidos.length) return null;
-      let partes = elegidos.map(() => 0.6 + Math.random());
+      if (elegidos.length < 2) return null;
+      let partes = elegidos.map(() => 0.7 + Math.random() * 0.6);
       const sumaPartes = partes.reduce((a, b) => a + b, 0);
-      partes = partes.map((p) => p / sumaPartes);
+      partes = partes.map((x) => x / sumaPartes);
       const lista = elegidos.map((item, i) => {
         const kcalParte = objetivo * partes[i];
         let gramos = Math.round((kcalParte / (Number(item.kcal100) || 1) * 100) / 5) * 5;
-        gramos = Math.min(450, Math.max(20, gramos));
+        gramos = Math.min(320, Math.max(20, gramos));
         return { item, gramos };
       });
-      // Ajuste fino en el último alimento para acercarse al objetivo.
       const ultimo = lista[lista.length - 1];
       const resto = qcTotalesLista(lista.slice(0, -1)).kcal;
       let gramosUltimo = Math.round(((objetivo - resto) / (Number(ultimo.item.kcal100) || 1) * 100) / 5) * 5;
-      ultimo.gramos = Math.min(500, Math.max(15, gramosUltimo));
+      ultimo.gramos = Math.min(350, Math.max(15, gramosUltimo));
+      const total = qcTotalesLista(lista).kcal;
+      if (Math.abs(total - objetivo) > objetivo * 0.18) return null;
       return lista;
     }
-    function qcHtmlOpcion(lista, indice, conAgregar) {
+    function qcHtmlOpcion(lista, indice, conAgregar, etiqueta) {
       const t = qcTotalesLista(lista);
       const filas = lista.map(({ item, gramos }) => {
         const m = qcMacrosDe(item, gramos);
@@ -9103,6 +9392,7 @@
       }).join("");
       const opcionesApartado = (appState.apartados || []).map((ap) => `<option value="${escaparHTML(ap)}">${escaparHTML(ap)}</option>`).join("");
       return `<div class="qc-idea">
+        ${etiqueta ? `<span class="qc-etiqueta-combinada">${escaparHTML(etiqueta)}</span><br>` : ""}
         <b>${indice != null ? "Opción " + (indice + 1) + " · " : ""}${fmtNum(t.kcal, 0)} kcal</b>
         <ul>${filas}</ul>
         <div class="preview-pills">
@@ -9123,20 +9413,44 @@
       const metaProt = Number(appState.perfil.metaProt) || 0;
       const faltaProt = metaProt > 0 ? metaProt - tot.prot : 0;
       const pool = qcPoolAlimentos();
-      qcIdeasActuales = [];
       const firmas = new Set();
-      for (let intento = 0; intento < 30 && qcIdeasActuales.length < 4; intento++) {
+      // Primeras 5: lo que Equis ya mezcla en sus apartados.
+      const combinadas = qcIdeasMasCombinadas(objetivo, 5, firmas);
+      const nuevas = [];
+      for (let intento = 0; intento < 120 && nuevas.length < 10 - combinadas.length; intento++) {
         const idea = qcGenerarIdea(pool, objetivo, faltaProt > 10);
-        if (!idea) break;
+        if (!idea) continue;
         const firma = idea.map((x) => x.item.nombre).sort().join("|");
         if (firmas.has(firma)) continue;
         firmas.add(firma);
-        qcIdeasActuales.push(idea);
+        nuevas.push({ lista: idea, etiqueta: null });
       }
+      const todas = [...combinadas, ...nuevas].slice(0, 10);
+      qcIdeasActuales = todas.map((x) => x.lista);
       const cont = document.getElementById("qcIdeas");
-      cont.innerHTML = qcIdeasActuales.length
-        ? qcIdeasActuales.map((idea, i) => qcHtmlOpcion(idea, i, "idea" + i)).join("")
+      cont.style.display = "";
+      const header = document.getElementById("qcIdeasHeader");
+      if (header) header.style.display = todas.length ? "" : "none";
+      const btnMin = document.getElementById("qcBtnMinimizarIdeas");
+      if (btnMin) btnMin.textContent = "Minimizar";
+      cont.innerHTML = todas.length
+        ? todas.map((x, i) => qcHtmlOpcion(x.lista, i, "idea" + i, x.etiqueta)).join("")
         : '<p class="empty-text">No pude armar ideas todavía: registra algunos alimentos primero.</p>';
+    }
+    function qcMinimizarIdeas() {
+      const cont = document.getElementById("qcIdeas");
+      const btn = document.getElementById("qcBtnMinimizarIdeas");
+      const oculto = cont.style.display === "none";
+      cont.style.display = oculto ? "" : "none";
+      if (btn) btn.textContent = oculto ? "Minimizar" : "Mostrar ideas";
+    }
+    function qcLimpiarIdeas() {
+      qcIdeasActuales = [];
+      const cont = document.getElementById("qcIdeas");
+      cont.innerHTML = "";
+      cont.style.display = "";
+      const header = document.getElementById("qcIdeasHeader");
+      if (header) header.style.display = "none";
     }
     function qcAgregarLista(lista, apartado) {
       if (!lista || !lista.length || !apartado) return;
@@ -9171,7 +9485,7 @@
       if (clave.startsWith("idea")) qcAgregarLista(qcIdeasActuales[Number(clave.slice(4))], apartado);
       else if (clave === "personalizado") qcAgregarLista(qcIngredientes.filter((x) => x.gramos > 0), apartado);
       else if (clave === "antojo" && qcAntojoItem) {
-        const gramos = Math.max(5, Math.round(qcPresupuesto() / (Number(qcAntojoItem.kcal100) || 1) * 100));
+        const gramos = Math.max(5, Math.round(qcPresupuestoAntojo() / (Number(qcAntojoItem.kcal100) || 1) * 100));
         qcAgregarLista([{ item: qcAntojoItem, gramos }], apartado);
       }
     }
@@ -9195,7 +9509,10 @@
     function qcAgregarIngrediente(nombre) {
       const item = obtenerCatalogoCombinado().find((it) => it.nombre === nombre);
       if (!item) return;
-      if (!qcIngredientes.some((x) => x.item.nombre === nombre)) qcIngredientes.push({ item, gramos: 100 });
+      if (!qcIngredientes.some((x) => x.item.nombre === nombre)) {
+        qcIngredientes.push({ item, gramos: 100, porcentaje: null });
+        qcSincronizarPorcentajes();
+      }
       document.getElementById("qcBuscarIngrediente").value = "";
       document.getElementById("qcResultadosIngredientes").innerHTML = "";
       qcRenderIngredientes();
@@ -9205,13 +9522,60 @@
       qcRenderIngredientes();
       document.getElementById("qcResultadoPersonalizado").innerHTML = "";
     }
+    function qcSincronizarPorcentajes() {
+      // El porcentaje es la parte de las kcal objetivo que aporta cada
+      // ingrediente con sus gramos actuales.
+      const objetivo = qcPresupuestoPersonalizado();
+      qcIngredientes.forEach((ing) => {
+        ing.porcentaje = objetivo > 0 ? Math.round(qcMacrosDe(ing.item, ing.gramos).kcal / objetivo * 1000) / 10 : 0;
+      });
+    }
+    function qcCambiarGramosIngrediente(indice, valor) {
+      const ing = qcIngredientes[indice];
+      if (!ing) return;
+      ing.gramos = Math.max(0, Number(valor) || 0);
+      qcSincronizarPorcentajes();
+      qcRenderIngredientes();
+      qcMostrarPersonalizado();
+    }
+    function qcCambiarPorcentajeIngrediente(indice, valor) {
+      const ing = qcIngredientes[indice];
+      if (!ing) return;
+      const pct = Math.min(100, Math.max(0, Number(valor) || 0));
+      const objetivo = qcPresupuestoPersonalizado();
+      const kcalParte = objetivo * pct / 100;
+      ing.gramos = Math.max(0, Math.round((kcalParte / (Number(ing.item.kcal100) || 1) * 100) / 5) * 5);
+      // Se muestra el porcentaje real que quedó con esos gramos
+      // (estimado cercano a lo pedido, por el redondeo a 5 g).
+      qcSincronizarPorcentajes();
+      qcRenderIngredientes();
+      qcMostrarPersonalizado();
+    }
+    function qcCambiarKcalPersonalizado() {
+      // Al cambiar las calorías de la comida, los gramos se recalculan
+      // desde los porcentajes que ya tenía cada ingrediente.
+      if (qcIngredientes.length) {
+        const objetivo = qcPresupuestoPersonalizado();
+        qcIngredientes.forEach((ing) => {
+          const pct = Number(ing.porcentaje) || 0;
+          if (pct > 0) {
+            ing.gramos = Math.max(5, Math.round(((objetivo * pct / 100) / (Number(ing.item.kcal100) || 1) * 100) / 5) * 5);
+          }
+        });
+        qcSincronizarPorcentajes();
+        qcRenderIngredientes();
+        qcMostrarPersonalizado();
+      }
+    }
     function qcRenderIngredientes() {
       const cont = document.getElementById("qcListaIngredientes");
-      cont.innerHTML = qcIngredientes.map(({ item, gramos }, i) => `
+      cont.innerHTML = qcIngredientes.map(({ item, gramos, porcentaje }, i) => `
         <div class="qc-ing">
           <span class="nombre">${escaparHTML(item.nombre)}</span>
-          <input type="number" class="input" min="0" step="5" value="${gramos}" aria-label="Gramos de ${escaparHTML(item.nombre)}" onchange="qcIngredientes[${i}].gramos = Math.max(0, Number(this.value) || 0); qcMostrarPersonalizado();" />
+          <input type="number" class="input" min="0" step="5" value="${gramos}" aria-label="Gramos de ${escaparHTML(item.nombre)}" onchange="qcCambiarGramosIngrediente(${i}, this.value)" />
           <span style="font-weight:700;">g</span>
+          <input type="number" class="input qc-pct" min="0" max="100" step="5" value="${porcentaje == null ? "" : porcentaje}" aria-label="Porcentaje de calorías de ${escaparHTML(item.nombre)}" onchange="qcCambiarPorcentajeIngrediente(${i}, this.value)" />
+          <span style="font-weight:700;">%</span>
           <button type="button" class="btn btn-soft" aria-label="Quitar ${escaparHTML(item.nombre)}" onclick="qcQuitarIngrediente(${i})">
             <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
@@ -9219,19 +9583,25 @@
     }
     function qcRepartirIngredientes() {
       if (!qcIngredientes.length) { mostrarToast("Elige al menos un ingrediente"); return; }
-      const objetivo = qcPresupuesto();
-      // Reparto sensato: partes iguales de calorías, con más peso a los
-      // ingredientes con más proteína por caloría.
-      const pesos = qcIngredientes.map(({ item }) => 1 + Math.min((Number(item.prot100) || 0) / Math.max(Number(item.kcal100) || 1, 1) * 100, 25) / 10);
-      const sumaPesos = pesos.reduce((a, b) => a + b, 0);
+      const objetivo = qcPresupuestoPersonalizado();
+      const sumaPct = qcIngredientes.reduce((a, ing) => a + (Number(ing.porcentaje) || 0), 0);
+      let pesos;
+      if (sumaPct >= 50) {
+        // Ya puso porcentajes: se reparte según esos porcentajes.
+        pesos = qcIngredientes.map((ing) => Math.max(Number(ing.porcentaje) || 0, 0));
+      } else {
+        // Sin porcentajes claros: partes con más peso a los proteicos.
+        pesos = qcIngredientes.map(({ item }) => 1 + Math.min((Number(item.prot100) || 0) / Math.max(Number(item.kcal100) || 1, 1) * 100, 25) / 10);
+      }
+      const sumaPesos = pesos.reduce((a, b) => a + b, 0) || 1;
       qcIngredientes.forEach((ing, i) => {
         const kcalParte = objetivo * pesos[i] / sumaPesos;
         ing.gramos = Math.min(600, Math.max(10, Math.round((kcalParte / (Number(ing.item.kcal100) || 1) * 100) / 5) * 5));
       });
-      // Ajuste fino en el último para acercarse al objetivo.
       const ultimo = qcIngredientes[qcIngredientes.length - 1];
       const resto = qcTotalesLista(qcIngredientes.slice(0, -1)).kcal;
       ultimo.gramos = Math.min(700, Math.max(5, Math.round(((objetivo - resto) / (Number(ultimo.item.kcal100) || 1) * 100) / 5) * 5));
+      qcSincronizarPorcentajes();
       qcRenderIngredientes();
       qcMostrarPersonalizado();
     }
@@ -9256,7 +9626,7 @@
     function qcMostrarAntojo() {
       const cont = document.getElementById("qcResultadoAntojo");
       if (!qcAntojoItem) { cont.innerHTML = ""; return; }
-      const presupuesto = qcPresupuesto();
+      const presupuesto = qcPresupuestoAntojo();
       const gramos = Math.max(5, Math.round(presupuesto / (Number(qcAntojoItem.kcal100) || 1) * 100));
       cont.innerHTML = `<p style="font-weight:700;">Con ${fmtNum(presupuesto, 0)} kcal te caben ${fmtNum(gramos, 0)} g de ${escaparHTML(qcAntojoItem.nombre)}.</p>`
         + qcHtmlOpcion([{ item: qcAntojoItem, gramos }], null, "antojo");
@@ -9271,16 +9641,22 @@
       else nota.textContent = "";
       qcActualizarNav();
     }
-    document.querySelectorAll("#qcChipsPresupuesto .qc-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.querySelectorAll("#qcChipsPresupuesto .qc-chip").forEach((c) => c.classList.toggle("activa", c === chip));
-        const input = document.getElementById("qcKcalObjetivo");
-        if (chip.dataset.qcKcal === "restantes") input.value = Math.max(50, Math.round(qcRestantesHoy().restantes));
-        else input.value = chip.dataset.qcKcal;
-        qcMostrarAntojo();
+    function qcConfigurarChips(contenedorId, inputId, alCambiar) {
+      document.querySelectorAll("#" + contenedorId + " .qc-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#" + contenedorId + " .qc-chip").forEach((c) => c.classList.toggle("activa", c === chip));
+          const input = document.getElementById(inputId);
+          if (chip.dataset.qcKcal === "restantes") input.value = Math.max(50, Math.round(qcRestantesHoy().restantes));
+          else input.value = chip.dataset.qcKcal;
+          if (alCambiar) alCambiar();
+        });
       });
-    });
+    }
+    qcConfigurarChips("qcChipsPresupuesto", "qcKcalObjetivo", null);
+    qcConfigurarChips("qcChipsPersonalizado", "qcKcalPersonalizado", qcCambiarKcalPersonalizado);
+    qcConfigurarChips("qcChipsAntojo", "qcKcalAntojo", qcMostrarAntojo);
     qcActualizarNav();
+    aplicarEscalaLetra(obtenerEscalaLetra());
 
     /* Navegación */
     document.querySelectorAll(".nav-btn").forEach((btn) => {
