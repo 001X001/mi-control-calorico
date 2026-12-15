@@ -53,6 +53,9 @@
       --satfat-text: #c2410c;
       --cholest-text: #4d7c0f;
       --water-text: #0369a1;
+      /* v203: faltan en rojo, sobran en verde (texto legible sobre cajita) */
+      --faltan-text: #b91c1c;
+      --sobra-text: #047857;
       --pastel-purple: #e9d5ff;
       --pastel-purple-text: #581c87;
       --danger: #dc2626;
@@ -98,6 +101,8 @@
       --satfat-text: #fdba74;
       --cholest-text: #bef264;
       --water-text: #7dd3fc;
+      --faltan-text: #fca5a5;
+      --sobra-text: #6ee7b7;
       --pastel-purple: #4c1d95;
       --pastel-purple-text: #e9d5ff;
       --danger-bg: #7f1d1d;
@@ -212,6 +217,8 @@
       --water: #38bdf8;
       --water-bg: #0c2d48;
       --danger: #f87171;
+      --faltan-text: #fca5a5;
+      --sobra-text: #6ee7b7;
       --danger-bg: #450a0a;
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -340,6 +347,8 @@
       --water: #38bdf8;
       --water-bg: #0c4a6e;
       --danger: #f87171;
+      --faltan-text: #fca5a5;
+      --sobra-text: #6ee7b7;
       --danger-bg: #450a0a;
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -386,6 +395,8 @@
       --water: #22d3ee;
       --water-bg: #083344;
       --danger: #f87171;
+      --faltan-text: #fca5a5;
+      --sobra-text: #6ee7b7;
       --danger-bg: #450a0a;
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
       --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -955,6 +966,9 @@
     /* v202: meta con banderita a cuadros y faltan con círculo por completar, un renglón cada uno. */
     .macro-meta-row { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; line-height: 1.45; font-variant-numeric: tabular-nums; }
     .macro-meta-row svg { width: 11px; height: 11px; flex: none; display: block; }
+    /* v203: gramos que faltan en rojo; gramos que sobran en verde */
+    .macro-meta-row.macro-faltan { color: var(--faltan-text); font-weight: 800; }
+    .macro-meta-row.macro-sobra { color: var(--sobra-text); font-weight: 800; }
 
     /* Macro prioritario que ya llegó a su meta: borde verde y texto verde. El contador sigue subiendo. */
     .macro-box.macro-logrado { outline: 2px solid var(--primary); outline-offset: -2px; }
@@ -2664,7 +2678,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v202</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v203</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3743,7 +3757,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v202";
+    const VERSION_APP = "v203";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7965,15 +7979,24 @@
         // v202: banderita a cuadros blanco y negro = meta; círculo por completar = faltan.
         const svgBanderita = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><rect x="6.5" y="3.5" width="14" height="10" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M6.5 3.5h3.5v3.33H6.5zM13.5 3.5H17v3.33h-3.5zM10 6.83h3.5v3.34H10zM17 6.83h3.5v3.34H17zM6.5 10.17H10V13.5H6.5zM13.5 10.17H17V13.5h-3.5z" fill="#111"/></svg>';
         const svgCirculo = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5a8.5 8.5 0 0 1 8.5 8.5z" fill="currentColor" stroke="none"/></svg>';
+        // v203: círculo completo con palomita = ya pasó la meta (sobran gramos, en verde).
+        const svgCirculoCompleto = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.6 2.6 5-5.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         let metaHtml, metaAria;
         if (meta != null && Number(meta) > 0) {
           const metaFmt = `${fmtNum(meta, info.dec)}\u00A0${info.unidad}`;
           if (logrado) {
-            metaHtml = `<div class="macro-meta-row" aria-hidden="true">${svgBanderita}<span>${metaFmt}</span></div><div class="macro-meta-row" aria-hidden="true"><span>✓ ¡Logrado!</span></div>`;
-            metaAria = `Meta ${metaFmt}, logrado`;
+            const sobran = Number(numero) - Number(meta);
+            if (sobran > 0) {
+              const sobranFmt = `${fmtNum(sobran, info.dec)}\u00A0${info.unidad}`;
+              metaHtml = `<div class="macro-meta-row" aria-hidden="true">${svgBanderita}<span>${metaFmt}</span></div><div class="macro-meta-row macro-sobra" aria-hidden="true">${svgCirculoCompleto}<span>+${sobranFmt}</span></div>`;
+              metaAria = `Meta ${metaFmt}, sobran ${sobranFmt}`;
+            } else {
+              metaHtml = `<div class="macro-meta-row" aria-hidden="true">${svgBanderita}<span>${metaFmt}</span></div><div class="macro-meta-row macro-sobra" aria-hidden="true">${svgCirculoCompleto}<span>¡Logrado!</span></div>`;
+              metaAria = `Meta ${metaFmt}, logrado`;
+            }
           } else {
             const faltanFmt = `${fmtNum(Number(meta) - Number(numero), info.dec)}\u00A0${info.unidad}`;
-            metaHtml = `<div class="macro-meta-row" aria-hidden="true">${svgBanderita}<span>${metaFmt}</span></div><div class="macro-meta-row" aria-hidden="true">${svgCirculo}<span>${faltanFmt}</span></div>`;
+            metaHtml = `<div class="macro-meta-row" aria-hidden="true">${svgBanderita}<span>${metaFmt}</span></div><div class="macro-meta-row macro-faltan" aria-hidden="true">${svgCirculo}<span>${faltanFmt}</span></div>`;
             metaAria = `Meta ${metaFmt}, faltan ${faltanFmt}`;
           }
         } else {
