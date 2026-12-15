@@ -2678,7 +2678,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v204</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v205</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3383,6 +3383,29 @@
     </div>
   </div>
 
+  <div id="modalRenombrarApartado" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Cambiar nombre del apartado</h3>
+        <button type="button" class="btn btn-soft" aria-label="Cerrar" title="Cerrar" onclick="cerrarModales()">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); margin: 0 0 10px;">El nuevo nombre se aplica a este apartado en todos los días; tus alimentos registrados no se pierden.</p>
+      <div class="form-group">
+        <label for="inputNuevoNombreApartado" class="form-label">Nuevo nombre</label>
+        <input type="text" id="inputNuevoNombreApartado" class="input" maxlength="40" placeholder="Ej. Batido de la mañana" />
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button type="button" class="btn btn-soft" style="flex: 1;" onclick="cerrarModales()">Cancelar</button>
+        <button type="button" id="btnGuardarNombreApartado" class="btn btn-primary" style="flex: 1;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalComidaAReceta" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -3757,7 +3780,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v204";
+    const VERSION_APP = "v205";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8250,6 +8273,7 @@
           <div class="menu-opciones menu-apartado">
             ${items.length ? `<button type="button" data-accion="copiar">Copiar a otros días</button>
             <button type="button" data-accion="receta">Guardar como receta</button>` : ""}
+            <button type="button" data-accion="renombrar">Cambiar nombre</button>
             <button type="button" data-accion="reiniciar" class="opcion-peligro">Reiniciar apartado</button>
           </div>
           <div class="comida-desplegable${colapsado ? "" : " abierto"}"><div class="comida-desplegable-in"><div class="comida-items"></div></div></div>
@@ -8265,6 +8289,7 @@
             menuApartado.classList.remove("abierto");
             if (b.dataset.accion === "copiar") abrirModalCopiarComida(nombreComida);
             else if (b.dataset.accion === "receta") abrirModalComidaAReceta(nombreComida);
+            else if (b.dataset.accion === "renombrar") abrirModalRenombrarApartado(nombreComida);
             else if (b.dataset.accion === "reiniciar") reiniciarApartadoComida(nombreComida);
           };
         });
@@ -13894,31 +13919,67 @@ function cambiarTipoReporte(tipo) {
       renderizarListaOrdenApartados();
     }
 
+    // (v205) Cambiar nombre desde el menú ⋮ del apartado en el Diario.
+    let apartadoRenombrar = null;
+    function abrirModalRenombrarApartado(nombreComida) {
+      apartadoRenombrar = nombreComida;
+      const inp = document.getElementById("inputNuevoNombreApartado");
+      inp.value = nombreComida;
+      document.getElementById("modalRenombrarApartado").classList.add("open");
+      setTimeout(() => { inp.focus(); inp.select(); }, 60);
+    }
+    function guardarNombreApartado() {
+      const idx = appState.apartados.indexOf(apartadoRenombrar);
+      if (idx < 0) { cerrarModales(); return; }
+      const nuevo = document.getElementById("inputNuevoNombreApartado").value;
+      if (renombrarApartado(idx, nuevo)) {
+        apartadoRenombrar = null;
+        cerrarModales();
+      }
+    }
+    document.getElementById("btnGuardarNombreApartado").addEventListener("click", guardarNombreApartado);
+    document.getElementById("inputNuevoNombreApartado").addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") guardarNombreApartado();
+    });
+
+    // Los apartados se referencian por nombre en todo el estado, así que al
+    // renombrar se migran todas las referencias: diarios de todos los días
+    // (clave en dia.comidas y campo comida de cada alimento), topes por
+    // apartado, estado colapsado y recientes. Devuelve true si se aplicó.
     function renombrarApartado(idx, nuevoNombre) {
       const nuevo = String(nuevoNombre || "").trim();
       const viejo = appState.apartados[idx];
-      if (!nuevo) { mostrarToast("Escribe un nombre para el apartado"); return; }
-      if (nuevo === viejo) { renderizarListaOrdenApartados(); return; }
+      if (!viejo) return false;
+      if (!nuevo) { mostrarToast("Escribe un nombre para el apartado"); return false; }
+      if (nuevo === viejo) { renderizarListaOrdenApartados(); return true; }
       if (appState.apartados.some((a, i) => i !== idx && String(a).toLowerCase() === nuevo.toLowerCase())) {
         mostrarToast("Ya existe un apartado con ese nombre");
-        return;
+        return false;
       }
       appState.apartados[idx] = nuevo;
       if (appState.perfil.topesApartado && appState.perfil.topesApartado[viejo] != null) {
         appState.perfil.topesApartado[nuevo] = appState.perfil.topesApartado[viejo];
         delete appState.perfil.topesApartado[viejo];
       }
+      if (appState.apartadosColapsados && appState.apartadosColapsados[viejo] != null) {
+        appState.apartadosColapsados[nuevo] = appState.apartadosColapsados[viejo];
+        delete appState.apartadosColapsados[viejo];
+      }
       Object.values(appState.diarios || {}).forEach((dia) => {
         if (dia && dia.comidas && dia.comidas[viejo]) {
+          dia.comidas[viejo].forEach((it) => { if (it && it.comida === viejo) it.comida = nuevo; });
           dia.comidas[nuevo] = [...(dia.comidas[nuevo] || []), ...dia.comidas[viejo]];
           delete dia.comidas[viejo];
         }
       });
+      (appState.recientes || []).forEach((r) => { if (r && r.comida === viejo) r.comida = nuevo; });
+      if (comidaActivaModal === viejo) comidaActivaModal = nuevo;
       guardarEstado();
       renderizarDiario();
       renderizarListaOrdenApartados();
       renderizarSubmetas();
-      mostrarToast("Apartado renombrado");
+      mostrarToast(`Apartado renombrado a "${nuevo}"`);
+      return true;
     }
 
     function eliminarApartado(nombre) {
