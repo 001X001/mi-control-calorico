@@ -128,7 +128,9 @@
       .display {
         font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
         font-variant-numeric: tabular-nums;
-        font-size: clamp(28px, 8.5vw, 38px);
+        /* (v220) Conteo al doble: antes clamp(28px, 8.5vw, 38px). */
+        font-size: clamp(56px, 17vw, 76px);
+        white-space: nowrap;
         font-weight: 700;
         text-align: center;
         letter-spacing: -.02em;
@@ -139,7 +141,7 @@
       .display .cs { font-size: .42em; font-weight: 600; color: var(--ink-soft); }
       /* Los números del cronómetro, exactamente del mismo tamaño
          que los números del temporizador. */
-      #swDisplay { font-size: clamp(28px, 8.5vw, 38px); }
+      #swDisplay { font-size: clamp(56px, 17vw, 76px); }
 
       .progress {
         height: 5px;
@@ -219,8 +221,19 @@
 
       .controls {
         display: flex;
+        align-items: center;
         gap: 6px;
         margin-top: 6px;
+      }
+      /* (v220) Botón principal (Iniciar/Pausar/Continuar) al doble:
+         antes 34px de alto y letra de 13.5px. Solo en los controles
+         del temporizador/cronómetro; Reiniciar y Vuelta quedan como
+         estaban, centrados al lado. */
+      .controls .btn-main {
+        min-height: 68px;
+        padding: 10px 12px;
+        font-size: 27px;
+        white-space: nowrap;
       }
       .btn {
         appearance: none;
