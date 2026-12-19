@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v222</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v223</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v222";
+    const VERSION_APP = "v223";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7382,6 +7382,36 @@
       return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     }
 
+    // v223: Recientes por apartado. appState.recientes sigue siendo una
+    // sola lista (del más reciente al más viejo) para no romper respaldos
+    // viejos, pero cada apartado tiene su propia colección: límite de 40
+    // por apartado y deduplicación por nombre dentro del apartado. Así lo
+    // de Colación no se pierde aunque se agreguen muchas cosas en Cena.
+    const LIMITE_RECIENTES_POR_APARTADO = 40;
+    function normalizarRecientes(lista) {
+      if (!Array.isArray(lista)) return [];
+      const vistos = new Set();
+      const conteoPorApartado = new Map();
+      const salida = [];
+      lista.forEach((r) => {
+        if (!r || !r.nombre) return;
+        const apartado = r.comida || "";
+        const clave = apartado + "\u0000" + normalizarTexto(r.nombre);
+        if (vistos.has(clave)) return;
+        const n = conteoPorApartado.get(apartado) || 0;
+        if (n >= LIMITE_RECIENTES_POR_APARTADO) return;
+        vistos.add(clave);
+        conteoPorApartado.set(apartado, n + 1);
+        salida.push(r);
+      });
+      return salida;
+    }
+    function obtenerRecientesApartado(apartado) {
+      const lista = Array.isArray(appState.recientes) ? appState.recientes : [];
+      if (!apartado) return lista;
+      return lista.filter((r) => r && r.comida === apartado);
+    }
+
     // Palabras que indican que el alimento es un producto procesado, una bebida
     // o un sabor (no la fruta/verdura fresca): si el nombre las contiene, NO se
     // devuelven porciones de fruta/verdura fresca. Las claves de salsa, aderezo,
@@ -7779,7 +7809,7 @@
           pesos: Array.isArray(parsed.pesos) ? parsed.pesos : [],
           metaPeso: parsed.metaPeso != null ? parsed.metaPeso : null,
           almacen: Array.isArray(parsed.almacen) ? parsed.almacen : [],
-          recientes: Array.isArray(parsed.recientes) ? parsed.recientes : [],
+          recientes: normalizarRecientes(parsed.recientes),
           apartadosColapsados: parsed.apartadosColapsados && typeof parsed.apartadosColapsados === "object" ? parsed.apartadosColapsados : {}
         };
       } catch (e) {
@@ -9299,8 +9329,7 @@
             puntaje.set(k, (puntaje.get(k) || 0) + 3);
           });
         });
-        (appState.recientes || []).forEach((r, i) => {
-          if (r.comida !== apartadoFiltro) return;
+        obtenerRecientesApartado(apartadoFiltro).forEach((r, i) => {
           const k = String(r.nombre || "").toLowerCase();
           puntaje.set(k, (puntaje.get(k) || 0) + Math.max(1, 10 - i));
         });
@@ -13499,7 +13528,7 @@
 
     function obtenerUltimosGramos(nombre) {
       if (!nombre) return null;
-      const lista = Array.isArray(appState.recientes) ? appState.recientes : [];
+      const lista = [...obtenerRecientesApartado(comidaActivaModal), ...(Array.isArray(appState.recientes) ? appState.recientes : [])];
       for (let i = 0; i < lista.length; i++) {
         if (lista[i] && lista[i].nombre === nombre) {
           const g = extraerGramosEdit(lista[i].cantidadLabel);
@@ -13511,7 +13540,7 @@
 
     function obtenerUltimasPiezas(nombre) {
       if (!nombre) return null;
-      const lista = Array.isArray(appState.recientes) ? appState.recientes : [];
+      const lista = [...obtenerRecientesApartado(comidaActivaModal), ...(Array.isArray(appState.recientes) ? appState.recientes : [])];
       for (let i = 0; i < lista.length; i++) {
         if (lista[i] && lista[i].nombre === nombre) {
           const m = String(lista[i].cantidadLabel || "").trim().match(/^(\d+)\s*piezas?$/i);
@@ -14104,7 +14133,7 @@
       let lista;
       if (modoGuardadosModal === "recientes") {
         const ordenReciente = new Map();
-        (appState.recientes || []).forEach((r, i) => { const k = normalizarTexto(r.nombre || ""); if (!ordenReciente.has(k)) ordenReciente.set(k, i); });
+        [...obtenerRecientesApartado(comidaActivaModal), ...(appState.recientes || [])].forEach((r, i) => { const k = normalizarTexto(r.nombre || ""); if (!ordenReciente.has(k)) ordenReciente.set(k, i); });
         lista = baseGuardados
           .filter((it) => coincideBusqueda(it.nombreNorm || normalizarTexto(it.nombre || ""), qn))
           .sort((a, b) => {
@@ -14217,15 +14246,18 @@
     function renderizarRecientesModal() {
       const cont = document.getElementById("listaRecientesComida");
       cont.innerHTML = "";
-      // v222: Recientes muestra lo último agregado de TODOS los apartados,
-      // del más reciente al más viejo. Antes filtraba por el apartado
-      // abierto y escondía lo recién agregado en otros apartados.
-      const lista = Array.isArray(appState.recientes) ? appState.recientes : [];
+      // v223: cada apartado tiene su propia colección de Recientes (40 por
+      // apartado). Aquí solo salen los del apartado activo, del más
+      // reciente al más viejo. Sin apartado activo (solo ver con la lupa)
+      // se muestra la lista completa.
+      const lista = obtenerRecientesApartado(comidaActivaModal);
       if (!lista.length) {
-        cont.innerHTML = `<p class="empty-text">Aún no tienes elementos recientes.</p>`;
+        cont.innerHTML = comidaActivaModal
+          ? `<p class="empty-text">Aún no tienes elementos recientes en ${escaparHTML(comidaActivaModal)}.</p>`
+          : `<p class="empty-text">Aún no tienes elementos recientes.</p>`;
         return;
       }
-      lista.slice(0, 40).forEach((it) => {
+      lista.slice(0, LIMITE_RECIENTES_POR_APARTADO).forEach((it) => {
         const row = document.createElement("div");
         row.className = "alimento-item";
         row.innerHTML = `
@@ -14265,13 +14297,12 @@
       return Math.round(v * f) / f;
     }
 
-    // v222: un solo registro de Recientes para todos los flujos. Deduplica
-    // por nombre (no por nombre+apartado): lo último agregado queda arriba
-    // una sola vez, con su apartado más reciente.
+    // v223: un solo registro de Recientes para todos los flujos, en el
+    // apartado destino (limpio.comida). Deduplica por nombre dentro de ese
+    // apartado y recorta a 40 por apartado, sin tocar los demás.
     function registrarReciente(limpio) {
       if (!limpio || !limpio.nombre) return;
-      const clave = normalizarTexto(limpio.nombre);
-      appState.recientes = [limpio, ...(appState.recientes || []).filter((r) => normalizarTexto(r.nombre || "") !== clave)].slice(0, 40);
+      appState.recientes = normalizarRecientes([limpio, ...(appState.recientes || [])]);
     }
 
     function agregarItemAComida(nombreComida, item) {
@@ -16850,7 +16881,7 @@ function cambiarTipoReporte(tipo) {
         pesos: Array.isArray(data.pesos) ? data.pesos : [],
         metaPeso: data.metaPeso != null ? data.metaPeso : null,
         almacen: Array.isArray(data.almacen) ? data.almacen : [],
-        recientes: Array.isArray(data.recientes) ? data.recientes : [],
+        recientes: normalizarRecientes(data.recientes),
         apartadosColapsados: data.apartadosColapsados && typeof data.apartadosColapsados === "object" ? data.apartadosColapsados : {}
       };
       try {
@@ -17315,6 +17346,7 @@ function cambiarTipoReporte(tipo) {
         }
       });
       (appState.recientes || []).forEach((r) => { if (r && r.comida === viejo) r.comida = nuevo; });
+      appState.recientes = normalizarRecientes(appState.recientes);
       if (comidaActivaModal === viejo) comidaActivaModal = nuevo;
       guardarEstado();
       renderizarDiario();
@@ -17334,6 +17366,7 @@ function cambiarTipoReporte(tipo) {
       });
       if (appState.apartadosColapsados) delete appState.apartadosColapsados[nombre];
       if (appState.perfil.topesApartado) delete appState.perfil.topesApartado[nombre];
+      appState.recientes = (appState.recientes || []).filter((r) => !r || r.comida !== nombre);
       guardarEstado();
       renderizarDiario();
       renderizarListaOrdenApartados();
