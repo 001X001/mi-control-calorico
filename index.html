@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v221</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v222</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v221";
+    const VERSION_APP = "v222";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8654,6 +8654,7 @@
       if (!dia.comidas[destino]) dia.comidas[destino] = [];
       it.comida = destino;
       dia.comidas[destino].push(it);
+      registrarReciente({ ...it });
       guardarEstado();
       cerrarModales();
       renderizarDiario();
@@ -8781,6 +8782,7 @@
           if (!Array.isArray(destino.comidas[comidaCopiarApartado])) destino.comidas[comidaCopiarApartado] = [];
           items.forEach((it) => destino.comidas[comidaCopiarApartado].push({ ...it }));
         });
+        [...items].reverse().forEach((it) => registrarReciente({ ...it, comida: comidaCopiarApartado }));
         const n = diasCopiarElegidos.size;
         guardarEstado();
         cerrarModales();
@@ -11942,7 +11944,7 @@
         };
         dia.comidas[apartado].push(limpio);
         agregados.push(limpio);
-        appState.recientes = [limpio, ...(appState.recientes || []).filter((r) => !(r.nombre === limpio.nombre && r.comida === limpio.comida))].slice(0, 40);
+        registrarReciente(limpio);
       });
       guardarEstado();
       renderizarDiario();
@@ -14215,18 +14217,21 @@
     function renderizarRecientesModal() {
       const cont = document.getElementById("listaRecientesComida");
       cont.innerHTML = "";
-      const lista = appState.recientes.filter((r) => !r.comida || r.comida === comidaActivaModal);
+      // v222: Recientes muestra lo último agregado de TODOS los apartados,
+      // del más reciente al más viejo. Antes filtraba por el apartado
+      // abierto y escondía lo recién agregado en otros apartados.
+      const lista = Array.isArray(appState.recientes) ? appState.recientes : [];
       if (!lista.length) {
-        cont.innerHTML = comidaActivaModal ? `<p class="empty-text">Aún no tienes elementos recientes en ${escaparHTML(comidaActivaModal)}.</p>` : `<p class="empty-text">Aún no tienes elementos recientes.</p>`;
+        cont.innerHTML = `<p class="empty-text">Aún no tienes elementos recientes.</p>`;
         return;
       }
-      lista.slice(0, 15).forEach((it) => {
+      lista.slice(0, 40).forEach((it) => {
         const row = document.createElement("div");
         row.className = "alimento-item";
         row.innerHTML = `
           <div>
             <div class="alimento-nombre">${escaparHTML(it.nombre)}</div>
-            <div class="alimento-meta">${escaparHTML(it.cantidadLabel || "100 g")} · ${fmtNum(it.kcal, 0)} kcal · Fib ${fmtNum(it.fibra, 1)}g</div>
+            <div class="alimento-meta">${escaparHTML(it.cantidadLabel || "100 g")} · ${fmtNum(it.kcal, 0)} kcal · Fib ${fmtNum(it.fibra, 1)}g${it.comida ? ` · ${escaparHTML(it.comida)}` : ""}</div>
           </div>
           <button type="button" class="btn btn-primary" style="padding: 6px 10px; font-size: 12px;">Usar</button>
         `;
@@ -14260,6 +14265,15 @@
       return Math.round(v * f) / f;
     }
 
+    // v222: un solo registro de Recientes para todos los flujos. Deduplica
+    // por nombre (no por nombre+apartado): lo último agregado queda arriba
+    // una sola vez, con su apartado más reciente.
+    function registrarReciente(limpio) {
+      if (!limpio || !limpio.nombre) return;
+      const clave = normalizarTexto(limpio.nombre);
+      appState.recientes = [limpio, ...(appState.recientes || []).filter((r) => normalizarTexto(r.nombre || "") !== clave)].slice(0, 40);
+    }
+
     function agregarItemAComida(nombreComida, item) {
       if (diaBloqueado(fechaSeleccionada)) { avisarDiaBloqueado(); return; }
       const dia = asegurarDia(fechaSeleccionada);
@@ -14281,7 +14295,7 @@
       };
       dia.comidas[nombreComida].push(limpio);
 
-      appState.recientes = [limpio, ...appState.recientes.filter((r) => !(r.nombre === limpio.nombre && r.comida === limpio.comida))].slice(0, 40);
+      registrarReciente(limpio);
       guardarEstado();
       renderizarDiario();
       mostrarToast(`Agregado a ${nombreComida}`);
@@ -14858,9 +14872,12 @@
       if (tieneIngredientes) {
         const dia = asegurarDia(fechaSeleccionada);
         if (!Array.isArray(dia.comidas[destino])) dia.comidas[destino] = [];
+        const agregadosReceta = [];
         itemAlmacenSeleccionado.ingredientes.forEach((ing) => {
-          dia.comidas[destino].push({
+          const limpioReceta = {
             nombre: ing.nombre,
+            comida: destino,
+            gramos: Number(ing.gramos) || resolverGramosEdit(ing.cantidadLabel, ing.nombre),
             cantidadLabel: ing.cantidadLabel || `${fmtNum(ing.gramos, 0)} g`,
             kcal: Number(ing.kcal) || 0,
             prot: Number(ing.prot) || 0,
@@ -14871,8 +14888,11 @@
             sodio: valorExtra(ing.sodio),
             grasSat: valorExtra(ing.grasSat),
             colest: valorExtra(ing.colest)
-          });
+          };
+          dia.comidas[destino].push(limpioReceta);
+          agregadosReceta.push(limpioReceta);
         });
+        [...agregadosReceta].reverse().forEach((x) => registrarReciente(x));
         guardarEstado();
         renderizarDiario();
         cerrarModales();
