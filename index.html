@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v231</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v232</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v231";
+    const VERSION_APP = "v232";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -5468,6 +5468,7 @@
       { nombre: "Huevo Guadalupe (Al Detalle)", kcal100: 149.8, prot100: 12.5, carb100: 1.2, gras100: 10.6, fibra100: 0.0 },
       { nombre: "Leche entera ultrapasteurizada (Santa Clara)", kcal100: 61.4, prot100: 3.0, carb100: 5.6, gras100: 3.0, fibra100: 0.0 },
       { nombre: "Pan de molde blanco de harina de trigo (Bimbo)", kcal100: 237.6, prot100: 8.0, carb100: 45.9, gras100: 2.5, fibra100: 2.3 },
+      { nombre: "Pan integral (Bimbo)", kcal100: 223, prot100: 10.8, carb100: 38.4, gras100: 2.9, fibra100: 6, azucar100: 8.8, sodio100: 498, grasSat100: 0.8, colest100: 0, codigoBarras: "7500810032978" },
       { nombre: "LALA Deslactosada light", kcal100: 44.0, prot100: 5.4, carb100: 3.4, gras100: 1.0, fibra100: 0.0, codigoBarras: "7501020515879", ingredientesEtiqueta: ["Leche descremada de vaca", "Lactasa", "Vitamina A (microgramos equivalentes de retinol)", "Vitamina D. Grasa de leche", "Proteína de leche", "Lactosa"] },
       { nombre: "Fritos Limon y sal (Sabritas)", kcal100: 540.0, prot100: 5.2, carb100: 52.6, gras100: 34.4, fibra100: 3.7 },
       { nombre: "Barras de avena Quaker Stila sabor moras", kcal100: 391.7, prot100: 8.3, carb100: 79.2, gras100: 8.3, fibra100: 8.3, codigoBarras: "7501761847970", ingredientesEtiqueta: ["RELLENO CON FRUTA [AZÚCAR, GLICERINA, PULPA DE TEJOCOTE, SORBITOL, JARABE DE MAÍZ DE ALTA FRUCTOSA, FIBRA DE TRIGO, ALMIDÓN MODIFICADO, MORA 0.8%, ÁCIDO CÍTRICO, PECTINA, SAL YODADA, SABORIZANTE, CITRATO DE SODIO, ÁCIDO MÁLICO, CARAMELO CLASE N, SORBATO DE POTASIO, ROJO ALLURA AC, AZUL BRILLANTE FCF]", "HARINA DE AVENA DE GRANO ENTERO", "HARINA DE TRIGO", "HOJUELAS DE AVENA ENDULZADAS (HOJUELAS DE AVENA DE GRANO ENTERO, AZÚCAR, ACEITE VEGETAL, MIEL, JARABE DE MAÍZ DE ALTA FRUCTOSA, MELAZA)", "ALMIDÓN MODIFICADO", "GRASA VEGETAL (CONTIENE ANTIOXIDANTES TBHQ, PALMITATO DE ASCORBILO, TOCOFEROLES)", "GLUTEN DE TRIGO", "AZÚCAR", "JARABE DE MAÍZ DE ALTA FRUCTOSA", "SALVADO", "SAL YODADA", "GERMEN DE TRIGO", "LECITINA DE SOYA", "ESTEAROIL LACTILATO DE SODIO", "SÓLIDOS DE LA LECHE", "ALMIDÓN", "CARAMELO CLASE I", "EXTRACTO DE ROMERO", "METABISULFITO DE SODIO", "GOMA XANTANA"] },
@@ -6539,6 +6540,7 @@
     // Cantidades aproximadas por pieza (pesos estimados; la app sigue calculando con los valores por 100 g)
     const PORCIONES_PIEZA = {
     "pan de molde blanco de harina de trigo (bimbo)": [["1 pieza (25 g)", 25], ["2 piezas (50 g)", 50], ["3 piezas (75 g)", 75], ["4 piezas (100 g)", 100]],
+    "pan integral (bimbo)": [["1 pieza (25 g)", 25], ["2 piezas (50 g)", 50], ["3 piezas (75 g)", 75], ["4 piezas (100 g)", 100]],
     "filete de pescado a la plancha": [["1 filete chico (100 g)", 100], ["1 filete (150 g)", 150], ["1 filete grande (200 g)", 200], ["250 g", 250]],
     "jamon de pierna (zwan)": [["1 rebanada (18 g)", 18], ["2 rebanadas (36 g)", 36], ["4 rebanadas (72 g)", 72]],
     "rollo primavera": [["1 rollo (70 g)", 70], ["2 rollos (140 g)", 140], ["3 rollos (210 g)", 210], ["4 rollos (280 g)", 280]],
