@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v225</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v226</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v225";
+    const VERSION_APP = "v226";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -13149,12 +13149,32 @@
           mostrarToast("Ya tienes la versión más reciente");
           return;
         }
-        btnAct.textContent = "Actualizando...";
+        btnAct.textContent = "Descargando actualización...";
+        mostrarToast("Descargando la versión nueva; con datos puede tardar, no cierres la app");
         const reg = await navigator.serviceWorker.register("./sw.js?u=" + Date.now());
-        const nuevo = reg.waiting || reg.installing;
         actualizandoApp = true;
-        if (nuevo && reg.waiting) nuevo.postMessage({ type: "SKIP_WAITING" });
-        setTimeout(() => { if (actualizandoApp) { actualizandoApp = false; location.reload(); } }, 8000);
+        const activar = (w) => { if (w) w.postMessage({ type: "SKIP_WAITING" }); };
+        if (reg.waiting) activar(reg.waiting);
+        if (reg.installing) {
+          reg.installing.addEventListener("statechange", () => {
+            if (reg.installing && reg.installing.state === "installed") activar(reg.installing);
+          });
+        }
+        reg.addEventListener("updatefound", () => {
+          const w = reg.installing;
+          if (w) w.addEventListener("statechange", () => { if (w.state === "installed") activar(w); });
+        });
+        // (v226) Antes se recargaba a los 8 s sí o sí: con datos lentos la
+        // descarga aún no terminaba, la recarga la cortaba y la actualización
+        // nunca entraba. Ahora se espera a que el worker nuevo tome el
+        // control (controllerchange recarga) hasta 2 minutos; si no, se
+        // avisa y queda para la próxima apertura, sin perder lo descargado.
+        setTimeout(() => {
+          if (actualizandoApp) {
+            actualizandoApp = false;
+            mostrarToast("Sigue descargando en segundo plano; cierra y abre la app en un rato");
+          }
+        }, 120000);
       } catch (err) {
         mostrarToast("No se pudo buscar la actualización: revisa tu internet");
       } finally {
@@ -18300,13 +18320,20 @@ function cambiarTipoReporte(tipo) {
     // Ahora la página misma lee ./sw.js sin caché y compara su versión
     // (el nombre del caché del sw.js ES la versión de la app).
     async function versionRemotaSw() {
-      try {
-        const resp = await fetch("./sw.js?u=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(15000) });
-        if (!resp.ok) return null;
-        const txt = await resp.text();
-        const m = txt.match(/mi-control-calorico-(v\d+)/);
-        return m ? m[1] : null;
-      } catch (e) { return null; }
+      // (v226) Chequeo ligero (sw.js pesa ~2 KB) con reintentos: con datos
+      // móviles una sola falla de red ya no cancela la actualización.
+      for (let intento = 0; intento < 3; intento++) {
+        try {
+          const resp = await fetch("./sw.js?u=" + Date.now() + "-" + intento, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+          if (resp.ok) {
+            const txt = await resp.text();
+            const m = txt.match(/mi-control-calorico-(v\d+)/);
+            if (m) return m[1];
+          }
+        } catch (e) {}
+        if (intento < 2) await new Promise((r) => setTimeout(r, 1500 * (intento + 1)));
+      }
+      return null;
     }
     function numeroVersion(v) { const m = String(v || "").match(/v(\d+)/); return m ? Number(m[1]) : 0; }
 
