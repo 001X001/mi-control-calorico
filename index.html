@@ -2761,7 +2761,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
               <div>
                 <div class="form-label" style="margin-bottom: 0;">Activar modo mantenimiento semanal</div>
-                <div style="font-size: 12px; color: var(--text-muted);">Muestra en el Diario el total de calorías consumidas de <span id="rangoSemanaDesc">lunes a domingo</span> y las que faltan, para estar en déficit entre semana y comer un poco más el fin de semana sin subir de peso.</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Muestra en el Diario el total de calorías consumidas de <span id="rangoSemanaDesc">lunes a domingo</span> y las que sobran, y agrega el apartado especial «Mantenimiento»: lo que registres ahí se descuenta de las calorías sobrantes de la semana, no de tu meta del día.</div>
               </div>
               <button type="button" id="btnToggleModoSemanal" class="btn btn-soft" style="padding: 7px 12px;">Desactivado</button>
             </div>
@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v227</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v228</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v227";
+    const VERSION_APP = "v228";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8157,6 +8157,35 @@
       }
     }
 
+    // v228: apartado especial de mantenimiento. No vive en
+    // appState.apartados (no se ordena, renombra ni elimina como los
+    // normales); aparece al final del Diario solo con el modo
+    // mantenimiento semanal activo y se oculta al desactivarlo sin
+    // borrar sus registros. Sus alimentos se guardan en
+    // dia.comidas["Mantenimiento"], pero NO suman a la meta ni a los
+    // macros del día: se descuentan del colchón de calorías sobrantes
+    // de la semana (ver calcularTotalesSemana).
+    const APARTADO_MANTENIMIENTO = "Mantenimiento";
+    function esApartadoMantenimiento(nombre) {
+      return String(nombre || "").trim().toLowerCase() === APARTADO_MANTENIMIENTO.toLowerCase();
+    }
+    function modoMantenimientoActivo() {
+      return !!(appState.perfil && appState.perfil.modoMantenimientoSemanal);
+    }
+    // Apartados que se ven en el Diario y en los selectores de destino:
+    // los normales y, con el modo activo, Mantenimiento al final.
+    function apartadosVisibles() {
+      const lista = (appState.apartados || []).filter((ap) => !esApartadoMantenimiento(ap));
+      if (modoMantenimientoActivo()) lista.push(APARTADO_MANTENIMIENTO);
+      return lista;
+    }
+    function kcalMantenimientoDia(fechaISO) {
+      const dia = appState.diarios[fechaISO];
+      const lista = dia && dia.comidas ? dia.comidas[APARTADO_MANTENIMIENTO] : null;
+      if (!Array.isArray(lista)) return 0;
+      return lista.reduce((acc, it) => acc + (Number(it && it.kcal) || 0), 0);
+    }
+
     function asegurarDia(fechaISO) {
       if (!appState.diarios[fechaISO] || typeof appState.diarios[fechaISO] !== "object") {
         appState.diarios[fechaISO] = { aguaMl: 0, comidas: {} };
@@ -8172,6 +8201,9 @@
           appState.diarios[fechaISO].comidas[ap] = [];
         }
       });
+      if (!Array.isArray(appState.diarios[fechaISO].comidas[APARTADO_MANTENIMIENTO])) {
+        appState.diarios[fechaISO].comidas[APARTADO_MANTENIMIENTO] = [];
+      }
       return appState.diarios[fechaISO];
     }
 
@@ -8191,7 +8223,8 @@
     function calcularTotalesDia(fechaISO) {
       const dia = asegurarDia(fechaISO);
       let kcal = 0, prot = 0, carb = 0, gras = 0, fibra = 0;
-      Object.values(dia.comidas).forEach((lista) => {
+      Object.entries(dia.comidas).forEach(([apartado, lista]) => {
+        if (esApartadoMantenimiento(apartado)) return; // v228: no suma al día
         (lista || []).forEach((it) => {
           kcal += Number(it.kcal) || 0;
           prot += Number(it.prot) || 0;
@@ -8494,7 +8527,8 @@
       const cont = document.getElementById("listaComidas");
       cont.innerHTML = "";
 
-      appState.apartados.forEach((nombreComida) => {
+      apartadosVisibles().forEach((nombreComida) => {
+        const esMant = esApartadoMantenimiento(nombreComida);
         const items = dia.comidas[nombreComida] || [];
         const kcalComida = items.reduce((acc, x) => acc + (Number(x.kcal) || 0), 0);
         const protComida = items.reduce((acc, x) => acc + (Number(x.prot) || 0), 0);
@@ -8511,6 +8545,8 @@
         const topeApartado = (appState.perfil.topesApartado && Number(appState.perfil.topesApartado[nombreComida])) || 0;
         const sobreTope = topeApartado > 0 && kcalComida > topeApartado;
         const pctTope = topeApartado > 0 ? Math.min(100, (kcalComida / topeApartado) * 100) : 0;
+        const semMant = esMant ? calcularTotalesSemana(fechaSeleccionada) : null;
+        const pctMant = semMant && semMant.colchon > 0 ? Math.min(100, Math.max(0, (semMant.mantenimiento / semMant.colchon) * 100)) : (semMant && semMant.mantenimiento > 0 ? 100 : 0);
 
         const card = document.createElement("div");
         card.className = "card";
@@ -8519,7 +8555,7 @@
           <div class="comida-header">
             <div class="comida-title-row">
               <h3 class="comida-title">${escaparHTML(nombreComida)}</h3>
-              <span class="comida-kcal-badge${sobreTope ? " badge-sobre-tope" : ""}">${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día</span>
+              <span class="comida-kcal-badge${sobreTope ? " badge-sobre-tope" : ""}">${esMant ? `${fmtNum(kcalComida, 0)} kcal hoy · no suma a tu meta del día` : `${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día`}</span>
             </div>
             <div style="display:flex; align-items:center; gap:2px;">
               <button type="button" class="btn-menu-puntos btn-menu-apartado" title="Más opciones de este apartado" aria-label="Más opciones de este apartado"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg></button>
@@ -8529,9 +8565,18 @@
           <div class="menu-opciones menu-apartado">
             ${items.length ? `<button type="button" data-accion="copiar">Copiar a otros días</button>
             <button type="button" data-accion="receta">Guardar como receta</button>` : ""}
-            <button type="button" data-accion="renombrar">Cambiar nombre</button>
+            ${esMant ? "" : `<button type="button" data-accion="renombrar">Cambiar nombre</button>`}
             <button type="button" data-accion="reiniciar" class="opcion-peligro">Reiniciar apartado</button>
           </div>
+          ${esMant ? `<div style="background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; font-size: 13px;">
+            <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <span>Colchón de la semana: <strong>${fmtNum(semMant.colchon, 0)} kcal</strong></span>
+              <span>Usado: <strong>${fmtNum(semMant.mantenimiento, 0)} kcal</strong></span>
+              <span>${semMant.faltantes >= 0 ? `Te quedan: <strong>${fmtNum(semMant.faltantes, 0)} kcal</strong>` : `Te pasaste por: <strong>${fmtNum(Math.abs(semMant.faltantes), 0)} kcal</strong>`}</span>
+            </div>
+            <div class="progress-track" style="margin-top: 8px;"><div class="progress-fill${semMant.faltantes < 0 ? " over" : ""}" style="width: ${pctMant.toFixed(1)}%"></div></div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Lo que agregues aquí se descuenta de las calorías sobrantes de la semana (${rangoSemanaTexto().corto}), no de tu meta del día.</div>
+          </div>` : ""}
           <div class="comida-desplegable${colapsado ? "" : " abierto"}"><div class="comida-desplegable-in"><div class="comida-items"></div></div></div>
         `;
 
@@ -8666,7 +8711,7 @@
       document.getElementById("moverAlimentoResumen").textContent = `"${it.nombre}" está en ${nombreComida}. ¿A qué apartado lo muevo?`;
       const cont = document.getElementById("listaMoverApartados");
       cont.innerHTML = "";
-      appState.apartados.forEach((ap) => {
+      apartadosVisibles().forEach((ap) => {
         if (ap === nombreComida) return;
         const b = document.createElement("button");
         b.type = "button";
@@ -8935,6 +8980,10 @@
         mostrarToast("Escribe un nombre para el apartado");
         return;
       }
+      if (esApartadoMantenimiento(nombre)) {
+        mostrarToast("«Mantenimiento» es el apartado especial del modo mantenimiento semanal (Ajustes)");
+        return;
+      }
       if (appState.apartados.some((a) => String(a).toLowerCase() === nombre.toLowerCase())) {
         mostrarToast("Ese apartado ya existe");
         return;
@@ -9006,7 +9055,7 @@
       bVer.textContent = "Solo quiero ver";
       bVer.addEventListener("click", () => abrirBusquedaLupa(null));
       lista.appendChild(bVer);
-      (appState.apartados || []).forEach((ap) => {
+      apartadosVisibles().forEach((ap) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn btn-soft";
@@ -11874,7 +11923,7 @@
       if (reg && destinoPreseleccionado) reg.destino = destinoPreseleccionado;
       const textoPlaceholder = conAgregar === "personalizado" ? "Escoger comida" : "Seleccionar apartado";
       const opcionPlaceholder = `<option value=""${destinoPreseleccionado ? "" : " selected"}>${textoPlaceholder}</option>`;
-      const opcionesApartado = opcionPlaceholder + (appState.apartados || []).map((ap) => `<option value="${escaparHTML(ap)}"${ap === destinoPreseleccionado ? " selected" : ""}>${escaparHTML(ap)}</option>`).join("");
+      const opcionesApartado = opcionPlaceholder + apartadosVisibles().map((ap) => `<option value="${escaparHTML(ap)}"${ap === destinoPreseleccionado ? " selected" : ""}>${escaparHTML(ap)}</option>`).join("");
       const esFavorito = !!(conAgregar && String(conAgregar).startsWith("favorito"));
       return `<div class="qc-idea"${conAgregar ? ` id="qcCard-${conAgregar}"` : ""}>
         ${etiqueta ? `<span class="qc-etiqueta-combinada">${escaparHTML(etiqueta)}</span><br>` : ""}
@@ -13661,7 +13710,7 @@
         opVacia.selected = true;
         selApartado.appendChild(opVacia);
       }
-      appState.apartados.forEach((ap) => {
+      apartadosVisibles().forEach((ap) => {
         const op = document.createElement("option");
         op.value = ap;
         op.textContent = ap;
@@ -14885,7 +14934,8 @@
       document.getElementById("usarAlmTitulo").textContent = item.nombre;
       const tieneIngredientes = item.tipo === "receta" && Array.isArray(item.ingredientes) && item.ingredientes.length > 0;
       const sel = document.getElementById("usarAlmDestinoComida");
-      sel.innerHTML = appState.apartados.map((ap) => `<option value="${escaparHTML(ap)}">${escaparHTML(ap)}</option>`).join("");
+      sel.innerHTML = apartadosVisibles().map((ap) => `<option value="${escaparHTML(ap)}">${escaparHTML(ap)}</option>`).join("");
+      if (comidaActivaModal && apartadosVisibles().includes(comidaActivaModal)) sel.value = comidaActivaModal;
       document.getElementById("grupoUsarAlmGramos").style.display = tieneIngredientes ? "none" : "block";
       document.getElementById("opcionesPiezaAlm").style.display = "none";
       document.getElementById("usarAlmIngredientes").style.display = tieneIngredientes ? "block" : "none";
@@ -15392,7 +15442,8 @@ function cambiarTipoReporte(tipo) {
       fechas.forEach((iso) => {
         const dia = appState.diarios[iso];
         if (!dia || !dia.comidas) return;
-        Object.values(dia.comidas).forEach((lista) => {
+        Object.entries(dia.comidas).forEach(([apartado, lista]) => {
+          if (esApartadoMantenimiento(apartado)) return; // v228: fuera de totales del día
           (lista || []).forEach((it) => {
             let tieneAlguno = false;
             if (it.azucar != null) { azucar += Number(it.azucar) || 0; conAzucar++; tieneAlguno = true; }
@@ -16299,22 +16350,31 @@ function cambiarTipoReporte(tipo) {
       const d = new Date(fechaISO + "T12:00:00");
       const diff = (d.getDay() - inicio + 7) % 7;
       const inicioISO = obtenerFechaISO(-diff, fechaISO);
-      let consumidas = 0;
+      let consumidasNormales = 0;
+      let mantenimiento = 0;
       const dias = [];
       for (let i = 0; i < 7; i++) {
         const isoDia = obtenerFechaISO(i, inicioISO);
-        const totDia = calcularTotalesDia(isoDia);
+        const totDia = calcularTotalesDia(isoDia); // ya excluye Mantenimiento
         // (v152) Redondear cada día antes de sumar: así el total de la semana y el
         // "Faltan" cuadran exacto con los sobrantes que se muestran por día.
         const kcalDia = Math.round(totDia.kcal);
-        consumidas += kcalDia;
+        const kcalMantDia = Math.round(kcalMantenimientoDia(isoDia));
+        consumidasNormales += kcalDia;
+        mantenimiento += kcalMantDia;
         const diaObj = appState.diarios[isoDia];
-        const tieneRegistro = !!(diaObj && diaObj.comidas && Object.values(diaObj.comidas).some((lista) => Array.isArray(lista) && lista.length > 0));
-        dias.push({ iso: isoDia, kcal: kcalDia, tieneRegistro });
+        const tieneRegistro = !!(diaObj && diaObj.comidas && Object.entries(diaObj.comidas).some(([ap, lista]) => !esApartadoMantenimiento(ap) && Array.isArray(lista) && lista.length > 0));
+        dias.push({ iso: isoDia, kcal: kcalDia, mantenimiento: kcalMantDia, tieneRegistro });
       }
       const metaKcal = Number(appState.perfil.metaKcal) > 0 ? Number(appState.perfil.metaKcal) : 2000;
       const metaSemanal = metaKcal * 7;
-      return { consumidas, metaSemanal, faltantes: metaSemanal - consumidas, dias, metaKcal };
+      // v228: colchón = sobrantes de los apartados normales contra la
+      // meta semanal; lo de Mantenimiento se descuenta una sola vez de
+      // ese colchón (faltantes = lo que queda). consumidas incluye
+      // mantenimiento para que el total semanal sea lo realmente comido.
+      const colchon = metaSemanal - consumidasNormales;
+      const consumidas = consumidasNormales + mantenimiento;
+      return { consumidas, consumidasNormales, mantenimiento, colchon, metaSemanal, faltantes: colchon - mantenimiento, dias, metaKcal };
     }
 
     function actualizarToggleModoSemanal() {
@@ -17182,7 +17242,7 @@ function cambiarTipoReporte(tipo) {
       lineas.push("Mi Control Calórico — " + formatearFechaLegible(iso) + " de " + iso.slice(0, 4));
       lineas.push("");
       let hayComida = false;
-      appState.apartados.forEach((nombreComida) => {
+      apartadosVisibles().forEach((nombreComida) => {
         const items = (dia.comidas && dia.comidas[nombreComida]) || [];
         if (!items.length) return;
         hayComida = true;
@@ -17193,7 +17253,7 @@ function cambiarTipoReporte(tipo) {
           const cant = it.cantidadLabel ? " — " + it.cantidadLabel : "";
           lineas.push("• " + (it.nombre || "Alimento") + cant + " · " + fmtNum(it.kcal, 0) + " kcal · P " + fmtNum(it.prot, 1) + " g · C " + fmtNum(it.carb, 1) + " g · G " + fmtNum(it.gras, 1) + " g");
         });
-        lineas.push("Total " + nombreComida + ": " + fmtNum(k, 0) + " kcal · P " + fmtNum(p, 1) + " g · C " + fmtNum(c, 1) + " g · G " + fmtNum(g, 1) + " g · Fib " + fmtNum(f, 1) + " g");
+        lineas.push("Total " + nombreComida + ": " + fmtNum(k, 0) + " kcal · P " + fmtNum(p, 1) + " g · C " + fmtNum(c, 1) + " g · G " + fmtNum(g, 1) + " g · Fib " + fmtNum(f, 1) + " g" + (esApartadoMantenimiento(nombreComida) ? " (se descuenta de las calorías sobrantes de la semana, no suma a la meta del día)" : ""));
         lineas.push("");
       });
       if (!hayComida) lineas.push("Sin alimentos registrados este día.", "");
@@ -17350,6 +17410,10 @@ function cambiarTipoReporte(tipo) {
       if (!viejo) return false;
       if (!nuevo) { mostrarToast("Escribe un nombre para el apartado"); return false; }
       if (nuevo === viejo) { renderizarListaOrdenApartados(); return true; }
+      if (esApartadoMantenimiento(nuevo)) {
+        mostrarToast("«Mantenimiento» es el apartado especial del modo mantenimiento semanal (Ajustes)");
+        return false;
+      }
       if (appState.apartados.some((a, i) => i !== idx && String(a).toLowerCase() === nuevo.toLowerCase())) {
         mostrarToast("Ya existe un apartado con ese nombre");
         return false;
