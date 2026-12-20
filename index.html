@@ -2217,7 +2217,7 @@
 
           <div id="filaResumenSemanal" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.3); font-size: 13px; font-weight: 700;">
             <span>Semana (<span id="rangoSemanaTexto">lun–dom</span>): <span id="kcalSemanaConsumidas">0</span> kcal</span>
-            <span style="opacity: 0.85; font-weight: 400;">&nbsp;·&nbsp;<span id="etiquetaSemanaFaltantes">Calorías sobrantes:</span> <span id="kcalSemanaFaltantes">0</span> kcal</span>
+            <span style="opacity: 0.85; font-weight: 400;">&nbsp;·&nbsp;<span id="etiquetaSemanaFaltantes">Sobrantes de días anteriores:</span> <span id="kcalSemanaFaltantes">0</span> kcal</span>
             <div id="detalleSemanaDias" style="margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.6; opacity: 0.95;"></div>
           </div>
 
@@ -2761,7 +2761,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
               <div>
                 <div class="form-label" style="margin-bottom: 0;">Activar modo mantenimiento semanal</div>
-                <div style="font-size: 12px; color: var(--text-muted);">Muestra en el Diario el total de calorías consumidas de <span id="rangoSemanaDesc">lunes a domingo</span> y las que sobran, y agrega el apartado especial «Mantenimiento»: lo que registres ahí se descuenta de las calorías sobrantes de la semana, no de tu meta del día.</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Muestra en el Diario el total de calorías consumidas de <span id="rangoSemanaDesc">lunes a domingo</span> y las que sobran, y agrega el apartado especial «Mantenimiento»: lo que registres ahí se descuenta de las calorías sobrantes de los días anteriores de la semana, no de tu meta del día.</div>
               </div>
               <button type="button" id="btnToggleModoSemanal" class="btn btn-soft" style="padding: 7px 12px;">Desactivado</button>
             </div>
@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v229</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v230</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v229";
+    const VERSION_APP = "v230";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8476,7 +8476,7 @@
           const faltEl = document.getElementById("kcalSemanaFaltantes");
           const etiquetaFaltEl = document.getElementById("etiquetaSemanaFaltantes");
           if (sem.faltantes >= 0) {
-            if (etiquetaFaltEl) etiquetaFaltEl.textContent = "Calorías sobrantes:";
+            if (etiquetaFaltEl) etiquetaFaltEl.textContent = "Sobrantes de días anteriores:";
             faltEl.textContent = fmtNum(sem.faltantes, 0);
           } else {
             if (etiquetaFaltEl) etiquetaFaltEl.textContent = "Te pasaste por:";
@@ -8570,13 +8570,13 @@
           </div>
           ${esMant ? `<div style="background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; font-size: 13px;">
             <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-              <span>Colchón de la semana: <strong>${fmtNum(semMant.colchon, 0)} kcal</strong></span>
+              <span>Colchón de días anteriores: <strong>${fmtNum(semMant.colchon, 0)} kcal</strong></span>
               <span>Usado: <strong>${fmtNum(semMant.mantenimiento, 0)} kcal</strong></span>
               <span>${semMant.faltantes >= 0 ? `Te quedan: <strong>${fmtNum(semMant.faltantes, 0)} kcal</strong>` : `Te pasaste por: <strong>${fmtNum(Math.abs(semMant.faltantes), 0)} kcal</strong>`}</span>
             </div>
             <div class="progress-track" style="margin-top: 8px;"><div class="progress-fill${semMant.faltantes < 0 ? " over" : ""}" style="width: ${pctMant.toFixed(1)}%"></div></div>
             ${topeApartado > 0 ? `<div style="font-size: 12px; margin-top: 6px;${sobreTope ? " color: var(--danger); font-weight: 700;" : " color: var(--text-muted);"}">Tope de hoy: ${fmtNum(topeApartado, 0)} kcal · ${sobreTope ? `te pasaste por ${fmtNum(kcalComida - topeApartado, 0)} kcal` : `te quedan ${fmtNum(topeApartado - kcalComida, 0)} kcal`}</div>` : ""}
-            <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Lo que agregues aquí se descuenta de las calorías sobrantes de la semana (${rangoSemanaTexto().corto}), no de tu meta del día.</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Lo que agregues aquí se descuenta de las calorías sobrantes de los días anteriores de la semana (${rangoSemanaTexto().corto}), no de tu meta del día.</div>
           </div>` : ""}
           <div class="comida-desplegable${colapsado ? "" : " abierto"}"><div class="comida-desplegable-in"><div class="comida-items"></div></div></div>
         `;
@@ -16360,6 +16360,9 @@ function cambiarTipoReporte(tipo) {
       const inicioISO = obtenerFechaISO(-diff, fechaISO);
       let consumidasNormales = 0;
       let mantenimiento = 0;
+      let mantenimientoSemana = 0;
+      let colchon = 0;
+      const metaKcal = Number(appState.perfil.metaKcal) > 0 ? Number(appState.perfil.metaKcal) : 2000;
       const dias = [];
       for (let i = 0; i < 7; i++) {
         const isoDia = obtenerFechaISO(i, inicioISO);
@@ -16369,19 +16372,22 @@ function cambiarTipoReporte(tipo) {
         const kcalDia = Math.round(totDia.kcal);
         const kcalMantDia = Math.round(kcalMantenimientoDia(isoDia));
         consumidasNormales += kcalDia;
-        mantenimiento += kcalMantDia;
+        mantenimientoSemana += kcalMantDia;
+        // v230: lo usado en Mantenimiento cuenta hasta el día seleccionado.
+        if (i <= diff) mantenimiento += kcalMantDia;
         const diaObj = appState.diarios[isoDia];
         const tieneRegistro = !!(diaObj && diaObj.comidas && Object.entries(diaObj.comidas).some(([ap, lista]) => !esApartadoMantenimiento(ap) && Array.isArray(lista) && lista.length > 0));
+        // v230: colchón = sobrantes solo de días ANTERIORES con registro.
+        // Antes era metaSemanal - consumidas, que incluía la meta de los
+        // días que aún no transcurren (p. ej. +2,000 el domingo).
+        if (i < diff && tieneRegistro) colchon += metaKcal - kcalDia;
         dias.push({ iso: isoDia, kcal: kcalDia, mantenimiento: kcalMantDia, tieneRegistro });
       }
-      const metaKcal = Number(appState.perfil.metaKcal) > 0 ? Number(appState.perfil.metaKcal) : 2000;
       const metaSemanal = metaKcal * 7;
-      // v228: colchón = sobrantes de los apartados normales contra la
-      // meta semanal; lo de Mantenimiento se descuenta una sola vez de
-      // ese colchón (faltantes = lo que queda). consumidas incluye
-      // mantenimiento para que el total semanal sea lo realmente comido.
-      const colchon = metaSemanal - consumidasNormales;
-      const consumidas = consumidasNormales + mantenimiento;
+      // Lo de Mantenimiento se descuenta una sola vez del colchón
+      // (faltantes = lo que queda). consumidas incluye todo el
+      // mantenimiento de la semana: es lo realmente comido.
+      const consumidas = consumidasNormales + mantenimientoSemana;
       return { consumidas, consumidasNormales, mantenimiento, colchon, metaSemanal, faltantes: colchon - mantenimiento, dias, metaKcal };
     }
 
@@ -17261,7 +17267,7 @@ function cambiarTipoReporte(tipo) {
           const cant = it.cantidadLabel ? " — " + it.cantidadLabel : "";
           lineas.push("• " + (it.nombre || "Alimento") + cant + " · " + fmtNum(it.kcal, 0) + " kcal · P " + fmtNum(it.prot, 1) + " g · C " + fmtNum(it.carb, 1) + " g · G " + fmtNum(it.gras, 1) + " g");
         });
-        lineas.push("Total " + nombreComida + ": " + fmtNum(k, 0) + " kcal · P " + fmtNum(p, 1) + " g · C " + fmtNum(c, 1) + " g · G " + fmtNum(g, 1) + " g · Fib " + fmtNum(f, 1) + " g" + (esApartadoMantenimiento(nombreComida) ? " (se descuenta de las calorías sobrantes de la semana, no suma a la meta del día)" : ""));
+        lineas.push("Total " + nombreComida + ": " + fmtNum(k, 0) + " kcal · P " + fmtNum(p, 1) + " g · C " + fmtNum(c, 1) + " g · G " + fmtNum(g, 1) + " g · Fib " + fmtNum(f, 1) + " g" + (esApartadoMantenimiento(nombreComida) ? " (se descuenta de las calorías sobrantes de los días anteriores de la semana, no suma a la meta del día)" : ""));
         lineas.push("");
       });
       if (!hayComida) lineas.push("Sin alimentos registrados este día.", "");
