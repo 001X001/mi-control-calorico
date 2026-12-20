@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v228</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v229</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3962,7 +3962,7 @@
         </div>
         <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; margin-bottom: 12px;">
           <div class="form-label" style="margin-bottom: 0;">Submetas calóricas por apartado</div>
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Pon un tope de kcal por apartado (opcional). Si un apartado pasa su tope en un día, su badge se pone rojo.</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Pon un tope de kcal por apartado (opcional). Si un apartado pasa su tope en un día, su badge se pone rojo. El tope de Mantenimiento es por día y no cambia el descuento del colchón semanal.</div>
           <div id="listaSubmetasApartado" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
         <div style="display: flex; gap: 8px; margin-top: 12px;">
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v228";
+    const VERSION_APP = "v229";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8555,7 +8555,7 @@
           <div class="comida-header">
             <div class="comida-title-row">
               <h3 class="comida-title">${escaparHTML(nombreComida)}</h3>
-              <span class="comida-kcal-badge${sobreTope ? " badge-sobre-tope" : ""}">${esMant ? `${fmtNum(kcalComida, 0)} kcal hoy · no suma a tu meta del día` : `${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día`}</span>
+              <span class="comida-kcal-badge${sobreTope ? " badge-sobre-tope" : ""}">${esMant ? `${fmtNum(kcalComida, 0)}${topeApartado > 0 ? ` / ${fmtNum(topeApartado, 0)}` : ""} kcal hoy · no suma a tu meta del día` : `${fmtNum(kcalComida, 0)} kcal · ${pctComidaMeta}% meta · ${pctComidaDia}% día`}</span>
             </div>
             <div style="display:flex; align-items:center; gap:2px;">
               <button type="button" class="btn-menu-puntos btn-menu-apartado" title="Más opciones de este apartado" aria-label="Más opciones de este apartado"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg></button>
@@ -8575,6 +8575,7 @@
               <span>${semMant.faltantes >= 0 ? `Te quedan: <strong>${fmtNum(semMant.faltantes, 0)} kcal</strong>` : `Te pasaste por: <strong>${fmtNum(Math.abs(semMant.faltantes), 0)} kcal</strong>`}</span>
             </div>
             <div class="progress-track" style="margin-top: 8px;"><div class="progress-fill${semMant.faltantes < 0 ? " over" : ""}" style="width: ${pctMant.toFixed(1)}%"></div></div>
+            ${topeApartado > 0 ? `<div style="font-size: 12px; margin-top: 6px;${sobreTope ? " color: var(--danger); font-weight: 700;" : " color: var(--text-muted);"}">Tope de hoy: ${fmtNum(topeApartado, 0)} kcal · ${sobreTope ? `te pasaste por ${fmtNum(kcalComida - topeApartado, 0)} kcal` : `te quedan ${fmtNum(topeApartado - kcalComida, 0)} kcal`}</div>` : ""}
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Lo que agregues aquí se descuenta de las calorías sobrantes de la semana (${rangoSemanaTexto().corto}), no de tu meta del día.</div>
           </div>` : ""}
           <div class="comida-desplegable${colapsado ? "" : " abierto"}"><div class="comida-desplegable-in"><div class="comida-items"></div></div></div>
@@ -15654,7 +15655,14 @@ function cambiarTipoReporte(tipo) {
       if (!cont) return;
       const topes = obtenerTopesApartado();
       cont.innerHTML = "";
-      appState.apartados.forEach((nombre) => {
+      // v229: Mantenimiento también lleva submeta (tope diario propio),
+      // aunque no viva en appState.apartados. Se muestra siempre para que
+      // Equis pueda ponerle tope aunque el modo esté apagado; el valor se
+      // guarda en topesApartado["Mantenimiento"] como los demás y no
+      // altera la contabilidad del colchón semanal.
+      const nombresSubmetas = (appState.apartados || []).filter((ap) => !esApartadoMantenimiento(ap));
+      nombresSubmetas.push(APARTADO_MANTENIMIENTO);
+      nombresSubmetas.forEach((nombre) => {
         const row = document.createElement("div");
         row.style.display = "flex";
         row.style.alignItems = "center";
