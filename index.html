@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v236</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v237</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v236";
+    const VERSION_APP = "v237";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -5735,6 +5735,7 @@
       { nombre: "Chimex (Sigma Alimentos)", kcal100: 250, prot100: 12, carb100: 15, gras100: 15, fibra100: 0.0 },
       { nombre: "Salchicha para asar (Chimex)", kcal100: 179, prot100: 11.3, carb100: 4.7, gras100: 12.8, fibra100: 0.2, azucar100: 0, sodio100: 1190, grasSat100: 4.3, codigoBarras: "7501040003073" },
       { nombre: "Rollo de pollo", kcal100: 220, prot100: 18, carb100: 3, gras100: 15, fibra100: 0.3, azucar100: 1, sodio100: 650, grasSat100: 5 },
+      { nombre: "Queso Oaxaca (19 Hermanos)", kcal100: 260, prot100: 18, carb100: 2, gras100: 20, fibra100: 0, azucar100: 0, sodio100: 550, grasSat100: 13, colest100: 0 },
       { nombre: "Aurrera Salchicha tipo viena", kcal100: 139.9, prot100: 6.5, carb100: 13.9, gras100: 6.5, fibra100: 0.0, codigoBarras: "7501791661287", ingredientesEtiqueta: ["Carne de ave", "agua", "harina de trigo", "almidon de maíz", "carne de cerdo proteina de soya", "fosfato de sodio", "sal yodada", "mezcla de condimentos", "carmín", "eritorbato de sodio", "diacetato de sodio", "nitrito de sodio"] },
       { nombre: "Salchicha Kir", kcal100: 123.0, prot100: 6.9, carb100: 11.2, gras100: 5.6, fibra100: 0.2, codigoBarras: "7501147511570", ingredientesEtiqueta: ["Carne de pollo", "agua", "harina de trigo", "fecula de maiz", "almidon modificado", "sal yodada", "lactato de potasio", "saborizante artificial", "fosfato de sodio", "saborizante natural", "eritorbato de sodio", "nitrito de sodio y carmín"] },
       { nombre: "Fud pechuga de pollo (Sigma)", kcal100: 173.6, prot100: 13.8, carb100: 4.5, gras100: 11.0, fibra100: 0.6 },
@@ -6542,6 +6543,7 @@
     // Cantidades aproximadas por pieza (pesos estimados; la app sigue calculando con los valores por 100 g)
     const PORCIONES_PIEZA = {
     "rollo de pollo": [["1/2 rollo (60 g)", 60], ["1 rollo (120 g)", 120], ["100 g", 100]],
+    "queso oaxaca (19 hermanos)": [["30 g", 30], ["50 g", 50], ["100 g", 100]],
     "pan de molde blanco de harina de trigo (bimbo)": [["1 pieza (25 g)", 25], ["2 piezas (50 g)", 50], ["3 piezas (75 g)", 75], ["4 piezas (100 g)", 100]],
     "salchicha para asar (chimex)": [["1/2 pieza (50 g)", 50], ["1 pieza (100 g)", 100], ["2 piezas (200 g)", 200]],
     "pan integral (bimbo)": [["1 pieza (33 g)", 33], ["2 piezas (67 g)", 67], ["3 piezas (100 g)", 100], ["4 piezas (133 g)", 133]],
