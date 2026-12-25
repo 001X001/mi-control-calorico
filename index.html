@@ -2867,7 +2867,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v241</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v242</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3977,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v241";
+    const VERSION_APP = "v242";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -5737,6 +5737,7 @@
       { nombre: "Rollo de pollo", kcal100: 220, prot100: 18, carb100: 3, gras100: 15, fibra100: 0.3, azucar100: 1, sodio100: 650, grasSat100: 5 },
       { nombre: "Queso Oaxaca (19 Hermanos)", kcal100: 93.6, prot100: 18, carb100: 2, gras100: 20, fibra100: 0, azucar100: 0, sodio100: 550, grasSat100: 13, colest100: 0 },
       { nombre: "Inulina de agave (Kukamonga San Rafael)", kcal100: 386, prot100: 5, carb100: 97, gras100: 0, fibra100: 73, azucar100: 5, sodio100: 5, grasSat100: 0, colest100: 0 },
+      { nombre: "Pastel navidad", kcal100: 359.2, prot100: 5.3, carb100: 21.3, gras100: 28, fibra100: 0.8, azucar100: 11.5, sodio100: 266.8, grasSat100: 5, colest100: 63.8, ingredientes: [{"gramos": 42.9, "nombre": "Pastel de chocolate Devil's Food (Betty Crocker)"}, {"gramos": 17.1, "nombre": "Aceite vegetal (Precíssimo)"}, {"gramos": 22.9, "nombre": "Leche deslactosada light (San Marcos)"}, {"gramos": 17.1, "nombre": "Huevo"}] },
       { nombre: "Pastel de chocolate Devil's Food (Betty Crocker)", kcal100: 401.7, prot100: 5.7, carb100: 46.8, gras100: 21.3, fibra100: 1.8, azucar100: 24.1, sodio100: 539, grasSat100: 4.3, colest100: 0 },
       { nombre: "Aceite vegetal (Precíssimo)", kcal100: 900, prot100: 0, carb100: 0, gras100: 100, fibra100: 0, azucar100: 0, sodio100: 0, grasSat100: 15.2, colest100: 0 },
       { nombre: "Aurrera Salchicha tipo viena", kcal100: 139.9, prot100: 6.5, carb100: 13.9, gras100: 6.5, fibra100: 0.0, codigoBarras: "7501791661287", ingredientesEtiqueta: ["Carne de ave", "agua", "harina de trigo", "almidon de maíz", "carne de cerdo proteina de soya", "fosfato de sodio", "sal yodada", "mezcla de condimentos", "carmín", "eritorbato de sodio", "diacetato de sodio", "nitrito de sodio"] },
@@ -6545,6 +6546,7 @@
     ];
     // Cantidades aproximadas por pieza (pesos estimados; la app sigue calculando con los valores por 100 g)
     const PORCIONES_PIEZA = {
+    "pastel navidad": [["1/2 rebanada (50 g)", 50], ["1 rebanada (100 g)", 100], ["1 rebanada grande (150 g)", 150]],
     "rollo de pollo": [["1/2 rollo (60 g)", 60], ["1 rollo (120 g)", 120], ["100 g", 100]],
     "queso oaxaca (19 hermanos)": [["30 g", 30], ["50 g", 50], ["100 g", 100]],
     "inulina de agave (kukamonga san rafael)": [["5 g", 5], ["10 g", 10], ["15 g", 15]],
