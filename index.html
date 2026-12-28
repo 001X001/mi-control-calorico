@@ -2854,6 +2854,21 @@
               <button type="button" id="btnImportarRespaldo" class="btn btn-soft" style="flex: 1;">Cargar respaldo</button>
               <input type="file" id="inputImportarRespaldo" accept=".json,application/json" style="display: none;" />
             </div>
+            <div style="display: flex; gap: 8px; margin-top: 8px; align-items: stretch;">
+              <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                <span style="font-size: 12px; color: var(--text-muted);">Últimos</span>
+                <input type="number" id="inputDiasDetalle" class="input" value="30" min="1" max="365" step="1" inputmode="numeric" aria-label="Días a respaldar en el detalle" style="width: 64px; text-align: center; padding-left: 4px; padding-right: 4px;" />
+                <span style="font-size: 12px; color: var(--text-muted);">días</span>
+              </div>
+              <button type="button" id="btnExportarDetalle" class="btn btn-soft" style="flex: 1;">Guardar detalle (gr y macros)</button>
+            </div>
+            <div style="display: flex; gap: 6px; margin-top: 6px;">
+              <button type="button" class="btn btn-soft btn-dias-detalle" data-dias="7" style="flex: 1; min-height: 36px;">7 días</button>
+              <button type="button" class="btn btn-soft btn-dias-detalle" data-dias="14" style="flex: 1; min-height: 36px;">14 días</button>
+              <button type="button" class="btn btn-soft btn-dias-detalle" data-dias="30" style="flex: 1; min-height: 36px;">30 días</button>
+              <button type="button" class="btn btn-soft btn-dias-detalle" data-dias="90" style="flex: 1; min-height: 36px;">90 días</button>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">El detalle trae cada alimento con gramos y macros por día y apartado, para leerlo o compartirlo. No reemplaza al respaldo normal ni sirve para restaurar.</div>
             <div id="textoUltimoRespaldo" style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Último respaldo: nunca</div>
             <button type="button" id="btnCompartirDiaAsistente" class="btn btn-soft" style="width: 100%; margin-top: 8px;">Compartir día con mi asistente</button>
             <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;">
@@ -2867,7 +2882,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v251</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v252</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3977,7 +3992,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v251";
+    const VERSION_APP = "v252";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -16988,6 +17003,215 @@ function cambiarTipoReporte(tipo) {
       mostrarToast("Respaldo guardado");
     });
 
+    // v252: detalle súper detallado de los últimos N días (gramos y macros
+    // por alimento, apartado y día, con totales, metas, agua, peso y
+    // promedios del periodo). Es un archivo para LEER/compartir, no un
+    // respaldo restaurable: el respaldo normal de arriba sigue igual.
+    document.querySelectorAll(".btn-dias-detalle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById("inputDiasDetalle");
+        if (inp) inp.value = btn.dataset.dias;
+      });
+    });
+
+    function construirDetalleUltimosDias(numDias) {
+      const red = (v, dec = 2) => {
+        const n = Number(v);
+        if (!isFinite(n)) return null;
+        const f = Math.pow(10, dec);
+        return Math.round(n * f) / f;
+      };
+      const NUTRIENTES = [
+        ["kcal", "kcal"], ["prot", "proteina_g"], ["carb", "carbohidratos_g"],
+        ["gras", "grasa_g"], ["fibra", "fibra_g"], ["azucar", "azucares_g"],
+        ["sodio", "sodio_mg"], ["grasSat", "grasa_saturada_g"], ["colest", "colesterol_mg"]
+      ];
+      const totalesVacios = () => {
+        const t = {};
+        NUTRIENTES.forEach(([, clave]) => { t[clave] = 0; });
+        return t;
+      };
+      const sumarEn = (totales, it) => {
+        NUTRIENTES.forEach(([campo, clave]) => {
+          const v = Number(it[campo]);
+          if (isFinite(v)) totales[clave] += v;
+        });
+      };
+      const redondearTotales = (t) => {
+        const r = {};
+        Object.entries(t).forEach(([k, v]) => { r[k] = red(v, k === "kcal" || k === "sodio_mg" || k === "colesterol_mg" ? 1 : 2); });
+        return r;
+      };
+      const hoyISO = obtenerFechaISO(0);
+      const desdeISO = obtenerFechaISO(-(numDias - 1));
+      const perfil = appState.perfil || {};
+      const metas = {
+        kcal: perfil.metaKcal != null ? Number(perfil.metaKcal) : null,
+        proteina_g: perfil.metaProt != null ? Number(perfil.metaProt) : null,
+        carbohidratos_g: perfil.metaCarb != null ? Number(perfil.metaCarb) : null,
+        grasa_g: perfil.metaGras != null ? Number(perfil.metaGras) : null,
+        fibra_g: perfil.metaFibra != null ? Number(perfil.metaFibra) : null,
+        azucares_g: perfil.metaAzucar != null ? Number(perfil.metaAzucar) : null,
+        sodio_mg: perfil.metaSodio != null ? Number(perfil.metaSodio) : null,
+        grasa_saturada_g: perfil.metaGrasSat != null ? Number(perfil.metaGrasSat) : null,
+        colesterol_mg: perfil.metaColest != null ? Number(perfil.metaColest) : null,
+        agua_ml: perfil.metaAguaMl != null ? Number(perfil.metaAguaMl) : null
+      };
+      const pesosPorFecha = {};
+      (Array.isArray(appState.pesos) ? appState.pesos : []).forEach((p) => {
+        if (p && p.fecha) pesosPorFecha[p.fecha] = p;
+      });
+      const dias = [];
+      const totalesPeriodo = totalesVacios();
+      let diasConRegistro = 0;
+      let aguaTotalMl = 0;
+      const porAlimento = {};
+      for (let i = numDias - 1; i >= 0; i--) {
+        const fecha = obtenerFechaISO(-i);
+        const dia = (appState.diarios && appState.diarios[fecha]) || null;
+        const comidas = (dia && dia.comidas && typeof dia.comidas === "object") ? dia.comidas : {};
+        // Apartados en el orden de la app; los que ya no están en la lista
+        // (p. ej. Mantenimiento) van después, en su orden guardado.
+        const orden = [];
+        (Array.isArray(appState.apartados) ? appState.apartados : []).forEach((ap) => {
+          if (Object.prototype.hasOwnProperty.call(comidas, ap) && !orden.includes(ap)) orden.push(ap);
+        });
+        Object.keys(comidas).forEach((ap) => { if (!orden.includes(ap)) orden.push(ap); });
+        const totalesDia = totalesVacios();
+        const totalesMantenimiento = totalesVacios();
+        let registrosDia = 0;
+        const apartados = orden.map((apartado) => {
+          const lista = Array.isArray(comidas[apartado]) ? comidas[apartado] : [];
+          const esMant = esApartadoMantenimiento(apartado);
+          const totAp = totalesVacios();
+          const alimentos = lista.map((it) => {
+            registrosDia++;
+            sumarEn(totAp, it);
+            const gramos = Number(it.gramos);
+            const alimento = {
+              nombre: it.nombre || "",
+              gramos: isFinite(gramos) ? red(gramos, 2) : null,
+              cantidad: it.cantidadLabel || null
+            };
+            NUTRIENTES.forEach(([campo, clave]) => {
+              const v = Number(it[campo]);
+              alimento[clave] = it[campo] == null || !isFinite(v) ? null : red(v, clave === "kcal" || clave === "sodio_mg" || clave === "colesterol_mg" ? 1 : 2);
+            });
+            if (isFinite(gramos) && gramos > 0) {
+              const por100 = {};
+              NUTRIENTES.forEach(([campo, clave]) => {
+                const v = Number(it[campo]);
+                por100[clave] = it[campo] == null || !isFinite(v) ? null : red(v * 100 / gramos, 2);
+              });
+              alimento.por_100g = por100;
+            }
+            const agg = porAlimento[alimento.nombre] || (porAlimento[alimento.nombre] = { nombre: alimento.nombre, veces: 0, gramos: 0, kcal: 0, proteina_g: 0 });
+            agg.veces++;
+            if (isFinite(gramos)) agg.gramos += gramos;
+            agg.kcal += Number(it.kcal) || 0;
+            agg.proteina_g += Number(it.prot) || 0;
+            return alimento;
+          });
+          NUTRIENTES.forEach(([, clave]) => {
+            if (esMant) totalesMantenimiento[clave] += totAp[clave];
+            else totalesDia[clave] += totAp[clave];
+          });
+          return {
+            apartado,
+            cuenta_para_meta_del_dia: !esMant,
+            num_alimentos: alimentos.length,
+            totales: redondearTotales(totAp),
+            alimentos
+          };
+        });
+        const conRegistro = registrosDia > 0;
+        if (conRegistro) {
+          diasConRegistro++;
+          NUTRIENTES.forEach(([, clave]) => { totalesPeriodo[clave] += totalesDia[clave]; });
+        }
+        const aguaMl = dia ? Number(dia.aguaMl) || 0 : 0;
+        if (conRegistro) aguaTotalMl += aguaMl;
+        const pesoDia = pesosPorFecha[fecha] || null;
+        const actividadesDia = (appState.actividades && Array.isArray(appState.actividades[fecha]) && appState.actividades[fecha].length)
+          ? appState.actividades[fecha] : null;
+        const totDiaRed = redondearTotales(totalesDia);
+        const diferencia = {};
+        NUTRIENTES.forEach(([, clave]) => {
+          diferencia[clave] = metas[clave] != null ? red(totDiaRed[clave] - metas[clave], 1) : null;
+        });
+        dias.push({
+          fecha,
+          dia_semana: new Date(fecha + "T12:00:00").toLocaleDateString("es-MX", { weekday: "long" }),
+          con_registro: conRegistro,
+          num_alimentos: registrosDia,
+          agua_ml: aguaMl,
+          peso_kg: pesoDia && pesoDia.peso != null ? Number(pesoDia.peso) : null,
+          medidas: pesoDia && pesoDia.medidas && Object.keys(pesoDia.medidas).length ? pesoDia.medidas : null,
+          actividades: actividadesDia,
+          metas_del_dia: metas,
+          totales_dia: totDiaRed,
+          totales_mantenimiento: redondearTotales(totalesMantenimiento),
+          diferencia_vs_meta: diferencia,
+          apartados
+        });
+      }
+      const promedios = (divisor) => {
+        const p = {};
+        NUTRIENTES.forEach(([, clave]) => {
+          p[clave] = divisor > 0 ? red(totalesPeriodo[clave] / divisor, 1) : null;
+        });
+        p.agua_ml = divisor > 0 ? red(aguaTotalMl / divisor, 0) : null;
+        return p;
+      };
+      const pesosPeriodo = dias.filter((d) => d.peso_kg != null)
+        .map((d) => ({ fecha: d.fecha, peso_kg: d.peso_kg, medidas: d.medidas }));
+      return {
+        tipo: "detalle-ultimos-dias",
+        nota: "Detalle para leer/compartir (gramos y macros). NO es un respaldo restaurable; para restaurar usa el respaldo normal de Mi Control Calórico.",
+        app: "Mi Control Calórico",
+        version_app: VERSION_APP,
+        generado_en: new Date().toISOString(),
+        periodo: { dias_solicitados: numDias, desde: desdeISO, hasta: hoyISO, dias_con_registro: diasConRegistro },
+        metas_diarias: metas,
+        resumen_periodo: {
+          totales: redondearTotales(totalesPeriodo),
+          promedio_por_dia_con_registro: promedios(diasConRegistro),
+          promedio_por_dia_del_periodo: promedios(numDias),
+          agua_total_ml: aguaTotalMl,
+          pesos_en_el_periodo: pesosPeriodo,
+          cambio_peso_kg: pesosPeriodo.length >= 2
+            ? red(pesosPeriodo[pesosPeriodo.length - 1].peso_kg - pesosPeriodo[0].peso_kg, 2) : null,
+          alimentos_mas_consumidos: Object.values(porAlimento)
+            .sort((a, b) => b.kcal - a.kcal).slice(0, 20)
+            .map((a) => ({ nombre: a.nombre, veces: a.veces, gramos_totales: red(a.gramos, 1), kcal_totales: red(a.kcal, 1), proteina_g_total: red(a.proteina_g, 1) }))
+        },
+        dias
+      };
+    }
+
+    document.getElementById("btnExportarDetalle").addEventListener("click", async () => {
+      const inp = document.getElementById("inputDiasDetalle");
+      let numDias = Math.round(Number(inp && inp.value));
+      if (!isFinite(numDias) || numDias < 1) numDias = 30;
+      numDias = Math.min(365, numDias);
+      if (inp) inp.value = numDias;
+      const detalle = construirDetalleUltimosDias(numDias);
+      const contenido = JSON.stringify(detalle, null, 2);
+      const nombreArchivo = `mi-control-calorico-detalle-ultimos-${numDias}-dias-${detalle.periodo.hasta}.json`;
+      const enCarpeta = await escribirArchivoEnCarpeta(nombreArchivo, contenido, true);
+      if (!enCarpeta) {
+        const blob = new Blob([contenido], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = nombreArchivo;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      mostrarToast(`Detalle de ${numDias} días guardado`);
+    });
+
     document.getElementById("btnImportarRespaldo").addEventListener("click", () => {
       document.getElementById("inputImportarRespaldo").click();
     });
@@ -17036,6 +17260,10 @@ function cambiarTipoReporte(tipo) {
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
+          if (data && data.tipo === "detalle-ultimos-dias") {
+            mostrarToast("Ese archivo es el detalle para leer, no un respaldo para restaurar");
+            return;
+          }
           if (!data || typeof data !== "object" || !data.perfil || !data.diarios || !Array.isArray(data.almacen)) {
             mostrarToast("Ese archivo no es un respaldo válido");
             return;
