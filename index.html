@@ -1343,6 +1343,35 @@
       margin-bottom: 0;
     }
 
+    /* v255: X roja para quitar un alimento de Recientes (a la izquierda). */
+    .btn-quitar-reciente {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--danger);
+      background: transparent;
+      color: var(--danger);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-quitar-reciente:active {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .alimento-item .alimento-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
     .alimento-item.fila-reporte-clicable {
       cursor: pointer;
     }
@@ -2882,7 +2911,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v254</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v255</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -3710,7 +3739,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <h3 class="modal-title" id="tituloConfirmarAccion">¿Estás seguro?</h3>
-        <button type="button" class="btn btn-soft" aria-label="Cerrar" title="Cerrar" onclick="cerrarModales()">
+        <button type="button" id="btnConfirmarAccionCerrar" class="btn btn-soft" aria-label="Cerrar" title="Cerrar" onclick="cerrarModales()">
           <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -3719,7 +3748,7 @@
       </div>
       <p id="textoConfirmarAccion" style="font-size: 13px; margin: 0 0 10px;"></p>
       <div style="display: flex; gap: 8px; margin-top: 12px;">
-        <button type="button" class="btn btn-soft" style="flex: 1;" onclick="cerrarModales()">No</button>
+        <button type="button" id="btnConfirmarAccionNo" class="btn btn-soft" style="flex: 1;" onclick="cerrarModales()">No</button>
         <button type="button" id="btnConfirmarAccionSi" class="btn" style="flex: 1; background: var(--danger); color: #ffffff;">Sí</button>
       </div>
     </div>
@@ -3992,7 +4021,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v254";
+    const VERSION_APP = "v255";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -7443,15 +7472,38 @@
     // por apartado y deduplicación por nombre dentro del apartado. Así lo
     // de Colación no se pierde aunque se agreguen muchas cosas en Cena.
     const LIMITE_RECIENTES_POR_APARTADO = 40;
-    function normalizarRecientes(lista) {
+    // v255: alimentos quitados de Recientes a mano con la X roja, por
+    // apartado. La marca vive en appState.recientesQuitados para que no
+    // resuciten al recargar ni al importar un respaldo viejo que aún los
+    // traiga en Recientes. Si el alimento se vuelve a registrar en ese
+    // apartado, registrarReciente() quita la marca y entra como nuevo.
+    function claveReciente(apartado, nombre) {
+      return (apartado || "") + "\u0000" + normalizarTexto(nombre || "");
+    }
+    function normalizarRecientesQuitados(lista) {
       if (!Array.isArray(lista)) return [];
+      const vistos = new Set();
+      const salida = [];
+      lista.forEach((q) => {
+        if (!q || !q.nombre) return;
+        const clave = claveReciente(q.comida || "", q.nombre);
+        if (vistos.has(clave)) return;
+        vistos.add(clave);
+        salida.push({ comida: q.comida || "", nombre: q.nombre });
+      });
+      return salida;
+    }
+    function normalizarRecientes(lista, quitados) {
+      if (!Array.isArray(lista)) return [];
+      const clavesQuitadas = new Set(normalizarRecientesQuitados(quitados).map((q) => claveReciente(q.comida, q.nombre)));
       const vistos = new Set();
       const conteoPorApartado = new Map();
       const salida = [];
       lista.forEach((r) => {
         if (!r || !r.nombre) return;
         const apartado = r.comida || "";
-        const clave = apartado + "\u0000" + normalizarTexto(r.nombre);
+        const clave = claveReciente(apartado, r.nombre);
+        if (clavesQuitadas.has(clave)) return;
         if (vistos.has(clave)) return;
         const n = conteoPorApartado.get(apartado) || 0;
         if (n >= LIMITE_RECIENTES_POR_APARTADO) return;
@@ -7463,8 +7515,11 @@
     }
     function obtenerRecientesApartado(apartado) {
       const lista = Array.isArray(appState.recientes) ? appState.recientes : [];
-      if (!apartado) return lista;
-      return lista.filter((r) => r && r.comida === apartado);
+      // v255: cinturón y tirantes, nunca mostrar un quitado a mano.
+      const clavesQuitadas = new Set(normalizarRecientesQuitados(appState.recientesQuitados).map((q) => claveReciente(q.comida, q.nombre)));
+      const visibles = lista.filter((r) => r && !clavesQuitadas.has(claveReciente(r.comida || "", r.nombre)));
+      if (!apartado) return visibles;
+      return visibles.filter((r) => r.comida === apartado);
     }
 
     // Palabras que indican que el alimento es un producto procesado, una bebida
@@ -7583,6 +7638,7 @@
         metaPeso: null,
         almacen: [],
         recientes: [],
+        recientesQuitados: [],
         apartadosColapsados: {}
       };
     }
@@ -7855,6 +7911,7 @@
         const apartadosGuardados = Array.isArray(parsed.apartados) && parsed.apartados.length
           ? parsed.apartados
           : [...base.apartados];
+        const recientesQuitados = normalizarRecientesQuitados(parsed.recientesQuitados);
         return {
           ...base,
           ...parsed,
@@ -7864,7 +7921,8 @@
           pesos: Array.isArray(parsed.pesos) ? parsed.pesos : [],
           metaPeso: parsed.metaPeso != null ? parsed.metaPeso : null,
           almacen: Array.isArray(parsed.almacen) ? parsed.almacen : [],
-          recientes: normalizarRecientes(parsed.recientes),
+          recientes: normalizarRecientes(parsed.recientes, recientesQuitados),
+          recientesQuitados,
           apartadosColapsados: parsed.apartadosColapsados && typeof parsed.apartadosColapsados === "object" ? parsed.apartadosColapsados : {}
         };
       } catch (e) {
@@ -9194,6 +9252,7 @@
       appState.actividades = {};
       appState.pesos = [];
       appState.recientes = [];
+      appState.recientesQuitados = [];
       guardarEstado();
       cerrarModales();
       renderizarDiario();
@@ -12062,6 +12121,7 @@
       if (!Array.isArray(dia.comidas[apartado])) dia.comidas[apartado] = [];
       const agregados = [];
       const recientesAntes = Array.isArray(appState.recientes) ? [...appState.recientes] : appState.recientes;
+      const recientesQuitadosAntes = Array.isArray(appState.recientesQuitados) ? [...appState.recientesQuitados] : appState.recientesQuitados;
       lista.forEach(({ item, gramos }) => {
         const m = qcMacrosDe(item, gramos);
         const f = gramos / 100;
@@ -12090,6 +12150,7 @@
           diaDeshacer.comidas[apartado] = diaDeshacer.comidas[apartado].filter((x) => !quitar.has(x));
         }
         appState.recientes = recientesAntes;
+        appState.recientesQuitados = recientesQuitadosAntes;
         guardarEstado();
         renderizarDiario();
         renderizarQueComo();
@@ -14386,15 +14447,72 @@
         const row = document.createElement("div");
         row.className = "alimento-item";
         row.innerHTML = `
-          <div>
+          <button type="button" class="btn-quitar-reciente" aria-label="Quitar de Recientes" title="Quitar de Recientes">×</button>
+          <div class="alimento-info">
             <div class="alimento-nombre">${escaparHTML(it.nombre)}</div>
             <div class="alimento-meta">${escaparHTML(it.cantidadLabel || "100 g")} · ${fmtNum(it.kcal, 0)} kcal · Fib ${fmtNum(it.fibra, 1)}g${it.comida ? ` · ${escaparHTML(it.comida)}` : ""}</div>
           </div>
-          <button type="button" class="btn btn-primary" style="padding: 6px 10px; font-size: 12px;">Usar</button>
+          <button type="button" class="btn btn-primary btn-usar-reciente" style="padding: 6px 10px; font-size: 12px;">Usar</button>
         `;
-        row.querySelector("button").onclick = () => usarReciente(it);
+        row.querySelector(".btn-quitar-reciente").onclick = () => quitarRecienteConDobleConfirmacion(it);
+        row.querySelector(".btn-usar-reciente").onclick = () => usarReciente(it);
         cont.appendChild(row);
       });
+    }
+
+    // v255: quitar un alimento de Recientes con la X roja. Doble
+    // confirmación de seguridad: dos preguntas seguidas y cancelar en
+    // cualquiera deja todo igual (la ventana de Agregar se queda abierta).
+    // Solo sale de Recientes de ese apartado: no se borra del catálogo,
+    // ni de los registros, ni de Recientes de otros apartados.
+    function quitarRecienteConDobleConfirmacion(it) {
+      if (!it || !it.nombre) return;
+      const apartado = it.comida || comidaActivaModal || "";
+      const nombre = it.nombre;
+      const donde = apartado ? ` de Recientes de ${apartado}` : " de Recientes";
+      const cancelarSinCerrarAgregar = () => {
+        const cerrarSoloConfirmacion = () => {
+          document.getElementById("modalConfirmarAccion").classList.remove("open");
+          accionConfirmadaCallback = null;
+        };
+        const btnNo = document.getElementById("btnConfirmarAccionNo");
+        const btnCerrar = document.getElementById("btnConfirmarAccionCerrar");
+        if (btnNo) btnNo.onclick = cerrarSoloConfirmacion;
+        if (btnCerrar) btnCerrar.onclick = cerrarSoloConfirmacion;
+      };
+      const reabrirAgregar = () => {
+        document.getElementById("modalGuardados").classList.add("open");
+      };
+      pedirConfirmacion(
+        "¿Quitar de Recientes?",
+        `"${nombre}" se quitará${donde}. No se borra del catálogo ni de tus registros.`,
+        "Sí, quitar",
+        () => {
+          reabrirAgregar();
+          pedirConfirmacion(
+            "¿Seguro? Confirmación final",
+            `"${nombre}" ya no saldrá${donde}. Solo volverá si lo registras otra vez en ese apartado.`,
+            "Sí, quitar para siempre",
+            () => {
+              const clave = claveReciente(apartado, nombre);
+              appState.recientesQuitados = normalizarRecientesQuitados([
+                { comida: apartado, nombre },
+                ...(appState.recientesQuitados || [])
+              ]);
+              appState.recientes = normalizarRecientes(
+                (appState.recientes || []).filter((r) => !r || claveReciente(r.comida || "", r.nombre) !== clave),
+                appState.recientesQuitados
+              );
+              guardarEstado();
+              reabrirAgregar();
+              renderizarRecientesModal();
+              mostrarToast(`Quitado de Recientes: ${nombre}`);
+            }
+          );
+          cancelarSinCerrarAgregar();
+        }
+      );
+      cancelarSinCerrarAgregar();
     }
 
     function valorExtra(v) {
@@ -14427,7 +14545,12 @@
     // apartado y recorta a 40 por apartado, sin tocar los demás.
     function registrarReciente(limpio) {
       if (!limpio || !limpio.nombre) return;
-      appState.recientes = normalizarRecientes([limpio, ...(appState.recientes || [])]);
+      // v255: registrarlo de verdad en ese apartado lo regresa a
+      // Recientes como nuevo (se quita la marca de quitado a mano).
+      const clave = claveReciente(limpio.comida || "", limpio.nombre);
+      appState.recientesQuitados = normalizarRecientesQuitados(appState.recientesQuitados)
+        .filter((q) => claveReciente(q.comida, q.nombre) !== clave);
+      appState.recientes = normalizarRecientes([limpio, ...(appState.recientes || [])], appState.recientesQuitados);
     }
 
     function agregarItemAComida(nombreComida, item) {
@@ -17229,6 +17352,13 @@ function cambiarTipoReporte(tipo) {
       // localStorage para que el temporizador las levante. Un respaldo viejo
       // no las trae: en ese caso no se toca nada de lo que ya hay guardado.
       const { ejerciciosMasculino, ejerciciosFemenino, ...datosApp } = data;
+      // v255: las marcas de quitados de Recientes se unen (las de ahora y
+      // las del respaldo); un respaldo viejo sin marcas no resucita los
+      // alimentos que Equis ya quitó a mano.
+      const recientesQuitados = normalizarRecientesQuitados([
+        ...(Array.isArray(appState.recientesQuitados) ? appState.recientesQuitados : []),
+        ...(Array.isArray(data.recientesQuitados) ? data.recientesQuitados : [])
+      ]);
       appState = {
         ...baseRespaldo,
         ...datosApp,
@@ -17239,7 +17369,8 @@ function cambiarTipoReporte(tipo) {
         pesos: Array.isArray(data.pesos) ? data.pesos : [],
         metaPeso: data.metaPeso != null ? data.metaPeso : null,
         almacen: Array.isArray(data.almacen) ? data.almacen : [],
-        recientes: normalizarRecientes(data.recientes),
+        recientes: normalizarRecientes(data.recientes, recientesQuitados),
+        recientesQuitados,
         apartadosColapsados: data.apartadosColapsados && typeof data.apartadosColapsados === "object" ? data.apartadosColapsados : {}
       };
       try {
@@ -17712,7 +17843,9 @@ function cambiarTipoReporte(tipo) {
         }
       });
       (appState.recientes || []).forEach((r) => { if (r && r.comida === viejo) r.comida = nuevo; });
-      appState.recientes = normalizarRecientes(appState.recientes);
+      (appState.recientesQuitados || []).forEach((q) => { if (q && q.comida === viejo) q.comida = nuevo; });
+      appState.recientesQuitados = normalizarRecientesQuitados(appState.recientesQuitados);
+      appState.recientes = normalizarRecientes(appState.recientes, appState.recientesQuitados);
       if (comidaActivaModal === viejo) comidaActivaModal = nuevo;
       guardarEstado();
       renderizarDiario();
@@ -17733,6 +17866,7 @@ function cambiarTipoReporte(tipo) {
       if (appState.apartadosColapsados) delete appState.apartadosColapsados[nombre];
       if (appState.perfil.topesApartado) delete appState.perfil.topesApartado[nombre];
       appState.recientes = (appState.recientes || []).filter((r) => !r || r.comida !== nombre);
+      appState.recientesQuitados = (appState.recientesQuitados || []).filter((q) => !q || q.comida !== nombre);
       guardarEstado();
       renderizarDiario();
       renderizarListaOrdenApartados();
