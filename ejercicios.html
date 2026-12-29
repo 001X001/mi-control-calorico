@@ -528,6 +528,15 @@
         color: #fff;
       }
 
+      /* Botón "Restablecer rutina por defecto" (v259) y su confirmación */
+      .restablecer-btn {
+        width: 100%;
+        margin-top: 8px;
+        min-height: 38px;
+        font-size: 14px;
+      }
+      .restablecer-confirm { margin-top: 8px; }
+
       /* Formulario para editar el nombre */
       .ex-edit-form { margin-top: 6px; }
       .ex-edit-input {
@@ -1675,6 +1684,14 @@
         </div>
         <button type="button" class="btn btn-main save-list-btn" id="btnGuardarLista" disabled>Guardar ejercicios modificados</button>
         <button type="button" class="btn btn-ghost acomodo-btn" id="btnAcomodo" aria-pressed="false">Acomodo de ejercicios</button>
+        <button type="button" class="btn btn-ghost restablecer-btn" id="btnRestablecerRutina">Restablecer rutina por defecto</button>
+        <div class="ex-del-confirm restablecer-confirm" id="restablecerConfirm" hidden>
+          <p id="restablecerTexto">¿Restablecer la rutina por defecto? Se reemplaza la lista actual de este perfil. Tus registros de días no se tocan.</p>
+          <div class="ex-del-actions">
+            <button type="button" class="ex-del-yes" id="restablecerYes">Sí, restablecer</button>
+            <button type="button" class="ex-del-no" id="restablecerNo">Cancelar</button>
+          </div>
+        </div>
       </section>
 
       <!-- ===== REGISTRO DEL DÍA ===== -->
@@ -2165,6 +2182,186 @@
            se guardan solas al tocarlas. */
         var LISTA_KEY_M = 'temporizador-lista-2026-11-24-v1';
         var LISTA_KEY_F = 'temporizador-lista-2026-11-24-femenino-v1';
+        /* ---------- (v259) Rutina por defecto nueva de hombre ----------
+           La v258 cambió la lista por defecto masculina en el HTML, pero
+           si el teléfono ya tenía una lista guardada, esa mandaba y la
+           rutina nueva nunca aparecía. Migración única, marcada con
+           MIGRACION_RUTINA_KEY: si la lista guardada de hombre es la por
+           defecto anterior o una variante suya (mismos ejercicios con
+           otros pesos/reps/nombres parecidos), se reemplaza por los 13
+           nuevos, conservando las marcas de series de los ejercicios
+           que coinciden. Si la lista guardada es claramente
+           personalizada (ejercicios que no coinciden con la anterior
+           ni con la nueva), no se pisa. En cualquier caso queda el
+           botón "Restablecer rutina por defecto" como salida permanente
+           para el perfil activo, con confirmación. La lista femenina y
+           los registros de días no se tocan. Al restaurar un respaldo,
+           index.html borra la marca para que una lista vieja restaurada
+           vuelva a pasar por esta migración. */
+        var MIGRACION_RUTINA_KEY = 'temporizador-rutina-v259-migracion';
+        var RUTINA_DEFECTO_M = [
+          'Puente de gluteo con talon 3x40 seg',
+          'Sentadillas bulgaras 3x6 +20.5kg',
+          'Press con mancuerna a una mano 3x6 20.5kg',
+          'Elevaciones talón un pie 3x6 +Ch20kg + 20.5kg',
+          'Curl de muñeca 3x6 supino 20.5kg',
+          'Sentadillas 3x6 +ch20kg +20.5kg',
+          'Flexiones puño Con elevacion de pies a 63 cm 3x6+Ch20kg',
+          'Crunch en banco inclinado 3x6 +20.5kg',
+          'Rompecraneos Dos manos 1 mancuerna 3x6 20.5kg',
+          'Elevaciones laterales oblicuos 3x6 20.5kg',
+          'Curl de biceps apoyado en banco 3x6 20.5kg',
+          'Elevaciones laterales 3x9 12.25kg',
+          'Dominadas 12 supinas 12 prono 12 supinas'
+        ];
+        var RUTINA_DEFECTO_F = [
+          'Puente de isquios 3x40seg',
+          'Elevacion de talones en un pie 3x12',
+          'Elevacion de rodillas en barra 3x2',
+          'Elevacion de oblicuos en barra 3x4',
+          'Sentadillas búlgaras 3x9',
+          'Curl de biceps 5kg 3x6',
+          'Curl de hombros 80lbs 3x8',
+          'Flexiones 3x5',
+          'Sentadillas 12.25 3x6',
+          'Crunch en barra con liga 3x6',
+          'Colgado en barra prono 3x8seg'
+        ];
+        /* Lista por defecto masculina anterior a la v258, más variantes
+           intermedias conocidas de la misma rutina (otros pesos/reps y
+           los cambios de diciembre: extensión de tríceps, press en
+           banca), solo para reconocerla y no pisar una personalizada. */
+        var RUTINA_ANTERIOR_M = [
+          'Puente de gluteo con talon 3x40 seg',
+          'Crunch de bicicleta de pie 3x60',
+          'Sentadillas bulgaras 3x6 +18kg',
+          'Elevaciones talón un pie 3x6+Ch20kg + 18kg',
+          'Flexiones con elevacion de pies a 63 cm 3x13 +Ch20kg',
+          'Curl de muñeca 3x6 supino 18kg',
+          'Flexiones puño 3x13+Ch20kg',
+          'Crunch en piso 3x23 +18kg',
+          'Elevaciones laterales oblicuos 3x12 18kg',
+          'Curl de biceps 3x5 18kg',
+          'Curl de hombros 3x5 12.25kg',
+          'Dominadas 9 supinas 9 prono 9 supinas',
+          'Extension de triceps 3x8',
+          'Press en banca con mancuerna 3x6',
+          'Crunch oblicuos 3x6',
+          'Elevaciones de talon un pie 3x6'
+        ];
+        function tokensEjercicio(nombre) {
+          var limpio = String(nombre || '').toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zñ ]+/g, ' ');
+          var vacias = { de: 1, con: 1, a: 1, en: 1, un: 1, una: 1, dos: 1, al: 1, la: 1, el: 1, kg: 1, lbs: 1, cm: 1, seg: 1, ch: 1, x: 1 };
+          var tokens = {};
+          limpio.split(/\s+/).forEach(function (t) {
+            if (t.length > 2 && !vacias[t]) tokens[t] = true;
+          });
+          return tokens;
+        }
+        function parecidoEjercicio(a, b) {
+          var ta = tokensEjercicio(a), tb = tokensEjercicio(b);
+          var na = Object.keys(ta).length, nb = Object.keys(tb).length;
+          if (!na || !nb) return 0;
+          var comunes = 0;
+          Object.keys(ta).forEach(function (t) { if (tb[t]) comunes++; });
+          return comunes / Math.min(na, nb);
+        }
+        function esVarianteRutinaAnterior(guardada) {
+          if (!Array.isArray(guardada) || guardada.length < 6 || guardada.length > 18) return false;
+          var conocidas = RUTINA_ANTERIOR_M.concat(RUTINA_DEFECTO_M);
+          var coinciden = 0;
+          guardada.forEach(function (nombre) {
+            var mejor = 0;
+            conocidas.forEach(function (conocida) {
+              var p = parecidoEjercicio(nombre, conocida);
+              if (p > mejor) mejor = p;
+            });
+            if (mejor >= 0.5) coinciden++;
+          });
+          return coinciden >= 5 && coinciden / guardada.length >= 0.75;
+        }
+        function marcasReubicadas(nombresViejos, marcasViejas, nombresNuevos) {
+          var marcas = [];
+          nombresNuevos.forEach(function (nuevo) {
+            var mejorIndice = -1, mejor = 0;
+            nombresViejos.forEach(function (viejo, i) {
+              var p = parecidoEjercicio(nuevo, viejo);
+              if (p > mejor) { mejor = p; mejorIndice = i; }
+            });
+            for (var s = 0; s < 3; s++) {
+              marcas.push(mejor >= 0.5 && mejorIndice >= 0 ? !!marcasViejas[mejorIndice * 3 + s] : false);
+            }
+          });
+          return marcas;
+        }
+        (function migrarRutinaMasculinaV259() {
+          try {
+            if (localStorage.getItem(MIGRACION_RUTINA_KEY)) return;
+            var guardada = JSON.parse(localStorage.getItem(LISTA_KEY_M) || 'null');
+            if (Array.isArray(guardada) && guardada.length && esVarianteRutinaAnterior(guardada)) {
+              var marcasViejas = JSON.parse(localStorage.getItem(SERIES_KEY_M) || '[]');
+              if (!Array.isArray(marcasViejas)) marcasViejas = [];
+              localStorage.setItem(LISTA_KEY_M, JSON.stringify(RUTINA_DEFECTO_M));
+              localStorage.setItem(SERIES_KEY_M, JSON.stringify(
+                marcasReubicadas(guardada, marcasViejas, RUTINA_DEFECTO_M)));
+              localStorage.removeItem(NOMBRES_KEY_M);
+            }
+            localStorage.setItem(MIGRACION_RUTINA_KEY, 'v259');
+          } catch (e) { /* sin almacenamiento: queda la lista por defecto del HTML */ }
+        })();
+        /* Restablecer la rutina por defecto del perfil activo. */
+        var btnRestablecer = document.getElementById('btnRestablecerRutina');
+        var restablecerConfirm = document.getElementById('restablecerConfirm');
+        var restablecerYes = document.getElementById('restablecerYes');
+        var restablecerNo = document.getElementById('restablecerNo');
+        if (btnRestablecer && restablecerConfirm) {
+          btnRestablecer.addEventListener('click', function () {
+            restablecerConfirm.hidden = !restablecerConfirm.hidden;
+          });
+        }
+        if (restablecerNo && restablecerConfirm) {
+          restablecerNo.addEventListener('click', function () {
+            restablecerConfirm.hidden = true;
+          });
+        }
+        if (restablecerYes) {
+          restablecerYes.addEventListener('click', function () {
+            var esFemenino = currentProfile === 'femenino';
+            var nombresNuevos = esFemenino ? RUTINA_DEFECTO_F : RUTINA_DEFECTO_M;
+            var lista = activeExList();
+            var nombresViejos = [], marcasViejas = [];
+            lista.querySelectorAll('.ex-item').forEach(function (item) {
+              var textEl = item.querySelector('.ex-text');
+              nombresViejos.push(textEl ? textEl.textContent : '');
+              item.querySelectorAll('.serie-btn').forEach(function (btn) {
+                marcasViejas.push(btn.getAttribute('aria-pressed') === 'true');
+              });
+            });
+            var marcas = marcasReubicadas(nombresViejos, marcasViejas, nombresNuevos);
+            lista.innerHTML = '';
+            nombresNuevos.forEach(function (nombre) {
+              var item = buildExercise(nombre);
+              lista.appendChild(item);
+              setupExercise(item);
+            });
+            renumberExercises();
+            lista.querySelectorAll('.serie-btn').forEach(function (btn, i) {
+              btn.setAttribute('aria-pressed', marcas[i] ? 'true' : 'false');
+            });
+            try {
+              localStorage.setItem(activeListaKey(), JSON.stringify(nombresNuevos));
+              localStorage.setItem(activeSeriesKey(), JSON.stringify(marcas));
+              localStorage.removeItem(activeNombresKey());
+              if (!esFemenino) localStorage.setItem(MIGRACION_RUTINA_KEY, 'v259');
+            } catch (e) { /* sin almacenamiento: la lista dura la sesión */ }
+            listaAplicada[currentProfile] = true;
+            listaModificada[currentProfile] = false;
+            actualizarBotonGuardarLista();
+            if (restablecerConfirm) restablecerConfirm.hidden = true;
+          });
+        }
         var listaModificada = { masculino: false, femenino: false };
         var listaAplicada = { masculino: false, femenino: false };
         /* (v165) Si la lista guardada cambia fuera de esta página (en la
