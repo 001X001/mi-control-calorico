@@ -1,5 +1,5 @@
 /* Service worker de Mi Control Calórico: guarda la app para usarla sin internet. */
-const CACHE = "mi-control-calorico-v259";
+const CACHE = "mi-control-calorico-v260";
 const FILES = ["./ejercicios.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 // (v244) Toda descarga del worker lleva límite de tiempo. Antes un fetch
