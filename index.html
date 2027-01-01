@@ -1396,6 +1396,8 @@
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 1px;
+      text-align: right;
+      white-space: nowrap;
     }
 
     .alimento-kcal {
@@ -2917,7 +2919,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v268</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v269</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -4027,7 +4029,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v268";
+    const VERSION_APP = "v269";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8742,12 +8744,14 @@
               <div>
                 <div class="alimento-nombre">${escaparHTML(it.nombre)}</div>
                 <div class="alimento-meta">${escaparHTML(it.cantidadLabel || "")} · P ${fmtNum(it.prot, 1)}g · C ${fmtNum(it.carb, 1)}g · G ${fmtNum(it.gras, 1)}g · Fib ${fmtNum(it.fibra, 1)}g</div>
-                ${horaRegistro12h(it.horaRegistro) ? `<div class="alimento-hora">Hora registrada: ${horaRegistro12h(it.horaRegistro)}</div>` : ""}
               </div>
-              <div style="display:flex; align-items:center; gap:2px;">
+              <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0;">
+                <div style="display:flex; align-items:center; gap:2px;">
                 <span class="alimento-kcal">${fmtNum(it.kcal, 0)} kcal</span>
                 <button type="button" class="btn btn-danger-ghost" title="Editar" aria-label="Editar" style="color: var(--primary-text); padding: 10px;"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg></button>
                 <button type="button" class="btn-menu-puntos" title="Más opciones" aria-label="Más opciones" style="height: 40px;"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg></button>
+                </div>
+                ${horaRegistro12h(it.horaRegistro) ? `<div class="alimento-hora">Hora registrada: ${horaRegistro12h(it.horaRegistro)}</div>` : ""}
               </div>
             `;
             const menuFila = document.createElement("div");
