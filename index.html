@@ -2917,7 +2917,7 @@
           </div>
 
           <button type="button" id="btnActualizarApp" class="btn btn-soft" style="width: 100%; margin-top: 4px;">Actualizar app</button>
-          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v267</div>
+          <div id="versionAppTexto" style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px;">Versión instalada: v268</div>
         <div class="ajustes-seccion-titulo zona-peligro">Zona de peligro</div>
           <div style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; margin-bottom: 12px;">
             <div class="form-label" style="margin-bottom: 0;">Reiniciar datos guardados</div>
@@ -4027,7 +4027,7 @@
 
   <script>
     const STORAGE_KEY = "contador_calorias_offline_v2";
-    const VERSION_APP = "v267";
+    const VERSION_APP = "v268";
 
     const ICONO_BORRAR_SVG = `
       <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
@@ -8742,7 +8742,7 @@
               <div>
                 <div class="alimento-nombre">${escaparHTML(it.nombre)}</div>
                 <div class="alimento-meta">${escaparHTML(it.cantidadLabel || "")} · P ${fmtNum(it.prot, 1)}g · C ${fmtNum(it.carb, 1)}g · G ${fmtNum(it.gras, 1)}g · Fib ${fmtNum(it.fibra, 1)}g</div>
-                ${horaRegistroValida(it.horaRegistro) ? `<div class="alimento-hora">Hora registrada: ${horaRegistroValida(it.horaRegistro)}</div>` : ""}
+                ${horaRegistro12h(it.horaRegistro) ? `<div class="alimento-hora">Hora registrada: ${horaRegistro12h(it.horaRegistro)}</div>` : ""}
               </div>
               <div style="display:flex; align-items:center; gap:2px;">
                 <span class="alimento-kcal">${fmtNum(it.kcal, 0)} kcal</span>
@@ -14574,6 +14574,16 @@
     }
     function horaRegistroValida(v) {
       return typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null;
+    }
+    // v268: se guarda en 24 h, se muestra en 12 h (1:15 p. m.).
+    function horaRegistro12h(v) {
+      const valida = horaRegistroValida(v);
+      if (!valida) return null;
+      const h24 = Number(valida.slice(0, 2));
+      const min = valida.slice(3, 5);
+      const sufijo = h24 < 12 ? "a. m." : "p. m.";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return h12 + ":" + min + " " + sufijo;
     }
 
     // v223: un solo registro de Recientes para todos los flujos, en el
